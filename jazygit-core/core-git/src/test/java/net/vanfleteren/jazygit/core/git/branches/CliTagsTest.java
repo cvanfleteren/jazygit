@@ -105,6 +105,27 @@ class CliTagsTest {
     }
 
     @Test
+    void aTagWithoutATaggerTakesTheDateOfItsCommitAndTheOthersAreStillListed() throws Exception {
+        // As old repositories have them, like v0.99 of git itself: a tag object without a tagger line, so no date.
+        Path object = repo.resolve("tag-object");
+        Files.writeString(object, "object " + head.value() + "\ntype commit\ntag old\n\nOld tag\n");
+        String old = gitIn(repo, "hash-object", "-t", "tag", "--literally", "-w", object.toString())
+                .strip();
+        gitIn(repo, "update-ref", "refs/tags/old", old);
+        gitIn(repo, "tag", "v1");
+        Instant committed = Instant.ofEpochSecond(
+                Long.parseLong(gitIn(repo, "log", "-1", "--format=%ct").strip()));
+
+        List<TagEntry> tags = repository.tags().list().get();
+
+        assertEquals(List.of("old", "v1"), tags.map(TagEntry::name).sorted());
+        TagEntry tagless = tags.find(tag -> tag.name().equals("old")).get();
+        assertEquals(committed, tagless.date());
+        assertEquals("", tagless.annotation().get().tagger());
+        assertEquals("Old tag", tagless.subject());
+    }
+
+    @Test
     void aTagCreatedTwiceIsRefusedAndAnInvalidOneToo() {
         Tag tag = new Tag("v1");
         repository.tags().create(tag, new Revision.Head(), Option.none()).get();
@@ -160,10 +181,10 @@ class CliTagsTest {
 
     @Test
     void parseReadsLightweightAndAnnotatedTagsAndLeavesOutTagsOfOtherObjects() {
-        String raw = record("v1", "commit", A, "", "", "100", "", "Commit subject", "")
-                + record("v2", "tag", B, "commit", A, "200", "Ann", "Tag subject", "Body\nline\n")
-                + record("tree", "tree", B, "", "", "300", "", "", "")
-                + record("nested", "tag", B, "tag", A, "400", "Ann", "Of a tag", "");
+        String raw = record("v1", "commit", A, "", "", "100", "", "", "Commit subject", "")
+                + record("v2", "tag", B, "commit", A, "200", "150", "Ann", "Tag subject", "Body\nline\n")
+                + record("tree", "tree", B, "", "", "300", "", "", "", "")
+                + record("nested", "tag", B, "tag", A, "400", "", "Ann", "Of a tag", "");
 
         assertEquals(
                 Either.right(List.of(

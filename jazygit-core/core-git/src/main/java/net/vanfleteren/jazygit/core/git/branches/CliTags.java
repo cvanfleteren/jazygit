@@ -29,8 +29,8 @@ public final class CliTags implements Tags {
     private static final String COMMIT = "commit";
     private static final String TAG = "tag";
     // The fields of a tag: its name, the type and id of the object it points at, and of the one that object points
-    // at in turn when it is a tag object, when it was made, by whom, then the subject and the body of its message,
-    // free text, last.
+    // at in turn when it is a tag object, when it was made, and when that commit was, for a tag object without a
+    // tagger, which has no date of its own; by whom, then the subject and the body of its message, free text, last.
     private static final List<String> FIELDS = List.of(
             "%(refname:strip=2)",
             "%(objecttype)",
@@ -38,6 +38,7 @@ public final class CliTags implements Tags {
             "%(*objecttype)",
             "%(*objectname)",
             "%(creatordate:unix)",
+            "%(*committerdate:unix)",
             "%(taggername)",
             "%(contents:subject)",
             "%(contents:body)");
@@ -82,21 +83,23 @@ public final class CliTags implements Tags {
                 return Either.right(Option.none());
             }
             Tag tag = new Tag(fields.get(0));
-            String subject = fields.get(7);
-            String body = fields.get(8).strip();
+            String subject = fields.get(8);
+            String body = fields.get(9).strip();
+            // A tag object without a tagger, as old repositories have, has no date: it takes its commit's.
+            String date = fields.get(5).isBlank() ? fields.get(6) : fields.get(5);
             return GitOutput.sha(fields.get(2))
                     .flatMap(object -> GitOutput.sha(annotated ? fields.get(4) : fields.get(2))
-                            .flatMap(commit -> GitOutput.epochSeconds(fields.get(5))
-                                    .map(date -> Option.of(new TagEntry(
+                            .flatMap(commit -> GitOutput.epochSeconds(date)
+                                    .map(made -> Option.of(new TagEntry(
                                             tag,
                                             commit,
                                             Option.when(
                                                     annotated,
                                                     () -> new TagEntry.Annotation(
                                                             object,
-                                                            fields.get(6),
+                                                            fields.get(7),
                                                             body.isEmpty() ? subject : subject + "\n\n" + body)),
-                                            date,
+                                            made,
                                             subject)))));
         });
     }
