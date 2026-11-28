@@ -164,10 +164,10 @@ class ForgejoPullRequestDialogTest {
         String screen = screen(read(new ShownPullRequest(details("Merge it"), Option.none(), CommitStatus.NONE)));
 
         List.of(
-                        "(m) Merge",
-                        "(s) Squash and merge",
-                        "(r) Rebase and merge",
-                        "(M) Rebase, then merge commit",
+                        "(m) Create merge commit",
+                        "(s) Create squash commit",
+                        "(r) Rebase then fast-forward",
+                        "(M) Rebase then create merge commit",
                         "(f) Fast-forward only")
                 .forEach(key -> assertTrue(screen.contains(key), screen));
     }
@@ -179,10 +179,10 @@ class ForgejoPullRequestDialogTest {
                 details("Merge it"), Option.none(), BUILDS, Option.none(), Option.of(required), 0, Option.none())));
 
         List.of(
-                        "(m) Merge when checks succeed",
-                        "(s) Squash when checks succeed",
-                        "(r) Rebase when checks succeed",
-                        "(M) Rebase+merge when checks succeed",
+                        "(m) Create merge commit when checks succeed",
+                        "(s) Create squash commit when checks succeed",
+                        "(r) Rebase then fast-forward when checks succeed",
+                        "(M) Rebase then create merge commit when checks succeed",
                         "(f) Fast-forward when checks succeed")
                 .forEach(key -> assertTrue(holding.contains(key), holding));
 

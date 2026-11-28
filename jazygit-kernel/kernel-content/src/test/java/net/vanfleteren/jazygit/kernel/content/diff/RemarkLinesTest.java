@@ -329,9 +329,9 @@ class RemarkLinesTest {
 
         // An unresolved thread collapsed says how many comments it has, not dimmed (ADR 62).
         Collapsed closed = Collapsed.NONE.flipped(Collapsed.Key.of(open.id()), List.of(open));
-        assertEquals(List.of(indent + "━━ ▸ 2 remarks · bob: Why?"), drawnAlone(open, closed, HashSet.empty()));
+        assertEquals(List.of(indent + "━━ ▸ 2 comments · bob: Why?"), drawnAlone(open, closed, HashSet.empty()));
         assertEquals(
-                List.of(indent + "━━ ▸ 2 remarks · bob: Why? · sending…"),
+                List.of(indent + "━━ ▸ 2 comments · bob: Why? · sending…"),
                 drawnAlone(open, closed, HashSet.of(open.id())));
         Theme.SpanStyles dim =
                 cssClass -> cssClass.equals(Theme.Classes.DIM) ? Style.EMPTY.fg(Color.GRAY) : Style.EMPTY;
@@ -366,7 +366,7 @@ class RemarkLinesTest {
         assertTrue(deleting.contains(indent + "┏━ bob · 2h ago"), deleting.toString());
 
         assertEquals(
-                List.of(indent + "━━ ▸ 2 remarks · bob: Why? · deleting…"),
+                List.of(indent + "━━ ▸ 2 comments · bob: Why? · deleting…"),
                 text(RemarkLines.threads(
                                 List.of(open),
                                 8,
@@ -424,7 +424,7 @@ class RemarkLinesTest {
                 .contains(indent + "┃  Buy now"));
         // The count of a collapsed thread is of the comments GitHub has more of too.
         assertEquals(
-                List.of(indent + "━━ ▸ 4 remarks · bob: Why?"),
+                List.of(indent + "━━ ▸ 4 comments · bob: Why?"),
                 drawnAlone(
                         hidden,
                         Collapsed.NONE.flipped(Collapsed.Key.of(hidden.id()), List.of(hidden)),
@@ -486,16 +486,16 @@ class RemarkLinesTest {
         assertTrue(lines.contains("1 1 ┃   one"), lines.mkString("\n"));
         assertTrue(lines.contains("3 3 ●   three"), lines.mkString("\n"));
         assertTrue(lines.contains(" ".repeat(8) + "┏━ ghost · just now"), lines.mkString("\n"));
-        assertTrue(lines.contains(" ".repeat(8) + "┃  2 more on GitHub"), lines.mkString("\n"));
+        assertTrue(lines.contains(" ".repeat(8) + "┃  2 more, not read"), lines.mkString("\n"));
         assertEquals(
                 List.of(
                         " ".repeat(8) + "Not on a line of this diff",
                         " ".repeat(8) + "┏━ on line 40, outdated",
-                        " ".repeat(8) + "┗━ ▸ 1 remark · carol: hidden · outdated"),
+                        " ".repeat(8) + "┗━ ▸ 1 comment · carol: hidden · outdated"),
                 lines.takeRight(3));
         assertEquals(
                 List.of(
-                        " ".repeat(8) + "┃  2 more on GitHub",
+                        " ".repeat(8) + "┃  2 more, not read",
                         " ".repeat(8) + "┗━",
                         "",
                         "┄┄┄ │ more ┄",
@@ -607,7 +607,7 @@ class RemarkLinesTest {
         // Its first comment hidden, the thread is collapsed, and says why in place of its first line (ADR 62).
         List<String> collapsed = rich(shown(Collapsed.NONE, hidden));
         assertTrue(
-                collapsed.contains(" ".repeat(8) + "━━ ▸ 1 remark · carol: hidden · off-topic"),
+                collapsed.contains(" ".repeat(8) + "━━ ▸ 1 comment · carol: hidden · off-topic"),
                 collapsed.mkString("\n"));
         assertFalse(collapsed.exists(line -> line.contains("Off topic")));
         assertTrue(rich(shown(Collapsed.NONE.flipped(new Collapsed.Key("T"), List.of(hidden)), hidden))
@@ -823,7 +823,7 @@ class RemarkLinesTest {
                 Theme.SpanStyles.NONE));
 
         assertEquals(
-                "diff --git a/a.txt b/a.txt  · 2 review remarks, the rich style (Ctrl+D) shows them",
+                "diff --git a/a.txt b/a.txt  · 2 conversations, the rich style (Ctrl+D) shows them",
                 text.lines().head());
         assertFalse(text.lines().exists(line -> line.contains("bob")));
     }
@@ -844,7 +844,7 @@ class RemarkLinesTest {
                 Theme.SpanStyles.NONE));
 
         assertTrue(
-                text.lines().head().startsWith("The review remarks could not be read"),
+                text.lines().head().startsWith("The review comments could not be read"),
                 text.lines().head());
     }
 
@@ -966,7 +966,7 @@ class RemarkLinesTest {
                 lines.containsAll(List.of(
                         indent + "┣━ bob · 2h ago · b",
                         indent + "┃  c",
-                        indent + "━━ ▸ 2 remarks · bob: d",
+                        indent + "━━ ▸ 2 comments · bob: d",
                         indent + "┃  Spam",
                         indent + "┃  g",
                         indent + "┗━ ✓ resolved · bob: h")),

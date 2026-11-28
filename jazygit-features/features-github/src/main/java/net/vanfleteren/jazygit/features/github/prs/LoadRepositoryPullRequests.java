@@ -25,7 +25,7 @@ public record LoadRepositoryPullRequests() implements GitHubState.ListRead {
 
     @Override
     public Option<Label> label() {
-        return Option.of(Label.of("state.work.pullRequests"));
+        return Option.of(Label.of("github.work.pullRequests"));
     }
 
     @Override

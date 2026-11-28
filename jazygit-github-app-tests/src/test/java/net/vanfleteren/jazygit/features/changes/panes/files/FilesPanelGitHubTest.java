@@ -205,19 +205,19 @@ class FilesPanelGitHubTest {
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(unresolved, FilesPanel.PANE))) {
             String files = RenderedText.ofLarge(testRunner, () -> panel.render(unresolved, FilesPanel.PANE));
-            assertTrue(files.contains("Files of #7 · unresolved remarks"), files);
+            assertTrue(files.contains("Files of #7 · unresolved conversations"), files);
             assertTrue(files.contains("dir"), files);
             assertTrue(files.contains("open.txt 💬1"), files);
             assertFalse(files.contains("done.txt"), files);
             assertFalse(files.contains("quiet.txt"), files);
 
             files = RenderedText.ofLarge(testRunner, () -> panel.render(remarked, FilesPanel.PANE));
-            assertTrue(files.contains("Files of #7 · with remarks"), files);
+            assertTrue(files.contains("Files of #7 · with conversations"), files);
             assertTrue(files.contains("done.txt ✓1"), files);
             assertFalse(files.contains("quiet.txt"), files);
 
             files = RenderedText.ofLarge(testRunner, () -> panel.render(none, FilesPanel.PANE));
-            assertTrue(files.contains("No file has unresolved remarks"), files);
+            assertTrue(files.contains("No file has unresolved conversations"), files);
             assertFalse(files.contains("done.txt"), files);
 
             SettledPilot.of(testRunner).quit();
@@ -261,7 +261,7 @@ class FilesPanelGitHubTest {
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> panel.render(opened, FilesPanel.PANE))) {
             RenderedText.of(testRunner, () -> panel.render(opened, FilesPanel.PANE));
             String files = RenderedText.ofLarge(testRunner, () -> panel.render(reading, FilesPanel.PANE));
-            assertTrue(files.contains("Reading the remarks…"), files);
+            assertTrue(files.contains("Reading the review comments…"), files);
 
             RenderedText.of(testRunner, () -> panel.render(read, FilesPanel.PANE));
             // The root, dir, then its files: b.txt, between a.txt and d.txt, which have remarks.
