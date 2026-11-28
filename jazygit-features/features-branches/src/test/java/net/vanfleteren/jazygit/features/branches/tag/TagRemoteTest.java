@@ -48,6 +48,33 @@ class TagRemoteTest {
     }
 
     @Test
+    void inATriangularForkThePushDefaultWinsOverTheUpstreamAsGitHasIt() {
+        // main follows the project's main, and pushes go to the fork, as git push would.
+        Branch following = branch(
+                true,
+                new Tracking.Tracks(new Upstream(new BranchRef.Remote(new RemoteBranch(UPSTREAM, MAIN)), 0, 0)),
+                Option.of(ORIGIN));
+        RemoteSetup triangular =
+                new RemoteSetup(Option.of(UPSTREAM), Option.of(ORIGIN), HashMap.empty(), HashSet.of(ORIGIN, UPSTREAM));
+
+        assertEquals(
+                Option.of(ORIGIN),
+                TagRemote.of(read(List.of(following), triangular).repo()));
+    }
+
+    @Test
+    void theBranchsOwnPushRemoteWinsOverThePushDefault() {
+        Branch following = branch(
+                true,
+                new Tracking.Tracks(new Upstream(new BranchRef.Remote(new RemoteBranch(UPSTREAM, MAIN)), 0, 0)),
+                Option.of(FORK));
+        RemoteSetup own = new RemoteSetup(
+                Option.of(UPSTREAM), Option.of(ORIGIN), HashMap.of(MAIN, FORK), HashSet.of(ORIGIN, UPSTREAM, FORK));
+
+        assertEquals(Option.of(FORK), TagRemote.of(read(List.of(following), own).repo()));
+    }
+
+    @Test
     void withoutAnUpstreamTheRemoteTheBranchIsPushedToNotTheBase() {
         Branch alone = branch(true, new Tracking.None(), Option.of(ORIGIN));
 
@@ -72,13 +99,17 @@ class TagRemoteTest {
 
     @Test
     void aRemoteThatIsNotThereIsNotPushedTo() {
-        Branch toNowhere = branch(true, new Tracking.None(), Option.of(new RemoteName("gone")));
+        Branch alone = branch(true, new Tracking.None(), Option.of(new RemoteName("gone")));
+        RemoteSetup gone = new RemoteSetup(
+                Option.of(UPSTREAM),
+                Option.of(new RemoteName("gone")),
+                HashMap.of(MAIN, new RemoteName("gone")),
+                HashSet.of(ORIGIN, UPSTREAM));
 
-        assertEquals(
-                Option.of(ORIGIN), TagRemote.of(read(List.of(toNowhere), FORKED).repo()));
+        assertEquals(Option.of(ORIGIN), TagRemote.of(read(List.of(alone), gone).repo()));
         assertEquals(
                 Option.none(),
-                TagRemote.of(read(List.of(toNowhere), RemoteSetup.NONE).repo()));
+                TagRemote.of(read(List.of(alone), RemoteSetup.NONE).repo()));
     }
 
     private static Branch branch(boolean current, Tracking tracking, Option<RemoteName> pushRemote) {

@@ -38,10 +38,11 @@ it is the project, where one does not push (ADR 215).
   typed; a blank one keeps it open.
 - **Every argument is safe** (ADR 40): `--` before the name, `refs/tags/<name>` in full where a ref is pushed or
   deleted on a remote, so a branch of the same name is never taken for it.
-- **The remote** a tag is pushed to and deleted on is where the checked out branch is pushed: its upstream's remote, or
-  the one it is pushed to without one; with HEAD detached, `remote.pushDefault`, else `origin`, else the base remote
-  (`TagRemote`). Not the base remote first, as the issue had it: in a fork that is the project. A remote that is not
-  there is never picked. The push dialog names it; there is no picker.
+- **The remote** a tag is pushed to and deleted on is where git pushes the checked out branch, in git's own order:
+  `branch.<name>.pushRemote`, else `remote.pushDefault`, else its upstream's remote; then `origin`, else the base
+  remote (`TagRemote`). Not the base remote first, as the issue had it: in a fork that is the project. Nor the
+  upstream's remote before `remote.pushDefault`: in a triangular fork, following the project and pushing to the fork,
+  that is the project too. A remote that is not there is never picked. The push dialog names it; there is no picker.
 - **Deleting** is a choice, as for a branch: here, on the remote, or both, the remote first, so a failure there leaves
   the local tag. Without a remote, the choices on it stay, disabled, and say why. Pushing asks to confirm, naming the
   remote; without one it says so.
