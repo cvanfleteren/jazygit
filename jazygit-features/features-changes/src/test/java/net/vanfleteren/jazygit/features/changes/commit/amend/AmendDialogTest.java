@@ -131,6 +131,7 @@ class AmendDialogTest {
             String screen = RenderedText.ofLarge(runner, this::stageAllView);
             assertTrue(screen.contains("No files staged"), screen);
             assertTrue(screen.contains("You have not staged any files. Amend the last commit with"), screen);
+            assertTrue(screen.contains("all changes?"), screen);
         }
     }
 
