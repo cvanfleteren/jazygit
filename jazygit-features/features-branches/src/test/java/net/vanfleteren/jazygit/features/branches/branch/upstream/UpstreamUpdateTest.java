@@ -146,7 +146,7 @@ class UpstreamUpdateTest {
 
         assertEquals(Option.none(), next.model().repoView().branches().divergence());
         assertEquals(
-                Option.of("main is the main branch: there is no base to compare it with"), errorText(next.model()));
+                Option.of("main is the default branch: there is no base to compare it with"), errorText(next.model()));
     }
 
     @Test

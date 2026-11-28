@@ -130,7 +130,7 @@ class AmendDialogTest {
         try (ToolkitTestRunner runner = start(AmendDialogs.AMEND_STAGE_ALL.id(), this::stageAllView)) {
             String screen = RenderedText.ofLarge(runner, this::stageAllView);
             assertTrue(screen.contains("No files staged"), screen);
-            assertTrue(screen.contains("You have not staged any files. Commit all files?"), screen);
+            assertTrue(screen.contains("You have not staged any files. Amend the last commit with"), screen);
         }
     }
 
@@ -152,12 +152,13 @@ class AmendDialogTest {
         String screen = warned(new AmendTarget.Older(sha), true);
 
         assertTrue(screen.contains("Are you sure you want to amend this commit with your staged changes?"), screen);
-        assertTrue(screen.contains("Careful: this commit is on the main branch, main, so others have it too."), screen);
+        assertTrue(
+                screen.contains("Careful: this commit is on the default branch, main, so others have it too."), screen);
     }
 
     /**
      * The screen, its lines joined, while the dialog asks to amend {@code target}, which is pushed and, when
-     * {@code onMain}, on the main branch too.
+     * {@code onMain}, on the default branch too.
      */
     private String warned(AmendTarget target, boolean onMain) throws Exception {
         Model open = unstaged.openPopup(new AmendPopup(target, Option.of(PushedModels.warning(onMain))));

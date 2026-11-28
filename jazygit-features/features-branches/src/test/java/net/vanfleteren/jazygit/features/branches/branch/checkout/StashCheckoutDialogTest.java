@@ -62,7 +62,7 @@ class StashCheckoutDialogTest {
     void explainsThatTheChangesAreStashedAndPopped() throws Exception {
         try (ToolkitTestRunner runner = start()) {
             String screen = RenderedText.ofLarge(runner, this::view);
-            org.junit.jupiter.api.Assertions.assertTrue(screen.contains("Checkout feature"), screen);
+            org.junit.jupiter.api.Assertions.assertTrue(screen.contains("Check out feature"), screen);
             org.junit.jupiter.api.Assertions.assertTrue(screen.contains("You must stash and pop your changes"), screen);
             org.junit.jupiter.api.Assertions.assertTrue(screen.contains("(enter) confirm   (esc) cancel"), screen);
         }

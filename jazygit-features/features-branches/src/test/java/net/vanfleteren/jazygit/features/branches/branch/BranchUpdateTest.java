@@ -1190,7 +1190,7 @@ class BranchUpdateTest {
                 failed(new CheckoutCmd.Checkout(new BranchName("feature")), "local changes would be overwritten"));
 
         assertEquals(
-                Option.of("Checkout of feature failed: local changes would be overwritten"), errorText(next.model()));
+                Option.of("Checking out feature failed: local changes would be overwritten"), errorText(next.model()));
         assertEquals(
                 List.of(
                         new LoadStatus(),

@@ -347,7 +347,7 @@ def test_dropping_a_commit_of_the_main_branch_warns_more_strongly(repo, origin, 
     ui.commits.select("Add two")
     ui.app.press("d")
     ui.app.wait_for("Drop commit")
-    ui.app.wait_for("Careful: this commit is on the main branch")
+    ui.app.wait_for("Careful: this commit is on the default branch")
     ui.app.press("escape")
     ui.app.eventually(lambda: "Careful:" not in ui.app.text(), "the question closed")
 

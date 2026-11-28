@@ -78,7 +78,7 @@ class FixupDialogTest {
             String screen = RenderedText.ofLarge(runner, this::warnedView).replaceAll("[│\\s]+", " ");
             assertTrue(screen.contains("Rewrite a pushed commit"), screen);
             assertTrue(
-                    screen.contains("Careful: this commit is on the main branch, main, so others have it too."),
+                    screen.contains("Careful: this commit is on the default branch, main, so others have it too."),
                     screen);
             assertTrue(screen.contains("Go on anyway?"), screen);
         }
@@ -108,7 +108,7 @@ class FixupDialogTest {
     }
 
     /**
-     * The warning that the commit to fix up is pushed, and on the main branch too.
+     * The warning that the commit to fix up is pushed, and on the default branch too.
      */
     private Element warnedView() {
         FixupPopup asked = open.popup(FixupPopup.class).get();

@@ -69,7 +69,7 @@ class RenameUpstreamDialogTest {
             String screen = RenderedText.ofLarge(runner, () -> view(open));
             assertTrue(screen.contains("Rename feature to topic"), screen);
             assertTrue(
-                    screen.contains("(l) rename only the local branch, which keeps following origin/feature"), screen);
+                    screen.contains("(l) rename only the local branch, which keeps tracking origin/feature"), screen);
             assertTrue(screen.contains("(r) rename on the remote too: origin/feature becomes origin/topic"), screen);
         }
     }

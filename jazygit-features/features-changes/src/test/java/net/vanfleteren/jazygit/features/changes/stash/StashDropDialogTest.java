@@ -63,7 +63,7 @@ class StashDropDialogTest {
     void asksWhetherToDropTheStash() throws Exception {
         try (ToolkitTestRunner runner = start()) {
             String screen = RenderedText.ofLarge(runner, this::view);
-            assertTrue(screen.contains("Stash drop"), screen);
+            assertTrue(screen.contains("Drop stash"), screen);
             assertTrue(screen.contains("Are you sure you want to drop the stash \"x\"?"), screen);
             assertTrue(screen.contains("(enter) confirm   (esc) cancel"), screen);
         }

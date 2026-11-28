@@ -166,6 +166,6 @@ class StashUpdateTest {
                 popped.model().outcome().commandLog());
 
         Next failed = Update.update(loaded(), failed(new StashCmd.Pop(STASH), "conflict"));
-        assertEquals(Option.of("Unstash failed: conflict"), errorText(failed.model()));
+        assertEquals(Option.of("Popping the stash failed: conflict"), errorText(failed.model()));
     }
 }
