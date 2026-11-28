@@ -6,7 +6,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 
 /**
  * Checking out the selected branch, local or remote, or the selected commit, detached (ADR 137), also of an entry of
- * the reflog (ADR 194).
+ * the reflog (ADR 194) or a tag (ADR 216).
  */
 public final class CheckoutAction {
 
@@ -37,6 +37,13 @@ public final class CheckoutAction {
                                     " ",
                                     "branches.help.commits.checkout",
                                     entry -> new CheckoutMsg.CommitRequested(entry.sha())))
+                    // The commit of a tag, detached (ADR 216).
+                    .add(
+                            Scopes.TAGS,
+                            Binding.onSelected(
+                                    " ",
+                                    "branches.help.tags.checkout",
+                                    entry -> new CheckoutMsg.CommitRequested(entry.commit())))
                     .add(
                             Scopes.REMOTE_BRANCHES,
                             Binding.onSelected(

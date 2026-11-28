@@ -149,12 +149,12 @@ class Jazygit:
             return False
 
     def _state(self):
-        # The remote branches too, which a push moves, and the upstreams, which a push can set; the stashes, which
+        # The remote branches too, which a push moves, and the upstreams, which a push can set; the tags; the stashes, which
         # dropping one changes and nothing else; the worktrees, which adding, removing, locking or pruning one
         # changes, the branches staying as they were; and the operation in progress with the commit it stopped at,
         # which skipping one that stops again on the same file changes, HEAD and the files staying as they were.
         return (self.repo("for-each-ref", "--format=%(refname) %(objectname) %(upstream)", "refs/heads",
-                          "refs/remotes"),
+                          "refs/remotes", "refs/tags"),
                 self.repo.current_branch(),
                 self.repo.raw("status", "--porcelain", "-z"),
                 self.repo("stash", "list", "--format=%H"),
@@ -377,7 +377,7 @@ class BranchesPane:
         self.repo = ui.repo
 
     def tab(self) -> str:
-        """The list the pane shows: "Branches" or "Remotes", or "Worktrees"."""
+        """The list the pane shows: "Branches" or "Remotes", "Worktrees" or "Tags"."""
         return self.app.underlined_in_title("Branches")
 
     def shows_branches(self) -> bool:
@@ -387,6 +387,9 @@ class BranchesPane:
             return all(branch in shown for branch in self.repo.remote_branches())
         if tab == "Worktrees":
             return self.ui.worktrees.shows_worktrees()
+        if tab == "Tags":
+            shown = self.app.pane_text("Branches").split()
+            return all(tag in shown for tag in self.repo.tags())
         if tab != "Branches":
             return False
         rows = self.app.pane_text("Branches").splitlines()
@@ -436,8 +439,8 @@ class BranchesPane:
         return "gone" in (self._words(self.app.pane_text("Branches").splitlines(), branch) or [])
 
     def show_tab(self, tab: str):
-        """Switches the focused pane to the list tab: "Branches", "Remotes" or "Worktrees"."""
-        for _ in range(3):
+        """Switches the focused pane to the list tab: "Branches", "Remotes", "Worktrees" or "Tags"."""
+        for _ in range(4):
             shown = self.app.eventually(self.tab, "the list the branches pane shows")
             if shown == tab:
                 return

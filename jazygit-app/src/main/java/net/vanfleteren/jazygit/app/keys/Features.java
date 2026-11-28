@@ -9,6 +9,7 @@ import net.vanfleteren.jazygit.features.branches.branch.BranchFeature;
 import net.vanfleteren.jazygit.features.branches.forcedelete.ForceDeleteFeature;
 import net.vanfleteren.jazygit.features.branches.panes.BranchesPanesFeature;
 import net.vanfleteren.jazygit.features.branches.repos.RecentReposFeature;
+import net.vanfleteren.jazygit.features.branches.tag.TagFeature;
 import net.vanfleteren.jazygit.features.branches.worktree.WorktreeFeature;
 import net.vanfleteren.jazygit.features.changes.cherrypick.CherryPickFeature;
 import net.vanfleteren.jazygit.features.changes.commit.CommitFeature;
@@ -70,6 +71,7 @@ public final class Features {
                     ForgejoFeature.FEATURE,
                     AgentFeature.FEATURE,
                     WorktreeFeature.FEATURE,
+                    TagFeature.FEATURE,
                     FilesFeature.FEATURE,
                     FetchFeature.FEATURE,
                     DiffFeature.FEATURE,
