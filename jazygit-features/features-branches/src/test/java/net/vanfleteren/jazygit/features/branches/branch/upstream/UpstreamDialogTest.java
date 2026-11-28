@@ -55,7 +55,7 @@ class UpstreamDialogTest {
         assertTrue(screen.contains("Upstream options for feature"), screen);
         assertTrue(screen.contains("(v) view divergence from origin/feature"), screen);
         assertTrue(screen.contains("(b) view divergence from base branch origin/main"), screen);
-        assertTrue(screen.contains("(g) reset checked out branch onto origin/feature"), screen);
+        assertTrue(screen.contains("(g) reset checked out branch to origin/feature"), screen);
     }
 
     @Test
@@ -66,7 +66,7 @@ class UpstreamDialogTest {
         assertTrue(screen.contains("Upstream options for main"), screen);
         assertTrue(screen.contains("(v) view divergence from upstream"), screen);
         assertTrue(screen.contains("(b) view divergence from base branch"), screen);
-        assertTrue(screen.contains("(g) reset checked out branch onto upstream"), screen);
+        assertTrue(screen.contains("(g) reset checked out branch to upstream"), screen);
     }
 
     @Test
@@ -74,7 +74,7 @@ class UpstreamDialogTest {
         String screen = render(new UpstreamPopup(Option.none(), Option.none(), Option.none()));
 
         assertTrue(screen.contains("Upstream options"), screen);
-        assertTrue(screen.contains("(g) reset checked out branch onto upstream"), screen);
+        assertTrue(screen.contains("(g) reset checked out branch to upstream"), screen);
     }
 
     @Test

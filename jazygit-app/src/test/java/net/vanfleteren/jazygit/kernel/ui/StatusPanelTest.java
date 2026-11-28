@@ -56,7 +56,7 @@ class StatusPanelTest {
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> StatusPanel.render(model))) {
             String screen = RenderedText.of(testRunner, () -> StatusPanel.render(model));
             assertTrue(screen.contains("jazygit → main"), screen);
-            assertFalse(screen.contains("Checkout of foo failed: boom"), screen);
+            assertFalse(screen.contains("Checking out foo failed: boom"), screen);
 
             SettledPilot.of(testRunner).quit();
         }

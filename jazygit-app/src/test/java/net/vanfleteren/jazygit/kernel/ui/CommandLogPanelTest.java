@@ -45,7 +45,7 @@ class CommandLogPanelTest {
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> shown(model))) {
             String screen = RenderedText.of(testRunner, () -> shown(model));
             assertTrue(screen.contains("Command log"), screen);
-            assertTrue(screen.contains("Checkout of foo failed: boom"), screen);
+            assertTrue(screen.contains("Checking out foo failed: boom"), screen);
 
             SettledPilot.of(testRunner).quit();
         }
@@ -141,7 +141,7 @@ class CommandLogPanelTest {
         assertEquals(3, CommandLogPanel.height(model, Option.none()));
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> shown(model))) {
             String screen = RenderedText.of(testRunner, () -> shown(model));
-            assertTrue(screen.contains("Checkout of foo failed: boom"), screen);
+            assertTrue(screen.contains("Checking out foo failed: boom"), screen);
 
             SettledPilot.of(testRunner).quit();
         }
@@ -191,7 +191,7 @@ class CommandLogPanelTest {
                     () -> CommandLogPanel.fitted(model, 4, Option.none(), Theme.SpanStyles.NONE, ZoneOffset.UTC));
             assertFalse(screen.contains("old.txt"), screen);
             assertTrue(screen.contains("git add -- new.txt"), screen);
-            assertTrue(screen.contains("Checkout of foo failed: boom"), screen);
+            assertTrue(screen.contains("Checking out foo failed: boom"), screen);
 
             SettledPilot.of(testRunner).quit();
         }
@@ -333,7 +333,7 @@ class CommandLogPanelTest {
                 ToolkitTestRunner.runTest(() -> panel.render(model, rows, rows, room, true, true))) {
             String screen =
                     RenderedText.ofSize(testRunner, () -> panel.render(model, rows, rows, room, true, true), 16, rows);
-            assertTrue(screen.contains("Checkout"), screen);
+            assertTrue(screen.contains("Checking out"), screen);
             assertTrue(screen.contains("END"), screen);
 
             SettledPilot.of(testRunner).quit();

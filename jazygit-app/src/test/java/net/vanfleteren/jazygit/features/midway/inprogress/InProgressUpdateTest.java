@@ -183,7 +183,7 @@ class InProgressUpdateTest {
 
         assertEquals(List.of(), next.cmds());
         assertEquals(
-                Option.of("Checkout of feature failed: a rebase is in progress; continue or abort it first (M)"),
+                Option.of("Checking out feature failed: a rebase is in progress; continue or abort it first (M)"),
                 ErrorTexts.errorText(next.model()));
     }
 
@@ -195,7 +195,7 @@ class InProgressUpdateTest {
 
         assertEquals(List.of(), next.cmds());
         assertEquals(
-                Option.of("Checkout of feature failed: 1 file still has conflicts"),
+                Option.of("Checking out feature failed: 1 file still has conflicts"),
                 ErrorTexts.errorText(next.model()));
     }
 }

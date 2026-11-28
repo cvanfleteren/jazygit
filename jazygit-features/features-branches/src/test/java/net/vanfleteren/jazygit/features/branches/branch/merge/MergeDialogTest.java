@@ -40,8 +40,8 @@ class MergeDialogTest {
         try (ToolkitTestRunner runner = ToolkitTestRunner.runTest(this::view)) {
             String screen = RenderedText.ofLarge(runner, this::view);
             assertTrue(screen.contains("Merge 'feature' into 'main'"), screen);
-            assertTrue(screen.contains("(m) Regular merge (fast-forward)"), screen);
-            assertTrue(screen.contains("(n) Regular merge (with merge commit)"), screen);
+            assertTrue(screen.contains("(m) Merge (fast-forward if possible)"), screen);
+            assertTrue(screen.contains("(n) Merge (always a merge commit)"), screen);
             assertTrue(screen.contains("(s) Squash merge and leave uncommitted"), screen);
             assertTrue(screen.contains("(S) Squash merge and commit"), screen);
         }

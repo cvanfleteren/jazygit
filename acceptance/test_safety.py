@@ -224,9 +224,9 @@ def test_declining_to_bring_the_changes_along_leaves_them_and_the_branch_as_they
 
     ui.branches.try_to_checkout("feature")
 
-    ui.app.wait_for("Checkout feature")
+    ui.app.wait_for("Check out feature")
     ui.app.press("escape")
-    ui.app.wait_gone("Checkout feature")
+    ui.app.wait_gone("Check out feature")
     ui.caught_up()
     assert repo.current_branch() == "main"
     assert repo.status() == {"one.txt": " M"}
@@ -240,9 +240,9 @@ def test_changes_that_do_not_apply_on_the_branch_checked_out_stay_in_the_stash(r
 
     # Not checkout_bringing_changes, which waits for the app to show the repository while the error is open.
     ui.branches.try_to_checkout("feature")
-    ui.confirm("Checkout feature")
+    ui.confirm("Check out feature")
 
-    close_error(ui, "Checked out, but your stashed changes could not be applied and stay in the stash")
+    close_error(ui, "Checked out, but your stashed changes could not be applied")
     ui.caught_up()
     assert repo.current_branch() == "feature"
     assert len(repo.stashes()) == 1

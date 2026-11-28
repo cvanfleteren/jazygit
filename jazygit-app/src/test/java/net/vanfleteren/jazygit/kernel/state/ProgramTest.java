@@ -637,7 +637,7 @@ class ProgramTest {
         program.dispatch(new CheckoutMsg.Requested(new BranchName("other")));
         settle();
         assertEquals(
-                Option.of("Checkout of other failed: error: Your local changes would be overwritten"),
+                Option.of("Checking out other failed: error: Your local changes would be overwritten"),
                 errorText(program.model()));
         assertEquals(
                 new BranchName("main"),

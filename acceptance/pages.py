@@ -212,7 +212,7 @@ class Jazygit:
     def confirm_stage_all(self, asked: bool):
         """Answers the question whether to add all changes, which an amend with nothing staged asks, when asked."""
         if asked:
-            self.confirm("Commit all files?")
+            self.confirm("No files staged")
 
     def confirm(self, title: str, key="enter"):
         """Waits for the dialog with this title, and answers it with key."""
@@ -513,7 +513,7 @@ class BranchesPane:
         on it, as it offers to."""
         self.select(branch)
         self.ui.changing_repo(f"{branch} to be checked out", lambda: (
-            self.app.press("space"), self.ui.confirm(f"Checkout {branch}")))
+            self.app.press("space"), self.ui.confirm(f"Check out {branch}")))
 
     def new(self, name: str, start: str = None):
         """Creates the branch name from start, the checked out branch if not given, and checks it out."""
@@ -747,8 +747,8 @@ class BranchesPane:
         self.app.press("/")
         if base is None:
             self.app.type("None:")
-            # The row of the main branch, which is always offered, is tagged so.
-            self.app.wait_gone("main branch")
+            # The row of the default branch, which is always offered, is tagged so.
+            self.app.wait_gone("default branch")
         else:
             self.app.type(base)
             self.app.wait_gone("None:")
@@ -883,7 +883,7 @@ class BranchesPane:
         app offers to. Returns the app as it shows that worktree."""
         self.select(branch)
         path = next(path for path, checked_out in self.repo.worktrees().items() if checked_out == branch)
-        return self.ui.switching(path, lambda: (self.app.press("space"), self.ui.confirm(f"Checkout {branch}")))
+        return self.ui.switching(path, lambda: (self.app.press("space"), self.ui.confirm(f"Check out {branch}")))
 
 
 class CommitsPane:
@@ -1119,7 +1119,7 @@ class StashPane:
         """Deletes the stash with this message without applying it."""
         self.select(message)
         self.ui.changing_repo(f"the stash {message!r} dropped", lambda: (
-            self.app.press("d"), self.ui.confirm("Stash drop")))
+            self.app.press("d"), self.ui.confirm("Drop stash")))
 
 
 class WorktreesPane:

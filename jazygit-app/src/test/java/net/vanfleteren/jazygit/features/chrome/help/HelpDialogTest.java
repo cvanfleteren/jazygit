@@ -82,7 +82,7 @@ class HelpDialogTest {
     @Test
     void listsTheKeysOfTheBranchesPanel() throws Exception {
         String screen = screen(Scopes.BRANCHES.id());
-        assertTrue(screen.contains("       space Checkout branch"), screen);
+        assertTrue(screen.contains("       space Check out branch"), screen);
         assertTrue(screen.contains("           n New branch…"), screen);
         assertTrue(screen.contains("           d Delete branch…"), screen);
     }

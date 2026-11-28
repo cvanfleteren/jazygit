@@ -125,8 +125,8 @@ class RenameBranchTest {
         assertEquals(List.of(), next.cmds());
         assertEquals(Option.none(), next.model().popup(RenameUpstreamPopup.class));
         assertEquals(
-                Option.of("Nothing was renamed: feature no longer follows origin/feature on the remote, as it did when"
-                        + " asked. Rename it again to see what it follows now"),
+                Option.of("Nothing was renamed: feature no longer tracks origin/feature on the remote, as it did when"
+                        + " asked. Rename it again to see what it tracks now"),
                 errorText(next.model()));
     }
 
@@ -203,7 +203,7 @@ class RenameBranchTest {
 
         assertEquals(
                 Option.of("Renaming branch feature failed: it is now topic, but origin/feature was not renamed on the"
-                        + " remote and topic still follows it: stale info. To rename it there yourself: git push"
+                        + " remote and topic still tracks it: stale info. To rename it there yourself: git push"
                         + " --atomic origin refs/remotes/origin/feature:refs/heads/topic :refs/heads/feature, then"
                         + " git config branch.topic.merge refs/heads/topic"),
                 errorText(failed));
@@ -220,7 +220,7 @@ class RenameBranchTest {
 
         assertEquals(
                 Option.of("Renaming branch feature failed: it is now topic, but origin/feature is no longer on the"
-                        + " remote, so there was nothing to rename there; topic still follows it"),
+                        + " remote, so there was nothing to rename there; topic still tracks it"),
                 errorText(failed));
     }
 }

@@ -130,7 +130,7 @@ def test_pop_is_refused_when_it_would_overwrite_changes(repo, jazygit):
 
     ui.stash.try_to_pop("stashed")
 
-    ui.app.wait_for("Unstash failed")
+    ui.app.wait_for("Popping the stash failed")
     assert repo.stashes() == ["other", "stashed"]
     assert repo.read("one.txt") == "one\nlocal\n"
 
@@ -178,7 +178,7 @@ def test_a_pop_that_conflicts_keeps_the_stash_and_leaves_the_conflicts_to_resolv
 
     ui.stash.try_to_pop("work")
 
-    ui.app.wait_for("Unstash failed: CONFLICT")
+    ui.app.wait_for("Popping the stash failed: CONFLICT")
     ui.app.press("enter")
     ui.app.wait_gone("╭Error")
     ui.caught_up()

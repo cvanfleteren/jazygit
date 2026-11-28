@@ -73,7 +73,7 @@ class DropDialogTest {
         }
     }
 
-    // #722: a commit on the main branch too is warned about the most strongly, under the question.
+    // #722: a commit on the default branch too is warned about the most strongly, under the question.
     @Test
     void aPushedCommitIsWarnedAboutUnderTheQuestion() throws Exception {
         DropPopup asked = open.popup(DropPopup.class).get();
@@ -86,7 +86,7 @@ class DropDialogTest {
             String screen = RenderedText.ofLarge(runner, view).replaceAll("[│\\s]+", " ");
             assertTrue(screen.contains("Are you sure you want to drop the commit c2"), screen);
             assertTrue(
-                    screen.contains("Careful: this commit is on the main branch, main, so others have it too. It is"
+                    screen.contains("Careful: this commit is on the default branch, main, so others have it too. It is"
                             + " already on origin/feature; the next push has to be a force push."),
                     screen);
         }
