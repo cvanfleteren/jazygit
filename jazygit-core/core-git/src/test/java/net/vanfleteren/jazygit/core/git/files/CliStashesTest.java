@@ -14,6 +14,7 @@ import net.vanfleteren.jazygit.core.git.model.ChangeType;
 import net.vanfleteren.jazygit.core.git.model.CommitFile;
 import net.vanfleteren.jazygit.core.git.model.DiffOptions;
 import net.vanfleteren.jazygit.core.git.model.DiffText;
+import net.vanfleteren.jazygit.core.git.model.StashMode;
 import net.vanfleteren.jazygit.core.git.model.UnifiedDiff;
 import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
@@ -258,7 +259,8 @@ class CliStashesTest {
         Files.writeString(repo.resolve("a.txt"), "changed\n");
         Files.writeString(repo.resolve("new.txt"), "new\n");
 
-        List<String> executed = stashes().push(Option.of("my work")).get().map(ExecutedCommand::line);
+        List<String> executed =
+                stashes().push(StashMode.ALL, Option.of("my work")).get().map(ExecutedCommand::line);
 
         assertEquals(List.of("git stash push --include-untracked --message 'my work'"), executed);
         assertEquals("", git("status", "--porcelain"));
@@ -272,17 +274,127 @@ class CliStashesTest {
         Files.writeString(repo.resolve("a.txt"), "changed\n");
         String head = git("log", "-1", "--format=%h %s").strip();
 
-        List<String> executed = stashes().push(Option.none()).get().map(ExecutedCommand::line);
+        List<String> executed =
+                stashes().push(StashMode.ALL, Option.none()).get().map(ExecutedCommand::line);
 
         assertEquals(List.of("git stash push --include-untracked"), executed);
         assertEquals(List.of("WIP on main: " + head), stashes().list().get().map(Stash::message));
     }
 
     @Test
+    void pushKeepingStagedStashesTrackedChangesAndLeavesTheStagedOnesAndUntrackedFiles() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "one\nstaged\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+        Files.writeString(repo.resolve("new.txt"), "new\n");
+
+        List<String> executed =
+                stashes().push(StashMode.KEEP_STAGED, Option.of("work")).get().map(ExecutedCommand::line);
+
+        assertEquals(List.of("git stash push --keep-index --message work"), executed);
+        assertEquals("M  a.txt\n?? new.txt\n", git("status", "--porcelain"));
+        assertEquals("a.txt\nb.txt\n", git("stash", "show", "--name-only"));
+    }
+
+    @Test
+    void pushStagedOnlyStashesTheStagedChangesAndLeavesTheRest() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "one\nstaged\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+        Files.writeString(repo.resolve("new.txt"), "new\n");
+
+        List<String> executed =
+                stashes().push(StashMode.STAGED_ONLY, Option.of("work")).get().map(ExecutedCommand::line);
+
+        assertEquals(List.of("git stash push --staged --message work"), executed);
+        assertEquals(" M b.txt\n?? new.txt\n", git("status", "--porcelain"));
+        assertEquals("a.txt\n", git("stash", "show", "--name-only"));
+    }
+
+    @Test
+    void pushUnstagedOnlySetsTheStagedChangesAsideAndBringsThemBackStaged() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "1\n2\n3\n4\n5\n6\n7\n8\n");
+        git("commit", "-qam", "eight lines");
+        Files.writeString(repo.resolve("b.txt"), "x\nolder\n");
+        git("stash", "push", "-q", "--message", "older");
+        // A file with a staged and an unstaged change, and one with only an unstaged one.
+        Files.writeString(repo.resolve("a.txt"), "1\nstaged\n3\n4\n5\n6\n7\n8\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("a.txt"), "1\nstaged\n3\n4\n5\n6\n7\nunstaged\n");
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+        Files.writeString(repo.resolve("new.txt"), "new\n");
+
+        List<String> executed =
+                stashes().push(StashMode.UNSTAGED_ONLY, Option.of("work")).get().map(ExecutedCommand::line);
+
+        assertEquals(
+                List.of(
+                        "git stash push --staged --message 'jazygit: the staged changes, set aside while stashing the"
+                                + " unstaged ones'",
+                        "git stash push --message work",
+                        "git stash pop --index 'stash@{1}'"),
+                executed);
+        assertEquals("M  a.txt\n?? new.txt\n", git("status", "--porcelain"));
+        assertEquals("1\nstaged\n3\n4\n5\n6\n7\n8\n", Files.readString(repo.resolve("a.txt")));
+        assertEquals(List.of("work"), stashes().list().get().map(Stash::message).take(1));
+        assertEquals(2, stashes().list().get().size());
+        String stashed = git("stash", "show", "--patch");
+        assertTrue(stashed.contains("+unstaged"), stashed);
+        assertFalse(stashed.contains("+staged"), stashed);
+    }
+
+    @Test
+    void pushUnstagedOnlyWithNothingStagedIsAPlainPush() throws Exception {
+        init();
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+        Files.writeString(repo.resolve("new.txt"), "new\n");
+
+        List<String> executed =
+                stashes().push(StashMode.UNSTAGED_ONLY, Option.none()).get().map(ExecutedCommand::line);
+
+        assertEquals(List.of("git stash push"), executed);
+        assertEquals("?? new.txt\n", git("status", "--porcelain"));
+    }
+
+    @Test
+    void applyBringsTheChangesBackAsTheyWereStagedAndKeepsTheStash() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "one\nstaged\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+        git("stash", "push", "-q", "--message", "work");
+
+        List<String> executed =
+                stashes().apply(stashes().list().get().head()).get().map(ExecutedCommand::line);
+
+        assertEquals(List.of("git stash apply --index 'stash@{0}'"), executed);
+        assertEquals("M  a.txt\n M b.txt\n", git("status", "--porcelain"));
+        assertEquals(List.of("work"), stashes().list().get().map(Stash::message));
+    }
+
+    @Test
+    void applyKeepsTheStashWhenItConflicts() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "stashed\n");
+        git("stash", "push", "-q");
+        Files.writeString(repo.resolve("a.txt"), "committed\n");
+        git("commit", "-qam", "conflicting");
+
+        GitFailure failure = stashes().apply(stashes().list().get().head()).getLeft();
+
+        assertTrue(failure.commands().head().line().startsWith("git stash apply"), failure.toString());
+        assertEquals("UU a.txt\n", git("status", "--porcelain"));
+        assertEquals(1, git("stash", "list").lines().count());
+    }
+
+    @Test
     void popRestoresTheChangesAndDropsTheStash() throws Exception {
         init();
         Files.writeString(repo.resolve("a.txt"), "changed\n");
-        stashes().push(Option.of("work")).get();
+        stashes().push(StashMode.ALL, Option.of("work")).get();
 
         List<String> executed =
                 stashes().pop(stashes().list().get().head()).get().map(ExecutedCommand::line);
@@ -297,7 +409,7 @@ class CliStashesTest {
     void dropDeletesTheStashWithoutApplyingIt() throws Exception {
         init();
         Files.writeString(repo.resolve("a.txt"), "changed\n");
-        stashes().push(Option.of("work")).get();
+        stashes().push(StashMode.ALL, Option.of("work")).get();
 
         List<String> executed =
                 stashes().drop(stashes().list().get().head()).get().map(ExecutedCommand::line);
@@ -312,7 +424,7 @@ class CliStashesTest {
     void popOfAStashThatIsGoneFailsWithoutRunningAnything() throws Exception {
         init();
         Files.writeString(repo.resolve("a.txt"), "changed\n");
-        stashes().push(Option.of("work")).get();
+        stashes().push(StashMode.ALL, Option.of("work")).get();
         Stash work = stashes().list().get().head();
         stashes().drop(work).get();
 
@@ -326,10 +438,10 @@ class CliStashesTest {
     void aStashIsFoundUnderItsNewNameOnceAnotherWasAdded() throws Exception {
         init();
         Files.writeString(repo.resolve("a.txt"), "first\n");
-        stashes().push(Option.of("first")).get();
+        stashes().push(StashMode.ALL, Option.of("first")).get();
         Stash first = stashes().list().get().head();
         Files.writeString(repo.resolve("a.txt"), "second\n");
-        stashes().push(Option.of("second")).get();
+        stashes().push(StashMode.ALL, Option.of("second")).get();
 
         assertEquals(
                 List.of("git stash drop 'stash@{1}'"),
@@ -343,9 +455,9 @@ class CliStashesTest {
         init();
         assertEquals(List.of(), stashes().list().get());
         Files.writeString(repo.resolve("a.txt"), "first\n");
-        stashes().push(Option.of("first")).get();
+        stashes().push(StashMode.ALL, Option.of("first")).get();
         Files.writeString(repo.resolve("a.txt"), "second\n");
-        stashes().push(Option.of("second")).get();
+        stashes().push(StashMode.ALL, Option.of("second")).get();
 
         assertEquals(
                 List.of("stash@{0} second", "stash@{1} first"),

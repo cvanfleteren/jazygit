@@ -51,7 +51,7 @@ class StashPanelTest {
     }
 
     @Test
-    void gUnstashesAndDDeletesTheHighlightedStashAndQuestionMarkShowsHelp() throws Exception {
+    void spaceAppliesGUnstashesAndDDeletesTheHighlightedStashAndQuestionMarkShowsHelp() throws Exception {
         Stash older = new Stash("stash@{1}", new Sha("s1"), "older", Option.none(), Instant.EPOCH);
         Model model = withStashes(
                 List.of(new Stash("stash@{0}", new Sha("s0"), "newest", Option.none(), Instant.EPOCH), older));
@@ -63,6 +63,7 @@ class StashPanelTest {
             SettledPilot.of(testRunner).pause();
             SettledPilot.of(testRunner).press(KeyCode.DOWN);
             SettledPilot.of(testRunner).pause();
+            SettledPilot.of(testRunner).press(' ');
             SettledPilot.of(testRunner).press('g');
             SettledPilot.of(testRunner).press('d');
             SettledPilot.of(testRunner).press('?');
@@ -70,6 +71,7 @@ class StashPanelTest {
 
             assertEquals(
                     java.util.List.of(
+                            new StashMsg.ApplyRequested(older),
                             new StashMsg.PopRequested(older),
                             new StashMsg.DropRequested(older),
                             new HelpMsg.Requested(
@@ -117,6 +119,7 @@ class StashPanelTest {
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> panel.render(model, StashPanel.PANE))) {
             SettledPilot.focus(testRunner, StashPanel.ID);
             SettledPilot.of(testRunner).pause();
+            SettledPilot.of(testRunner).press(' ');
             SettledPilot.of(testRunner).press('g');
             SettledPilot.of(testRunner).press('d');
             SettledPilot.of(testRunner).pause();

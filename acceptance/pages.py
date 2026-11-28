@@ -320,12 +320,19 @@ class FilesPane:
             self.app.press("d"),
             self.ui.confirm("Discard all changes", key="u" if only_unstaged else "x")))
 
-    def stash(self, name: str = None):
-        """Stashes all changes, staged, unstaged and untracked, under name, or the name git gives them."""
+    # The keys of the choices of which changes to stash.
+    STASH_MODES = {"all": "a", "keep staged": "k", "staged": "s", "unstaged": "u"}
+
+    def stash(self, name: str = None, mode: str = "all"):
+        """Stashes the changes under name, or the name git gives them: all of them, staged, unstaged and untracked;
+        "keep staged" for all but untracked files, keeping the staged changes in place; or only the "staged" or
+        only the "unstaged" changes to tracked files."""
         self.focus()
 
         def keys():
             self.app.press("s")
+            self.app.wait_for("Stash unstaged changes")
+            self.app.press(self.STASH_MODES[mode])
             self.app.wait_for("name (optional)")
             if name is not None:
                 self.app.type(name)
@@ -1106,6 +1113,17 @@ class StashPane:
                    if line.endswith(": " + message))
         # What it stashed shows once the app has taken it as the selected stash.
         self.app.wait_for(f"{ref}: {message}")
+
+    def apply(self, message: str):
+        """Brings back the changes of the stash with this message, staged and unstaged as they were where they
+        still apply, and keeps it."""
+        self.select(message)
+        self.ui.changing_repo(f"the stash {message!r} applied", lambda: self.app.press("space"))
+
+    def try_to_apply(self, message: str):
+        """Asks to apply the stash, for when git is to refuse it: it does not wait for the repository to change."""
+        self.select(message)
+        self.app.press("space")
 
     def pop(self, message: str):
         """Brings back the changes of the stash with this message, staged and unstaged as they were where they

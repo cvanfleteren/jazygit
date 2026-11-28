@@ -8,6 +8,7 @@ import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.model.CommitFile;
 import net.vanfleteren.jazygit.core.git.model.DiffOptions;
 import net.vanfleteren.jazygit.core.git.model.DiffText;
+import net.vanfleteren.jazygit.core.git.model.StashMode;
 import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
 import net.vanfleteren.jazygit.core.process.ExecutedCommand;
@@ -41,7 +42,12 @@ public interface StubStashes extends Stashes {
     }
 
     @Override
-    default Either<GitFailure, List<ExecutedCommand>> push(Option<String> message) {
+    default Either<GitFailure, List<ExecutedCommand>> push(StashMode mode, Option<String> message) {
+        return ran();
+    }
+
+    @Override
+    default Either<GitFailure, List<ExecutedCommand>> apply(Stash stash) {
         return ran();
     }
 

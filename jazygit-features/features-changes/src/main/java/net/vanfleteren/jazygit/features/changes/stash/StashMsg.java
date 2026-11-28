@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.stash;
 
+import net.vanfleteren.jazygit.core.git.model.StashMode;
 import net.vanfleteren.jazygit.core.repo.Stash;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
@@ -13,9 +14,19 @@ public sealed interface StashMsg extends Msg {
     }
 
     /**
-     * The user asked to stash the changes; the name is still to be entered.
+     * The user asked to stash the changes; which of them, and the name, are still to be chosen.
      */
     record Requested() implements StashMsg {}
+
+    /**
+     * The user chose to stash the changes {@code mode} picks; the name is still to be entered.
+     */
+    record ModeChosen(StashMode mode) implements StashMsg {}
+
+    /**
+     * The user asked to bring back the changes of {@code stash} and keep it.
+     */
+    record ApplyRequested(Stash stash) implements StashMsg {}
 
     /**
      * The user asked to unstash {@code stash}.

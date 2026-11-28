@@ -53,6 +53,7 @@ import net.vanfleteren.jazygit.core.git.model.Fixtures;
 import net.vanfleteren.jazygit.core.git.model.PushMode;
 import net.vanfleteren.jazygit.core.git.model.RepoStatus;
 import net.vanfleteren.jazygit.core.git.model.SquashMode;
+import net.vanfleteren.jazygit.core.git.model.StashMode;
 import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
 import net.vanfleteren.jazygit.core.process.ExecutedCommand;
@@ -141,7 +142,7 @@ class ProgramTest {
                 }
 
                 @Override
-                public Either<GitFailure, List<ExecutedCommand>> push(Option<String> message) {
+                public Either<GitFailure, List<ExecutedCommand>> push(StashMode mode, Option<String> message) {
                     return StubGit.ran("git stash");
                 }
             };
