@@ -486,7 +486,7 @@ class RemarkLinesTest {
         assertTrue(lines.contains("1 1 ┃   one"), lines.mkString("\n"));
         assertTrue(lines.contains("3 3 ●   three"), lines.mkString("\n"));
         assertTrue(lines.contains(" ".repeat(8) + "┏━ ghost · just now"), lines.mkString("\n"));
-        assertTrue(lines.contains(" ".repeat(8) + "┃  2 more, not read"), lines.mkString("\n"));
+        assertTrue(lines.contains(" ".repeat(8) + "┃  2 more not shown"), lines.mkString("\n"));
         assertEquals(
                 List.of(
                         " ".repeat(8) + "Not on a line of this diff",
@@ -495,7 +495,7 @@ class RemarkLinesTest {
                 lines.takeRight(3));
         assertEquals(
                 List.of(
-                        " ".repeat(8) + "┃  2 more, not read",
+                        " ".repeat(8) + "┃  2 more not shown",
                         " ".repeat(8) + "┗━",
                         "",
                         "┄┄┄ │ more ┄",
