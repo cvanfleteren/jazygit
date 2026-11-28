@@ -36,6 +36,7 @@ import net.vanfleteren.jazygit.core.repo.PullRequestCommits;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
 import net.vanfleteren.jazygit.core.repo.RemoteUrl;
+import net.vanfleteren.jazygit.core.repo.Tag;
 
 /**
  * The {@link Remotes} of a repository: talks to the remotes through the {@code git} command line tool, with the
@@ -382,6 +383,23 @@ public final class CliRemotes implements Remotes {
                 GitArgs.remote(remote.remote()),
                 "--delete",
                 GitArgs.revision(new BranchRef.Local(remote.branch()))));
+    }
+
+    /**
+     * Runs {@code git push <remote> refs/tags/<tag>}: the tag is named in full, so that a branch of the same name is
+     * not pushed instead (ADR 40).
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> pushTag(RemoteName remote, Tag tag) {
+        return talking(git("push", GitArgs.remote(remote), GitArgs.tag(tag)));
+    }
+
+    /**
+     * Runs {@code git push <remote> --delete refs/tags/<tag>}, named in full as {@link #pushTag} names it.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> deleteRemoteTag(RemoteName remote, Tag tag) {
+        return talking(git("push", GitArgs.remote(remote), "--delete", GitArgs.tag(tag)));
     }
 
     /**

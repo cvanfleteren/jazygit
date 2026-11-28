@@ -13,6 +13,7 @@ import net.vanfleteren.jazygit.core.git.branches.CliBranches;
 import net.vanfleteren.jazygit.core.git.branches.CliCheckout;
 import net.vanfleteren.jazygit.core.git.branches.CliConfig;
 import net.vanfleteren.jazygit.core.git.branches.CliRemotes;
+import net.vanfleteren.jazygit.core.git.branches.CliTags;
 import net.vanfleteren.jazygit.core.git.branches.CliWorktrees;
 import net.vanfleteren.jazygit.core.git.branches.Remotes;
 import net.vanfleteren.jazygit.core.git.commits.CliCommits;
@@ -82,6 +83,7 @@ public final class CliGit {
                 new CliRemotes(worktree, HashMap::empty),
                 new CliIndex(worktree),
                 new CliWorktrees(worktree),
+                new CliTags(worktree),
                 new CliConfig(worktree),
                 new CliEditor(worktree));
     }

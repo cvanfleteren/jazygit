@@ -1,0 +1,194 @@
+package net.vanfleteren.jazygit.core.git.branches;
+
+import static net.vanfleteren.jazygit.core.git.CliGitFixture.gitIn;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.vavr.collection.List;
+import io.vavr.control.Either;
+import io.vavr.control.Option;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import net.vanfleteren.jazygit.core.git.CliGitFixture;
+import net.vanfleteren.jazygit.core.git.Git;
+import net.vanfleteren.jazygit.core.git.process.GitOutput;
+import net.vanfleteren.jazygit.core.process.ExecutedCommand;
+import net.vanfleteren.jazygit.core.repo.RemoteName;
+import net.vanfleteren.jazygit.core.repo.Revision;
+import net.vanfleteren.jazygit.core.repo.Sha;
+import net.vanfleteren.jazygit.core.repo.Tag;
+import net.vanfleteren.jazygit.core.repo.TagEntry;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Listing, creating and deleting the tags of a real repository, and pushing them to a remote and deleting them there
+ * (ADR 216); the parser on fixed output of {@code git for-each-ref}.
+ */
+class CliTagsTest {
+
+    private static final String A = "a".repeat(40);
+    private static final String B = "b".repeat(40);
+    private static final String F = GitOutput.FIELD_SEPARATOR;
+
+    @TempDir
+    Path repo;
+
+    private Git repository;
+    private Sha head;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        repository = CliGitFixture.init(repo);
+        head = new Sha(gitIn(repo, "rev-parse", "HEAD").strip());
+    }
+
+    @Test
+    void aLightweightTagIsCreatedAtTheRevisionAsAPlainRef() {
+        assertEquals(
+                List.of("git tag --no-sign -- v1 " + head.value()),
+                repository
+                        .tags()
+                        .create(new Tag("v1"), new Revision.Commit(head), Option.none())
+                        .get()
+                        .map(ExecutedCommand::line));
+
+        TagEntry listed = repository.tags().list().get().single();
+        assertEquals(new Tag("v1"), listed.tag());
+        assertEquals(head, listed.commit());
+        assertEquals(Option.none(), listed.annotation());
+        assertEquals("Initial commit", listed.subject());
+    }
+
+    @Test
+    void anAnnotatedTagKeepsItsMessageAsTypedAMarkOfAnIssueIncluded() throws Exception {
+        repository
+                .tags()
+                .create(new Tag("v2"), new Revision.Head(), Option.of("#12 Release\n\nWith notes"))
+                .get();
+
+        TagEntry listed = repository.tags().list().get().single();
+        assertEquals(head, listed.commit());
+        assertEquals("#12 Release", listed.subject());
+        assertTrue(listed.annotated());
+        assertEquals("#12 Release\n\nWith notes", listed.annotation().get().message());
+        assertEquals("Test", listed.annotation().get().tagger());
+        assertEquals(
+                gitIn(repo, "rev-parse", "refs/tags/v2").strip(),
+                listed.annotation().get().object().value());
+    }
+
+    @Test
+    void theNewestTagIsListedFirst() throws Exception {
+        gitIn(repo, "tag", "old");
+        Files.writeString(repo.resolve("b.txt"), "b\n");
+        gitIn(repo, "add", "b.txt");
+        CliGitFixture.gitWithEnvironment(
+                repo,
+                "GIT_COMMITTER_DATE",
+                "2099-01-01T00:00:00Z",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.com",
+                "-c",
+                "commit.gpgsign=false",
+                "commit",
+                "-q",
+                "-m",
+                "Later");
+        gitIn(repo, "tag", "new");
+
+        assertEquals(List.of("new", "old"), repository.tags().list().get().map(TagEntry::name));
+    }
+
+    @Test
+    void aTagCreatedTwiceIsRefusedAndAnInvalidOneToo() {
+        Tag tag = new Tag("v1");
+        repository.tags().create(tag, new Revision.Head(), Option.none()).get();
+
+        assertTrue(repository
+                .tags()
+                .create(tag, new Revision.Head(), Option.none())
+                .isLeft());
+        assertTrue(repository
+                .tags()
+                .create(new Tag("a..b"), new Revision.Head(), Option.none())
+                .isLeft());
+    }
+
+    @Test
+    void deletingATagRemovesOnlyIt() throws Exception {
+        gitIn(repo, "tag", "v1");
+        gitIn(repo, "tag", "v2");
+
+        assertEquals(
+                List.of("git tag -d -- v1"),
+                repository.tags().delete(new Tag("v1")).get().map(ExecutedCommand::line));
+        assertEquals(List.of("v2"), repository.tags().list().get().map(TagEntry::name));
+    }
+
+    @Test
+    void aTagIsPushedUnderItsFullNameAndDeletedThereWhileTheLocalOneStays() throws Exception {
+        Path bare = Files.createTempDirectory("remote").resolve("remote.git");
+        gitIn(repo, "init", "-q", "--bare", "-b", "main", bare.toString());
+        gitIn(repo, "remote", "add", "origin", bare.toString());
+        // A branch of the same name, which is not pushed in its place.
+        gitIn(repo, "branch", "v1");
+        gitIn(repo, "tag", "v1");
+        RemoteName origin = new RemoteName("origin");
+
+        assertEquals(
+                List.of("git push origin refs/tags/v1"),
+                repository.remotes().pushTag(origin, new Tag("v1")).get().map(ExecutedCommand::line));
+        assertEquals(
+                head.value() + "\trefs/tags/v1",
+                gitIn(bare, "ls-remote", ".", "refs/*/v1").strip());
+
+        assertEquals(
+                List.of("git push origin --delete refs/tags/v1"),
+                repository
+                        .remotes()
+                        .deleteRemoteTag(origin, new Tag("v1"))
+                        .get()
+                        .map(ExecutedCommand::line));
+        assertEquals("", gitIn(bare, "ls-remote", ".", "refs/*/v1").strip());
+        assertEquals(List.of("v1"), repository.tags().list().get().map(TagEntry::name));
+    }
+
+    @Test
+    void parseReadsLightweightAndAnnotatedTagsAndLeavesOutTagsOfOtherObjects() {
+        String raw = record("v1", "commit", A, "", "", "100", "", "Commit subject", "")
+                + record("v2", "tag", B, "commit", A, "200", "Ann", "Tag subject", "Body\nline\n")
+                + record("tree", "tree", B, "", "", "300", "", "", "")
+                + record("nested", "tag", B, "tag", A, "400", "Ann", "Of a tag", "");
+
+        assertEquals(
+                Either.right(List.of(
+                        new TagEntry(
+                                new Tag("v1"), new Sha(A), Option.none(), Instant.ofEpochSecond(100), "Commit subject"),
+                        new TagEntry(
+                                new Tag("v2"),
+                                new Sha(A),
+                                Option.of(new TagEntry.Annotation(new Sha(B), "Ann", "Tag subject\n\nBody\nline")),
+                                Instant.ofEpochSecond(200),
+                                "Tag subject"))),
+                CliTags.parse(raw));
+    }
+
+    @Test
+    void parseOfNoTagsIsNone() {
+        assertEquals(Either.right(List.empty()), CliTags.parse(""));
+    }
+
+    @Test
+    void parseFailsOnARecordOfAnotherShape() {
+        assertTrue(CliTags.parse("v1" + F + "commit\u001e\n").isLeft());
+    }
+
+    private static String record(String... fields) {
+        return String.join(F, fields) + "\u001e\n";
+    }
+}

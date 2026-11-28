@@ -44,9 +44,15 @@ public record RemoteSetup(
      * what to compare with; in a fork it is the project, not where one pushes.
      */
     public Option<RemoteName> pushRemote(BranchName branch) {
-        return pushRemotes
-                .get(branch)
-                .orElse(() -> pushDefault)
+        return pushRemotes.get(branch).orElse(this::pushRemote);
+    }
+
+    /**
+     * The remote pushed to when no branch says where: {@code remote.pushDefault}, else {@code origin} when there is
+     * one, as git does, else the base remote.
+     */
+    public Option<RemoteName> pushRemote() {
+        return pushDefault
                 .orElse(() -> Option.of(RemoteBranch.DEFAULT_REMOTE).filter(remotes::contains))
                 .orElse(() -> base);
     }

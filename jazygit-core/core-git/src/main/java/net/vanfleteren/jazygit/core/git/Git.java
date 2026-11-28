@@ -6,6 +6,7 @@ import net.vanfleteren.jazygit.core.git.branches.Branches;
 import net.vanfleteren.jazygit.core.git.branches.Checkout;
 import net.vanfleteren.jazygit.core.git.branches.Config;
 import net.vanfleteren.jazygit.core.git.branches.Remotes;
+import net.vanfleteren.jazygit.core.git.branches.Tags;
 import net.vanfleteren.jazygit.core.git.branches.Worktrees;
 import net.vanfleteren.jazygit.core.git.commits.Commits;
 import net.vanfleteren.jazygit.core.git.files.Diffs;
@@ -45,6 +46,7 @@ import net.vanfleteren.jazygit.core.git.history.Integrate;
  * @param remotes        the remotes, and everything that talks to them, with the credentials it was given
  * @param index          operations on the index
  * @param worktrees      listing, adding and removing the worktrees of the repository, as git worktree does
+ * @param tags           listing, creating and deleting the tags of the repository, as git tag does
  * @param config         the configuration of the repository itself, as git config --local reads and writes it
  * @param editor         editing files, as git edits commit messages
  */
@@ -62,5 +64,6 @@ public record Git(
         @With Remotes remotes,
         @With Index index,
         @With Worktrees worktrees,
+        @With Tags tags,
         @With Config config,
         @With Editor editor) {}

@@ -18,6 +18,7 @@ import net.vanfleteren.jazygit.core.repo.PullRequestCommits;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
 import net.vanfleteren.jazygit.core.repo.RemoteUrl;
+import net.vanfleteren.jazygit.core.repo.Tag;
 
 /**
  * The remotes, and everything that talks to them: pushing, pulling and fetching, deleting a branch on its remote and
@@ -114,6 +115,19 @@ public interface Remotes {
      * Deletes {@code remote} on its remote.
      */
     Either<GitFailure, List<ExecutedCommand>> deleteRemoteBranch(RemoteBranch remote);
+
+    // Pushing tags and deleting them on a remote (ADR 216).
+
+    /**
+     * Pushes {@code tag} to {@code remote}, under its own name. The remote refuses a tag it has already when that is
+     * on another commit.
+     */
+    Either<GitFailure, List<ExecutedCommand>> pushTag(RemoteName remote, Tag tag);
+
+    /**
+     * Deletes {@code tag} on {@code remote}; the local tag stays.
+     */
+    Either<GitFailure, List<ExecutedCommand>> deleteRemoteTag(RemoteName remote, Tag tag);
 
     // Renaming a branch on its remote.
 

@@ -4,6 +4,7 @@ import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.BranchRef;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
 import net.vanfleteren.jazygit.core.repo.Revision;
+import net.vanfleteren.jazygit.core.repo.Tag;
 
 /**
  * The one place a revision, a branch name or a remote is turned into text for git (ADR 40): a revision always as its
@@ -78,6 +79,22 @@ public final class GitArgs {
      */
     public static String name(BranchName branch) {
         return branch.value();
+    }
+
+    /**
+     * {@code tag} named in full, {@code refs/tags/<name>}, where git takes a ref: to push it, or delete it on a
+     * remote.
+     */
+    public static String tag(Tag tag) {
+        return tag.ref();
+    }
+
+    /**
+     * {@code tag}'s name, where git takes the name of a tag: the one to create or delete. A name cannot start with
+     * {@code -}.
+     */
+    public static String tagName(Tag tag) {
+        return tag.name();
     }
 
     /**
