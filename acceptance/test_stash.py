@@ -70,11 +70,13 @@ def test_stash_staged_changes_leaves_the_unstaged_ones_in_the_tree(repo, jazygit
 
 
 def test_stash_unstaged_changes_keeps_the_staged_ones_staged(repo, jazygit):
-    repo.commit("Add files", **{"one.txt": "1\n2\n3\n4\n5\n6\n7\n8\n", "two.txt": "two\n"})
-    # A file with a staged and an unstaged change, and one with an unstaged change only.
-    repo.write("one.txt", "1\nstaged\n3\n4\n5\n6\n7\n8\n")
+    repo.commit("Add files", **{"one.txt": "1\n2\n3\n4\n5\n", "two.txt": "two\n"})
+    head = repo("rev-parse", "HEAD")
+    # A file with a staged and an unstaged edit on neighbouring lines, which git's own --staged cannot take
+    # apart, and one with an unstaged change only.
+    repo.write("one.txt", "1\nstaged\n3\n4\n5\n")
     repo("add", "one.txt")
-    repo.write("one.txt", "1\nstaged\n3\n4\n5\n6\n7\nunstaged\n")
+    repo.write("one.txt", "1\nstaged\nunstaged\n4\n5\n")
     repo.write("two.txt", "two\nunstaged\n")
     repo.write("new.txt", "new\n")
     ui = jazygit()
@@ -82,8 +84,10 @@ def test_stash_unstaged_changes_keeps_the_staged_ones_staged(repo, jazygit):
     ui.files.stash("parser", mode="unstaged")
 
     assert repo.status() == {"one.txt": "M ", "new.txt": "??"}
-    assert repo.read("one.txt") == "1\nstaged\n3\n4\n5\n6\n7\n8\n"
+    assert repo.read("one.txt") == "1\nstaged\n3\n4\n5\n"
     assert repo.stashes() == ["parser"]
+    # The commit that held the staged changes for a moment is gone again.
+    assert repo("rev-parse", "HEAD") == head
     stashed = repo("stash", "show", "--patch")
     assert "+unstaged" in stashed
     assert "+staged" not in stashed
@@ -99,9 +103,14 @@ def test_the_staged_choices_say_why_they_do_not_apply_when_nothing_is_staged(rep
     ui.app.wait_for("Stash staged changes")
     ui.app.press("down")
     ui.app.wait_for("Nothing is staged.")
+    # The disabled choice does nothing: the choice stays open, and the next key chooses "all", whose name field
+    # is still empty. Had "s" opened the name field, "a" would have been typed into it.
     ui.app.press("s")
+    ui.app.press("a")
+    ui.app.wait_for("name (optional)")
+    assert "Stash staged changes" not in ui.app.text()
     ui.app.press("escape")
-    ui.app.wait_gone("Stash staged changes")
+    ui.app.wait_gone("name (optional)")
     assert repo.stashes() == []
 
 
