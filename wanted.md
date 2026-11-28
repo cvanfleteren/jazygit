@@ -28,6 +28,8 @@ Features to consider, roughly most valuable first.
 6. **Revert a commit** from the commits panel (revert is only handled as an in-progress state today).
 7. **Tags.** The `Tag` model exists. Add a tags tab to create (lightweight or annotated), delete, push and check out
    tags.
+   - [x] A Tags tab of the branches pane: list, create, delete here and on the remote, push, check out (ADR 216).
+   - [ ] Show whether a tag is on the remote: only `git ls-remote` can tell, as git keeps no remote-tracking tags.
 8. **File history and blame.** The log for the selected file (`git log --follow`), and maybe a blame view that jumps
    to the commit.
 9. **Search commits.** Filter by message, author or path (`-S` for pickaxe), possibly reusing `ListFilter`.

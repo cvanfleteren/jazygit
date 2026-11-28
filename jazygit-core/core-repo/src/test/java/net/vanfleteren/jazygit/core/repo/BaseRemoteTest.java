@@ -84,4 +84,19 @@ class BaseRemoteTest {
                 new RemoteSetup(Option.of(named("github")), Option.none(), HashMap.empty(), remotes("github"))
                         .pushRemote(new BranchName("feature")));
     }
+
+    @Test
+    void withoutABranchThePushDefaultElseOriginElseTheBase() {
+        RemoteSetup fork = new RemoteSetup(
+                Option.of(named("upstream")), Option.none(), HashMap.empty(), remotes("origin", "upstream"));
+
+        assertEquals(
+                Option.of(named("fork")),
+                new RemoteSetup(fork.base(), Option.of(named("fork")), fork.pushRemotes(), fork.remotes())
+                        .pushRemote());
+        assertEquals(Option.of(named("origin")), fork.pushRemote());
+        assertEquals(
+                Option.of(named("upstream")), RemoteSetup.of(named("upstream")).pushRemote());
+        assertEquals(Option.none(), RemoteSetup.NONE.pushRemote());
+    }
 }

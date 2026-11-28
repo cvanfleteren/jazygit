@@ -196,7 +196,7 @@ public class CommitsPanel implements LeftPane {
                                 .update(
                                         at,
                                         seg -> new LoadableList.Seg(
-                                                seg.text().replaceFirst("[○◎]", "✓"), seg.cssClass(), seg.shrinks())),
+                                                seg.text().replaceFirst("[○◎]", "✓"), seg.cssClass(), seg.fit())),
                         row.detail(),
                         row.note());
     }

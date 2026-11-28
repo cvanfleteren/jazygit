@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
  * Copying what the cursor of a rich diff is on (ADR 94): in every rich diff, and in the diff of a pull request's files
  * next to the keys of its review. A range to copy is opened with {@code v} in every rich diff too; the review binds it
  * in the diff of a pull request's files. The sha of the highlighted commit of the log, or of the reflog's entry
- * (ADR 186), is copied with the same key.
+ * (ADR 186) or a tag's (ADR 216), is copied with the same key.
  */
 public final class CopyAction {
 
@@ -25,8 +25,11 @@ public final class CopyAction {
                             "y", "changes.help.commits.copySha", commit -> new CopyMsg.ShaAsked(commit.sha())))
             .add(
                     Scopes.REFLOG,
+                    Binding.onSelected("y", "changes.help.commits.copySha", entry -> new CopyMsg.ShaAsked(entry.sha())))
+            .add(
+                    Scopes.TAGS,
                     Binding.onSelected(
-                            "y", "changes.help.commits.copySha", entry -> new CopyMsg.ShaAsked(entry.sha()))));
+                            "y", "changes.help.commits.copySha", entry -> new CopyMsg.ShaAsked(entry.commit()))));
 
     private CopyAction() {}
 

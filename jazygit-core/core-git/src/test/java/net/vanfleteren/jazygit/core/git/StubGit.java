@@ -7,6 +7,7 @@ import net.vanfleteren.jazygit.core.git.branches.StubBranches;
 import net.vanfleteren.jazygit.core.git.branches.StubCheckout;
 import net.vanfleteren.jazygit.core.git.branches.StubConfig;
 import net.vanfleteren.jazygit.core.git.branches.StubRemotes;
+import net.vanfleteren.jazygit.core.git.branches.StubTags;
 import net.vanfleteren.jazygit.core.git.branches.StubWorktrees;
 import net.vanfleteren.jazygit.core.git.commits.StubCommits;
 import net.vanfleteren.jazygit.core.git.files.StubDiffs;
@@ -71,6 +72,7 @@ public final class StubGit {
                         return worktree;
                     }
                 },
+                new StubTags() {},
                 new StubConfig() {},
                 new StubEditor() {});
     }
