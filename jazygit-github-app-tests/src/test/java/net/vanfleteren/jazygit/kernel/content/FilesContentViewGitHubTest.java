@@ -91,10 +91,10 @@ class FilesContentViewGitHubTest {
                                 0))
                 .model();
         assertEquals(
-                ContentViewFixtures.note("Files of #7", "No file has unresolved remarks"),
+                ContentViewFixtures.note("Files of #7", "No file has unresolved conversations"),
                 ContentView.of(none, FilesPanel.PANE));
         assertEquals(
-                ContentViewFixtures.note("Files of #7", "No file has remarks"),
+                ContentViewFixtures.note("Files of #7", "No file has conversations"),
                 ContentView.of(
                         Update.update(none, new CommitFilesMsg.ListedCycled()).model(), FilesPanel.PANE));
 

@@ -126,7 +126,7 @@ def test_the_review_remarks_of_a_pull_request_show_next_to_their_lines(repo, ori
     ui.app.move_cursor("Files", "b.txt")
 
     # The plain view counts them.
-    ui.app.wait_for("2 review remarks, the rich style (Ctrl+D) shows them")
+    ui.app.wait_for("2 conversations, the rich style (Ctrl+D) shows them")
 
     ui.show_rich_diffs()
 
@@ -228,19 +228,19 @@ def test_only_the_files_of_a_pull_request_with_remarks_can_be_listed(repo, origi
 
     ui.app.press("c")
 
-    ui.app.wait_for("· unresolved remarks")
+    ui.app.wait_for("· unresolved conversations")
     ui.app.eventually(lambda: "a.txt" not in ui.app.pane_text("Files"), "a.txt left out")
     assert "b.txt 💬1 ✓1" in ui.app.pane_text("Files")
 
     ui.app.press("c")
 
-    ui.app.wait_for("· with remarks")
+    ui.app.wait_for("· with conversations")
     assert "a.txt" not in ui.app.pane_text("Files")
 
     ui.app.press("c")
 
     ui.app.wait_in("Files", "a.txt")
-    assert "· with remarks" not in ui.app.text()
+    assert "· with conversations" not in ui.app.text()
 
 
 # A thread is started and replied to with REST, which publishes the comment at once.
@@ -307,7 +307,7 @@ def test_a_thread_and_each_of_its_comments_are_collapsed_and_opened_with_space(r
     ui.app.press("n")
     ui.app.eventually(lambda: reversed_at(ui.app, "┏━ reviewer"), "the cursor on the thread")
     ui.app.press("space")
-    ui.app.wait_for("▸ 3 remarks · reviewer: Why b?")
+    ui.app.wait_for("▸ 3 comments · reviewer: Why b?")
     assert "Because" not in ui.app.text()
     ui.app.press("space")
     ui.app.wait_for("┃  Because")
