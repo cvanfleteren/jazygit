@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.commit.fixup;
 
+import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.BASE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.MAIN;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.ORIGIN_FEATURE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.onFollowingBranch;
@@ -141,7 +142,8 @@ class FixupUpdateTest {
         Next next = Update.update(model, requested);
 
         assertEquals(Option.none(), next.model().popup());
-        assertEquals(List.of(new PushedCheckCmd(TIP.sha(), ORIGIN_FEATURE, Option.of(MAIN), requested)), next.cmds());
+        assertEquals(
+                List.of(new PushedCheckCmd(TIP.sha(), ORIGIN_FEATURE, Option.of(MAIN), BASE, requested)), next.cmds());
     }
 
     @Test

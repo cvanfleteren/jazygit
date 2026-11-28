@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.commit;
 
+import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.BASE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.MAIN;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.ORIGIN_FEATURE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.warning;
@@ -29,8 +30,9 @@ class PushedCheckCmdTest {
     private static final BranchRef ORIGIN_MAIN =
             new BranchRef.Remote(new RemoteBranch(RemoteBranch.DEFAULT_REMOTE, MAIN));
     private static final BranchRef LOCAL_MAIN = new BranchRef.Local(MAIN);
+    private static final SquashMsg.Requested THEN = new SquashMsg.Requested(SHA);
     private static final PushedCheckCmd CHECK =
-            new PushedCheckCmd(SHA, ORIGIN_FEATURE, Option.of(MAIN), new SquashMsg.Requested(SHA));
+            new PushedCheckCmd(SHA, ORIGIN_FEATURE, Option.of(MAIN), BASE, new SquashMsg.Requested(SHA));
 
     @Test
     void theUpstreamAndTheMainBranchOnItsRemoteAndHereAreReadInOneGo() {
@@ -82,6 +84,56 @@ class PushedCheckCmdTest {
 
     private static Msg run(List<BranchRef> having) {
         return CHECK.run(new Env(StubGit.of().withBranches(new StubBranches() {
+            @Override
+            public Either<GitError, List<BranchRef>> containing(Sha commit, List<BranchRef> among) {
+                return Either.right(having.filter(among::contains));
+            }
+        })));
+    }
+
+    // ADR 215: the main branch on the base remote is asked about, and with no remote only the local one.
+    @Test
+    void theMainBranchIsAskedAboutOnTheBaseRemote() {
+        BranchRef upstreamMain = new BranchRef.Remote(new RemoteBranch(PushedModels.UPSTREAM, MAIN));
+
+        assertEquals(
+                List.of(UPSTREAM, upstreamMain, LOCAL_MAIN),
+                asked(new PushedCheckCmd(
+                        SHA, ORIGIN_FEATURE, Option.of(MAIN), Option.of(PushedModels.UPSTREAM), THEN)));
+        assertEquals(
+                List.of(UPSTREAM, LOCAL_MAIN),
+                asked(new PushedCheckCmd(SHA, ORIGIN_FEATURE, Option.of(MAIN), Option.none(), THEN)));
+    }
+
+    @Test
+    void aCommitOnTheMainBranchOfTheBaseRemoteWarnsMoreStrongly() {
+        BranchRef upstreamMain = new BranchRef.Remote(new RemoteBranch(PushedModels.UPSTREAM, MAIN));
+        PushedCheckCmd check =
+                new PushedCheckCmd(SHA, ORIGIN_FEATURE, Option.of(MAIN), Option.of(PushedModels.UPSTREAM), THEN);
+
+        assertEquals(
+                new SquashMsg.Checked(SHA, Option.of(warning(true))), checked(check, List.of(UPSTREAM, upstreamMain)));
+        assertEquals(
+                new SquashMsg.Checked(SHA, Option.of(warning(false))), checked(check, List.of(UPSTREAM, ORIGIN_MAIN)));
+    }
+
+    /**
+     * The branches {@code check} asks git about.
+     */
+    private static List<BranchRef> asked(PushedCheckCmd check) {
+        java.util.List<List<BranchRef>> asked = new java.util.ArrayList<>();
+        check.run(new Env(StubGit.of().withBranches(new StubBranches() {
+            @Override
+            public Either<GitError, List<BranchRef>> containing(Sha commit, List<BranchRef> among) {
+                asked.add(among);
+                return Either.right(List.empty());
+            }
+        })));
+        return asked.getFirst();
+    }
+
+    private static Msg checked(PushedCheckCmd check, List<BranchRef> having) {
+        return check.run(new Env(StubGit.of().withBranches(new StubBranches() {
             @Override
             public Either<GitError, List<BranchRef>> containing(Sha commit, List<BranchRef> among) {
                 return Either.right(having.filter(among::contains));

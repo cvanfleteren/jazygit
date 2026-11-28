@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.commit.reword;
 
+import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.BASE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.MAIN;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.ORIGIN_FEATURE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.onFollowingBranch;
@@ -40,7 +41,8 @@ class RewordUpdateTest {
         Next next = Update.update(onFollowingBranch(withCommits()), requested);
 
         assertEquals(Option.none(), next.model().popup());
-        assertEquals(List.of(new PushedCheckCmd(LAST.sha(), ORIGIN_FEATURE, Option.of(MAIN), requested)), next.cmds());
+        assertEquals(
+                List.of(new PushedCheckCmd(LAST.sha(), ORIGIN_FEATURE, Option.of(MAIN), BASE, requested)), next.cmds());
     }
 
     @Test

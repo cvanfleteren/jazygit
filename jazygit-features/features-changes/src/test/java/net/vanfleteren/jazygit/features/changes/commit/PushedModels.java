@@ -4,15 +4,19 @@ import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.time.Instant;
 import net.vanfleteren.jazygit.core.git.model.Fixtures;
+import net.vanfleteren.jazygit.core.repo.AllBranches;
 import net.vanfleteren.jazygit.core.repo.Branch;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.BranchRef;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
+import net.vanfleteren.jazygit.core.repo.RemoteName;
+import net.vanfleteren.jazygit.core.repo.RemoteSetup;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.core.repo.Tracking;
 import net.vanfleteren.jazygit.core.repo.Upstream;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
+import net.vanfleteren.jazygit.kernel.state.Update;
 
 /**
  * Models in which the checked out branch follows a branch on a remote, or not, for the tests of the warning before
@@ -23,6 +27,12 @@ public final class PushedModels {
     public static final BranchName MAIN = new BranchName("main");
     public static final BranchName FEATURE = new BranchName("feature");
     public static final RemoteBranch ORIGIN_FEATURE = new RemoteBranch(RemoteBranch.DEFAULT_REMOTE, FEATURE);
+    /**
+     * The base remote of the models (ADR 215), unless a test sets another.
+     */
+    public static final Option<RemoteName> BASE = Option.of(RemoteBranch.DEFAULT_REMOTE);
+
+    public static final RemoteName UPSTREAM = new RemoteName("upstream");
 
     private PushedModels() {}
 
@@ -39,6 +49,20 @@ public final class PushedModels {
                         false,
                         new Tracking.Tracks(new Upstream(new BranchRef.Remote(ORIGIN_FEATURE), 1, 0))),
                 branch(MAIN, false, true, new Tracking.None()));
+    }
+
+    /**
+     * {@code model} with the branches it had read again in a repository set up as {@code setup}, as a fork whose base
+     * remote is another than {@code origin}.
+     */
+    public static Model withSetup(Model model, RemoteSetup setup) {
+        return Update.update(
+                        model,
+                        TestModels.branchesLoaded(new AllBranches(
+                                model.repo().branches().getOrElse(List.empty()),
+                                model.repo().remoteBranches().getOrElse(List.empty()),
+                                setup)))
+                .model();
     }
 
     /**

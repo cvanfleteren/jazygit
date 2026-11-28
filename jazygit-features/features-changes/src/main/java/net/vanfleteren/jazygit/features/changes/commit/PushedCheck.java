@@ -4,6 +4,8 @@ import io.vavr.control.Option;
 import java.util.function.Supplier;
 import net.vanfleteren.jazygit.core.repo.Branch;
 import net.vanfleteren.jazygit.core.repo.BranchName;
+import net.vanfleteren.jazygit.core.repo.RemoteBranch;
+import net.vanfleteren.jazygit.core.repo.RemoteName;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
@@ -41,7 +43,16 @@ public final class PushedCheck {
                 .currentBranch()
                 .filter(current -> warn)
                 .flatMap(current -> current.remoteUpstream()
-                        .map(upstream -> new PushedCheckCmd(sha, upstream, otherMain(model), then)));
+                        .map(upstream -> new PushedCheckCmd(
+                                sha, upstream, otherMain(model), model.repo().baseRemote(), then)));
+    }
+
+    /**
+     * The main branch {@code main} on the base remote {@code base} (ADR 215), the one others have; none without a base
+     * remote.
+     */
+    static Option<RemoteBranch> onBase(BranchName main, Option<RemoteName> base) {
+        return base.map(remote -> new RemoteBranch(remote, main));
     }
 
     /**

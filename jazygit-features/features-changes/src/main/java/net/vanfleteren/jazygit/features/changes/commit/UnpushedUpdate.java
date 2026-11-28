@@ -6,7 +6,6 @@ import io.vavr.collection.Set;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.repo.Branch;
 import net.vanfleteren.jazygit.core.repo.Commit;
-import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.RemoteRef;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.kernel.state.KernelEvent;
@@ -80,7 +79,7 @@ public final class UnpushedUpdate {
     }
 
     /**
-     * Where HEAD, its upstream and the main branch on {@code origin} are, as far as the log and the branches were
+     * Where HEAD, its upstream and the main branch on the base remote (ADR 215) are, as far as the log and the branches were
      * read; none without a branch checked out that follows one on a remote that was fetched.
      */
     static Option<Unpushed.Tips> tips(Model model) {
@@ -92,7 +91,8 @@ public final class UnpushedUpdate {
                 .flatMap(branch -> model.repo().remoteBranch(branch))
                 .map(RemoteRef::tip);
         Option<Sha> main = PushedCheck.otherMain(model)
-                .flatMap(name -> model.repo().remoteBranch(new RemoteBranch(RemoteBranch.DEFAULT_REMOTE, name)))
+                .flatMap(name -> PushedCheck.onBase(name, model.repo().baseRemote()))
+                .flatMap(branch -> model.repo().remoteBranch(branch))
                 .map(RemoteRef::tip);
         return head.flatMap(at -> upstream.map(upstreamTip ->
                 new Unpushed.Tips(at, List.of(upstreamTip).appendAll(main).distinct())));

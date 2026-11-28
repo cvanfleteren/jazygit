@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.commit.drop;
 
+import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.BASE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.MAIN;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.ORIGIN_FEATURE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.onFollowingBranch;
@@ -146,7 +147,8 @@ class DropUpdateTest {
 
         assertEquals(Option.none(), next.model().popup(DropPopup.class));
         assertEquals(
-                List.of(new PushedCheckCmd(MIDDLE.sha(), ORIGIN_FEATURE, Option.of(MAIN), requested)), next.cmds());
+                List.of(new PushedCheckCmd(MIDDLE.sha(), ORIGIN_FEATURE, Option.of(MAIN), BASE, requested)),
+                next.cmds());
     }
 
     @Test

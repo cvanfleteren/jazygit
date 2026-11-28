@@ -19,6 +19,7 @@ import net.vanfleteren.jazygit.core.repo.BranchRef;
 import net.vanfleteren.jazygit.core.repo.Commit;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.RemoteRef;
+import net.vanfleteren.jazygit.core.repo.RemoteSetup;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.core.repo.Tracking;
 import net.vanfleteren.jazygit.core.repo.Upstream;
@@ -144,5 +145,33 @@ class UnpushedUpdateTest {
         })));
 
         assertEquals(new UnpushedMsg.Read(TIPS, HashSet.of(HEAD)), read);
+    }
+
+    // ADR 215: in a fork the commits the project's main branch has count as pushed, not those of origin's.
+    @Test
+    void inAForkTheMainBranchOfTheBaseRemoteCounts() {
+        Sha projectMain = new Sha("c9");
+        Model fork = PushedModels.withSetup(
+                following()
+                        .mapRepo(repo -> repo.withRemoteBranches(new Loadable.Loaded<>(List.of(
+                                new RemoteRef(ORIGIN_FEATURE, UPSTREAM, Instant.EPOCH),
+                                new RemoteRef(
+                                        new RemoteBranch(RemoteBranch.DEFAULT_REMOTE, MAIN), MAIN_TIP, Instant.EPOCH),
+                                new RemoteRef(
+                                        new RemoteBranch(PushedModels.UPSTREAM, MAIN), projectMain, Instant.EPOCH))))),
+                RemoteSetup.of(PushedModels.UPSTREAM));
+
+        assertEquals(
+                List.of(new ReadUnpushed(new Unpushed.Tips(HEAD, List.of(UPSTREAM, projectMain)))),
+                UnpushedUpdate.reacting(fork, new KernelEvent.LogRead()).cmds());
+    }
+
+    @Test
+    void withoutABaseRemoteOnlyTheUpstreamCounts() {
+        Model model = PushedModels.withSetup(following(), RemoteSetup.NONE);
+
+        assertEquals(
+                List.of(new ReadUnpushed(new Unpushed.Tips(HEAD, List.of(UPSTREAM)))),
+                UnpushedUpdate.reacting(model, new KernelEvent.LogRead()).cmds());
     }
 }

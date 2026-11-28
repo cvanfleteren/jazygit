@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.commit.amend;
 
+import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.BASE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.MAIN;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.ORIGIN_FEATURE;
 import static net.vanfleteren.jazygit.features.changes.commit.PushedModels.onFollowingBranch;
@@ -227,7 +228,8 @@ class AmendUpdateTest {
 
         assertEquals(Option.none(), next.model().popup(AmendPopup.class));
         assertEquals(
-                List.of(new PushedCheckCmd(TIP.sha(), ORIGIN_FEATURE, Option.of(MAIN), new LastCommit())), next.cmds());
+                List.of(new PushedCheckCmd(TIP.sha(), ORIGIN_FEATURE, Option.of(MAIN), BASE, new LastCommit())),
+                next.cmds());
     }
 
     @Test
@@ -237,7 +239,8 @@ class AmendUpdateTest {
         Next next = Update.update(model, new AmendMsg.Requested(Option.of(MIDDLE.sha())));
 
         assertEquals(
-                List.of(new PushedCheckCmd(MIDDLE.sha(), ORIGIN_FEATURE, Option.of(MAIN), new Older(MIDDLE.sha()))),
+                List.of(new PushedCheckCmd(
+                        MIDDLE.sha(), ORIGIN_FEATURE, Option.of(MAIN), BASE, new Older(MIDDLE.sha()))),
                 next.cmds());
     }
 

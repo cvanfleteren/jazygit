@@ -31,8 +31,8 @@ public record Unpushed(Option<Tips> asked, Option<Tips> read, Set<Sha> commits) 
     }
 
     /**
-     * What the commits not pushed are read against: HEAD, and the tips of its upstream and of the main branch on
-     * {@code origin}, if that is not the branch checked out.
+     * What the commits not pushed are read against: HEAD, and the tips of its upstream and of the main branch on the
+     * base remote (ADR 215), if that is not the branch checked out.
      *
      * @param head   the commit HEAD is, the first of the log
      * @param shared the tips whose commits count as pushed, the upstream's first
