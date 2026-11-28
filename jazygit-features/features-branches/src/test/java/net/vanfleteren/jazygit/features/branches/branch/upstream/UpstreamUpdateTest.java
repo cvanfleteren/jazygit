@@ -155,7 +155,7 @@ class UpstreamUpdateTest {
 
         assertEquals(Option.none(), next.model().repoView().branches().divergence());
         assertEquals(
-                Option.of("Branch feature has no base branch to compare with: there is no main or master branch"),
+                Option.of("Branch feature has no base branch to compare with: there is no default branch"),
                 errorText(next.model()));
     }
 
@@ -313,7 +313,7 @@ class UpstreamUpdateTest {
 
         assertEquals(Option.none(), next.model().repoView().branches().divergence());
         assertEquals(
-                Option.of("Branch feature has no base branch to compare with: there is no main or master branch"),
+                Option.of("Branch feature has no base branch to compare with: there is no default branch"),
                 errorText(next.model()));
     }
 
