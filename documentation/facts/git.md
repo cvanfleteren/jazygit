@@ -772,6 +772,10 @@ learned, so a fact that has grown old can be checked again; see README.md.
   and its untracked files `git diff <empty tree> <stash>^3 -- <paths>`. *Why it matters:* per-file diffs of a stash need
   these forms. — learned 2026-11-22 · [ADR 0044](../adr/0044-a-nicer-commit-diff-with-a-file-tree.md)
 - git has no option to stash only the unstaged changes: `--keep-index` leaves the staged ones in the tree but stashes
-  them too. `git stash push --staged` (git 2.35), then `git stash push`, then `git stash pop --index` of the first
-  stash does it, also for a file with both a staged and an unstaged change. *Why it matters:* "stash unstaged changes"
-  runs those three, and finds the stash it set aside by sha. — learned 2026-11-29 · git ≥ 2.35
+  them too. *Why it matters:* "stash unstaged changes" commits the staged changes for a moment (no hooks, no signing),
+  runs `git stash push`, and takes the commit back with `git reset --soft HEAD~1`. — learned 2026-11-29
+- `git stash push --staged` stores the stash before it reverse-applies the staged diff (`-U1`) to the working tree.
+  When that fails, for staged and unstaged edits on neighbouring lines or a file edited after `git add`, it prints
+  "Cannot remove worktree changes", exits 1 and leaves the stash stored. *Why it matters:* "stash staged changes"
+  drops that stash again, and "stash unstaged changes" cannot set the staged changes aside with `--staged`. — learned
+  2026-11-29 · git ≥ 2.35

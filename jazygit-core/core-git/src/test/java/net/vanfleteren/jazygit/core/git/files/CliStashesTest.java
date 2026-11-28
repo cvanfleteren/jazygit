@@ -314,12 +314,34 @@ class CliStashesTest {
     }
 
     @Test
-    void pushUnstagedOnlySetsTheStagedChangesAsideAndBringsThemBackStaged() throws Exception {
+    void pushStagedOnlyThatGitCannotDoLeavesNoStashBehind() throws Exception {
+        init();
+        Files.writeString(repo.resolve("b.txt"), "x\nolder\n");
+        git("stash", "push", "-q", "--message", "older");
+        // Staged and unstaged edits on neighbouring lines: git stores the stash, then cannot take the staged
+        // edit out of the working tree, and fails.
+        Files.writeString(repo.resolve("a.txt"), "1\n2\n3\n4\n5\n");
+        git("commit", "-qam", "five lines");
+        Files.writeString(repo.resolve("a.txt"), "1\nstaged\n3\n4\n5\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("a.txt"), "1\nstaged\nunstaged\n4\n5\n");
+
+        GitFailure failure =
+                stashes().push(StashMode.STAGED_ONLY, Option.of("work")).getLeft();
+
+        assertEquals(
+                List.of("git stash push --staged --message work", "git stash drop 'stash@{0}'"),
+                failure.commands().map(ExecutedCommand::line));
+        assertEquals(List.of("older"), stashes().list().get().map(Stash::message));
+        assertEquals("MM a.txt\n", git("status", "--porcelain"));
+    }
+
+    @Test
+    void pushUnstagedOnlyCommitsTheStagedChangesForAMomentAndBringsThemBackStaged() throws Exception {
         init();
         Files.writeString(repo.resolve("a.txt"), "1\n2\n3\n4\n5\n6\n7\n8\n");
         git("commit", "-qam", "eight lines");
-        Files.writeString(repo.resolve("b.txt"), "x\nolder\n");
-        git("stash", "push", "-q", "--message", "older");
+        String head = git("rev-parse", "HEAD");
         // A file with a staged and an unstaged change, and one with only an unstaged one.
         Files.writeString(repo.resolve("a.txt"), "1\nstaged\n3\n4\n5\n6\n7\n8\n");
         git("add", "a.txt");
@@ -332,18 +354,88 @@ class CliStashesTest {
 
         assertEquals(
                 List.of(
-                        "git stash push --staged --message 'jazygit: the staged changes, set aside while stashing the"
-                                + " unstaged ones'",
+                        "git -c core.hooksPath=/dev/null -c commit.gpgSign=false commit --no-verify --quiet --message"
+                                + " 'jazygit: the staged changes, while stashing the unstaged ones'",
                         "git stash push --message work",
-                        "git stash pop --index 'stash@{1}'"),
+                        "git reset --soft 'HEAD~1'"),
                 executed);
+        assertEquals(head, git("rev-parse", "HEAD"));
         assertEquals("M  a.txt\n?? new.txt\n", git("status", "--porcelain"));
         assertEquals("1\nstaged\n3\n4\n5\n6\n7\n8\n", Files.readString(repo.resolve("a.txt")));
-        assertEquals(List.of("work"), stashes().list().get().map(Stash::message).take(1));
-        assertEquals(2, stashes().list().get().size());
+        assertEquals(List.of("work"), stashes().list().get().map(Stash::message));
         String stashed = git("stash", "show", "--patch");
         assertTrue(stashed.contains("+unstaged"), stashed);
         assertFalse(stashed.contains("+staged"), stashed);
+    }
+
+    @Test
+    void pushUnstagedOnlyKeepsStagedEditsNextToUnstagedOnesAndAFileEditedAfterAddingIt() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "1\n2\n3\n4\n5\n");
+        git("commit", "-qam", "five lines");
+        Files.writeString(repo.resolve("a.txt"), "1\nstaged\n3\n4\n5\n");
+        Files.writeString(repo.resolve("new.txt"), "new\n");
+        git("add", "a.txt", "new.txt");
+        Files.writeString(repo.resolve("a.txt"), "1\nstaged\nunstaged\n4\n5\n");
+        Files.writeString(repo.resolve("new.txt"), "new\nmore\n");
+
+        stashes().push(StashMode.UNSTAGED_ONLY, Option.of("work")).get();
+
+        assertEquals("M  a.txt\nA  new.txt\n", git("status", "--porcelain"));
+        assertEquals("1\nstaged\n3\n4\n5\n", Files.readString(repo.resolve("a.txt")));
+        assertEquals("new\n", Files.readString(repo.resolve("new.txt")));
+        String stashed = git("stash", "show", "--patch");
+        assertTrue(stashed.contains("+unstaged"), stashed);
+        assertTrue(stashed.contains("+more"), stashed);
+    }
+
+    @Test
+    void pushUnstagedOnlyWithoutANameIsNamedAfterWhatItStashes() throws Exception {
+        init();
+        Files.writeString(repo.resolve("a.txt"), "one\nstaged\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+
+        stashes().push(StashMode.UNSTAGED_ONLY, Option.none()).get();
+
+        // Not after the temporary commit it was made on, as git would name it.
+        assertEquals(List.of("unstaged changes"), stashes().list().get().map(Stash::message));
+    }
+
+    @Test
+    void pushUnstagedOnlyBeforeTheFirstCommitCommitsNothing() throws Exception {
+        git("init", "-q", "-b", "main");
+        git("config", "user.email", "t@t");
+        git("config", "user.name", "t");
+        Files.writeString(repo.resolve("a.txt"), "one\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("a.txt"), "one\nunstaged\n");
+
+        GitFailure failure =
+                stashes().push(StashMode.UNSTAGED_ONLY, Option.none()).getLeft();
+
+        assertEquals(List.of("git stash push"), failure.commands().map(ExecutedCommand::line));
+        assertEquals("AM a.txt\n", git("status", "--porcelain"));
+    }
+
+    @Test
+    void pushUnstagedOnlyThatCannotStashPutsTheStagedChangesBack() throws Exception {
+        init();
+        String head = git("rev-parse", "HEAD");
+        Files.writeString(repo.resolve("a.txt"), "one\nstaged\n");
+        git("add", "a.txt");
+        Files.writeString(repo.resolve("b.txt"), "x\nunstaged\n");
+        // git cannot write the stash's ref while something holds its lock.
+        Files.writeString(repo.resolve(".git/refs/stash.lock"), "");
+
+        GitFailure failure =
+                stashes().push(StashMode.UNSTAGED_ONLY, Option.of("work")).getLeft();
+
+        assertEquals(
+                List.of("git stash push --message work", "git reset --soft 'HEAD~1'"),
+                failure.commands().drop(1).map(ExecutedCommand::line));
+        assertEquals(head, git("rev-parse", "HEAD"));
+        assertEquals("M  a.txt\n M b.txt\n", git("status", "--porcelain"));
     }
 
     @Test

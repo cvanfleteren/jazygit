@@ -8,7 +8,6 @@ import io.vavr.control.Either;
 import io.vavr.control.Option;
 import java.nio.file.Path;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.vanfleteren.jazygit.core.git.model.CommitFile;
@@ -42,9 +41,22 @@ public final class CliStashes implements Stashes {
     private static final Pattern STASHED_ON = Pattern.compile("^(?:WIP on|On) ([^:]+): ");
     // What git names in place of the branch when a stash is made on a detached HEAD.
     private static final String NO_BRANCH = "(no branch)";
-    // The name of the stash that sets the staged changes aside while the unstaged ones are stashed.
-    private static final Option<String> SET_ASIDE =
-            Option.of("jazygit: the staged changes, set aside while stashing the unstaged ones");
+    // The name of a stash of the unstaged changes only, when the user gives it none.
+    private static final Option<String> UNSTAGED = Option.of("unstaged changes");
+    // Commits the staged changes for a moment, while the unstaged ones are stashed: no hook runs and nothing asks
+    // for a key to sign it.
+    private static final GitCommand TEMPORARY_COMMIT = git(
+            "-c",
+            "core.hooksPath=/dev/null",
+            "-c",
+            "commit.gpgSign=false",
+            "commit",
+            "--no-verify",
+            "--quiet",
+            "--message",
+            "jazygit: the staged changes, while stashing the unstaged ones");
+    // Takes the temporary commit back, keeping what it committed staged.
+    private static final GitCommand UNCOMMIT = git("reset", "--soft", "HEAD~1");
 
     private final Path worktree;
 
@@ -226,7 +238,8 @@ public final class CliStashes implements Stashes {
      * <ul>
      *   <li>{@link StashMode#ALL} runs {@code git stash push --include-untracked --message <message>};
      *   <li>{@link StashMode#KEEP_STAGED} runs {@code git stash push --keep-index --message <message>};
-     *   <li>{@link StashMode#STAGED_ONLY} runs {@code git stash push --staged --message <message>};
+     *   <li>{@link StashMode#STAGED_ONLY} runs {@code git stash push --staged --message <message>}; see
+     *       {@link #pushStaged};
      *   <li>{@link StashMode#UNSTAGED_ONLY} has no git option of its own; see {@link #pushUnstaged}.
      * </ul>
      */
@@ -235,52 +248,70 @@ public final class CliStashes implements Stashes {
         return switch (mode) {
             case ALL -> GitProcess.log(worktree, pushing(List.of("--include-untracked"), message));
             case KEEP_STAGED -> GitProcess.log(worktree, pushing(List.of("--keep-index"), message));
-            case STAGED_ONLY -> GitProcess.log(worktree, pushing(List.of("--staged"), message));
+            case STAGED_ONLY -> pushStaged(message);
             case UNSTAGED_ONLY -> pushUnstaged(message);
         };
     }
 
     /**
-     * Stashes the unstaged changes to tracked files only. With nothing staged, that is {@code git stash push}.
-     * Otherwise the staged changes are set aside first with {@code git stash push --staged}, the rest is stashed
-     * with {@code git stash push}, and the staged changes are brought back staged with {@code git stash pop --index}.
-     * When stashing the rest fails, the staged changes are brought back all the same.
+     * Runs {@code git stash push --staged --message <message>}. Git stores the stash before it takes the staged
+     * changes out of the working tree, and fails when it cannot, as for staged and unstaged edits on neighbouring
+     * lines, or a file edited after adding it: then the stash it stored is dropped again, and the files stay as
+     * they were.
+     */
+    private Either<GitFailure, List<ExecutedCommand>> pushStaged(Option<String> message) {
+        return count(worktree)
+                .flatMap(before -> GitProcess.log(worktree, pushing(List.of("--staged"), message))
+                        .fold(failure -> Either.left(failure.followedBy(dropNewer(before))), Either::right));
+    }
+
+    /**
+     * Drops the newest stash when there are more than {@code before}: the one a failed push stored.
+     */
+    private Either<GitFailure, List<ExecutedCommand>> dropNewer(int before) {
+        return list().mapLeft(error -> new GitFailure(error, List.empty()))
+                .flatMap(stashes -> stashes.size() > before ? drop(stashes.head()) : GitFailure.nothing());
+    }
+
+    /**
+     * Stashes the unstaged changes to tracked files only. With nothing staged, or before the first commit, that is
+     * {@code git stash push}. Otherwise the staged changes are committed for a moment, without hooks or signing, the
+     * rest is stashed with {@code git stash push}, and {@code git reset --soft HEAD~1} takes the commit back, leaving
+     * the staged changes staged. Git's own {@code --staged} cannot set them aside instead: it fails for staged and
+     * unstaged edits on neighbouring lines. When stashing the rest fails, the commit is taken back all the same.
+     * Without a message, the stash is named for what it holds, as git would name it after the temporary commit.
      */
     private Either<GitFailure, List<ExecutedCommand>> pushUnstaged(Option<String> message) {
-        GitCommand rest = pushing(List.empty(), message);
+        GitCommand rest = pushing(List.empty(), message.orElse(UNSTAGED));
         return nothingStaged(worktree)
-                .flatMap(clean -> clean
-                        ? GitProcess.log(worktree, rest)
-                        : count(worktree)
-                                .flatMap(before -> GitProcess.log(worktree, pushing(List.of("--staged"), SET_ASIDE))
-                                        .flatMap(aside -> setAside(before)
-                                                .flatMap(staged -> staged.fold(
-                                                        () -> GitProcess.log(worktree, rest),
-                                                        stash -> stashingTheRest(rest, stash)))
-                                                .map(aside::appendAll)
-                                                .mapLeft(failure -> failure.after(aside)))));
+                .flatMap(clean -> clean ? Either.right(false) : born(worktree))
+                .flatMap(commit -> commit
+                        ? GitProcess.log(worktree, TEMPORARY_COMMIT)
+                                .flatMap(committed -> stashingTheRest(rest)
+                                        .map(committed::appendAll)
+                                        .mapLeft(failure -> failure.after(committed)))
+                        : GitProcess.log(worktree, pushing(List.empty(), message)));
     }
 
     /**
-     * The stash that {@code git stash push --staged} just made, when it made one: there were {@code before}
-     * stashes before it.
+     * Runs {@code rest}, the push of the unstaged changes, and then takes the temporary commit back, also when
+     * {@code rest} fails.
      */
-    private Either<GitFailure, Option<Stash>> setAside(int before) {
-        return list().mapLeft(error -> new GitFailure(error, List.empty()))
-                .map(stashes -> Option.when(stashes.size() > before, stashes::head));
-    }
-
-    /**
-     * Runs {@code rest}, the push of the unstaged changes, and then pops the {@code staged} changes set aside back,
-     * also when {@code rest} fails.
-     */
-    private Either<GitFailure, List<ExecutedCommand>> stashingTheRest(GitCommand rest, Stash staged) {
-        Supplier<Either<GitFailure, List<ExecutedCommand>>> back =
-                () -> onStash(staged, ref -> GitProcess.log(worktree, git("stash", "pop", "--index", ref)));
+    private Either<GitFailure, List<ExecutedCommand>> stashingTheRest(GitCommand rest) {
         return GitProcess.log(worktree, rest)
                 .fold(
-                        failure -> Either.left(failure.followedBy(back.get())),
-                        pushed -> back.get().map(pushed::appendAll).mapLeft(failure -> failure.after(pushed)));
+                        failure -> Either.left(failure.followedBy(GitProcess.log(worktree, UNCOMMIT))),
+                        pushed -> GitProcess.log(worktree, UNCOMMIT)
+                                .map(pushed::appendAll)
+                                .mapLeft(failure -> failure.after(pushed)));
+    }
+
+    /**
+     * Whether {@code HEAD} names a commit: not before the first commit. Only asked, so not logged.
+     */
+    private static Either<GitFailure, Boolean> born(Path worktree) {
+        return GitProcess.ask(worktree, git("rev-parse", "--quiet", "--verify", "HEAD"))
+                .map(Option::isDefined);
     }
 
     /**
