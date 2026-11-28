@@ -67,22 +67,41 @@ class CliFetchTest {
     }
 
     @Test
-    void aBranchDeletedOnTheRemoteIsPrunedEvenWhenGitIsToldNotTo() throws Exception {
-        Path origin = dir.resolve("origin.git");
-        Path repo = dir.resolve("repo");
-        git(dir, "init", "-q", "--bare", "-b", "main", origin.toString());
-        git(dir, "clone", "-q", origin.toString(), repo.toString());
-        git(repo, "config", "fetch.prune", "false");
-        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "first");
-        git(repo, "push", "-q", "-u", "origin", "main", "HEAD:refs/heads/feature");
-        git(repo, "branch", "-q", "--track", "feature", "origin/feature");
-        git(origin, "branch", "-q", "-D", "feature");
+    void aBranchDeletedOnTheRemoteIsPrunedWhenGitIsToldNothing() throws Exception {
+        Path repo = trackingADeletedBranch();
 
         assertTrue(CliRemotes.fetch(repo, new RemoteName("origin"), Option.none(), HashMap.empty())
                 .get());
 
         assertFalse(git(repo, "branch", "-r").contains("origin/feature"));
         assertTrue(git(repo, "branch", "-vv").contains("[origin/feature: gone]"));
+    }
+
+    @Test
+    void aBranchDeletedOnTheRemoteStaysWhenGitIsToldNotToPrune() throws Exception {
+        Path repo = trackingADeletedBranch();
+        git(repo, "config", "fetch.prune", "false");
+
+        assertFalse(CliRemotes.fetch(repo, new RemoteName("origin"), Option.none(), HashMap.empty())
+                .get());
+
+        assertTrue(git(repo, "branch", "-r").contains("origin/feature"));
+        assertFalse(git(repo, "branch", "-vv").contains("gone"));
+    }
+
+    /**
+     * A clone of origin with a branch feature tracking origin/feature, which was deleted on origin since.
+     */
+    private Path trackingADeletedBranch() throws Exception {
+        Path origin = dir.resolve("origin.git");
+        Path repo = dir.resolve("repo");
+        git(dir, "init", "-q", "--bare", "-b", "main", origin.toString());
+        git(dir, "clone", "-q", origin.toString(), repo.toString());
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "first");
+        git(repo, "push", "-q", "-u", "origin", "main", "HEAD:refs/heads/feature");
+        git(repo, "branch", "-q", "--track", "feature", "origin/feature");
+        git(origin, "branch", "-q", "-D", "feature");
+        return repo;
     }
 
     @Test

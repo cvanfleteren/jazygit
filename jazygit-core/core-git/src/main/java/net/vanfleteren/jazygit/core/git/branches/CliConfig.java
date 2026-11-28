@@ -58,6 +58,14 @@ public final class CliConfig implements Config {
         return read(worktree, List.empty(), key);
     }
 
+    /**
+     * The value of {@code key} as git sees it, as a boolean the way git reads one ({@code --type=bool}: {@code yes},
+     * {@code on}, {@code 1}…); git fails on a value that is none. Only looked up, so not logged.
+     */
+    static Either<GitError, Option<Boolean>> effectiveBool(Path worktree, String key) {
+        return read(worktree, List.of("--type=bool"), key).map(value -> value.map(Boolean::parseBoolean));
+    }
+
     private static Either<GitError, Option<String>> read(Path worktree, List<String> scope, String key) {
         // git config --get exits with 1, saying nothing, when the key is not set.
         return GitProcess.ask(

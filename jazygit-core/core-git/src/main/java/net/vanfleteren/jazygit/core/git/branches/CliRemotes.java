@@ -58,6 +58,8 @@ public final class CliRemotes implements Remotes {
     private static final String REMOTE_KEY = "remote.";
     private static final String SKIP_FETCH_ALL_KEY = ".skipfetchall";
     private static final String URL_KEY = ".url";
+    private static final String PRUNE_KEY = ".prune";
+    private static final String FETCH_PRUNE = "fetch.prune";
     private static final String PUSH_DEFAULT = "push.default";
     // What git says when a ref to delete on a remote is not there. It is matched in English, so git is run with the
     // C locale.
@@ -306,13 +308,14 @@ public final class CliRemotes implements Remotes {
     }
 
     /**
-     * Runs {@code git fetch --porcelain --prune --no-write-fetch-head <remote>}, and tells whether it changed a
-     * remote-tracking branch: {@code --porcelain} prints a line for each ref it updated, created or pruned, and nothing
-     * when it changed none, so that the branches need not be read again (ADR 58). It always prunes, whatever
-     * {@code fetch.prune} says: the remote-tracking branches of branches deleted on the remote go, so git marks the
-     * local branches that followed them as gone. It leaves {@code FETCH_HEAD} alone, which nothing reads after it, but
-     * a pull does after its own fetch. Git's own prompts are already off; ssh would still ask for a passphrase or about
-     * an unknown host on the terminal, so it runs in batch mode.
+     * Runs {@code git fetch --porcelain --prune --no-write-fetch-head <remote>}, or {@code --no-prune} when
+     * {@link #prunes} says the user turned pruning off, and tells whether it changed a remote-tracking branch:
+     * {@code --porcelain} prints a line for each ref it updated, created or pruned, and nothing when it changed none,
+     * so that the branches need not be read again (ADR 58). Pruning, the remote-tracking branches of branches deleted
+     * on the remote go, so git marks the local branches that followed them as gone; with {@code --no-prune} they stay,
+     * and a local branch still tracks its deleted remote branch, never gone. It leaves {@code FETCH_HEAD} alone, which
+     * nothing reads after it, but a pull does after its own fetch. Git's own prompts are already off; ssh would still
+     * ask for a passphrase or about an unknown host on the terminal, so it runs in batch mode.
      *
      * @param environment the value of the environment variable {@code GIT_SSH_COMMAND}, if it is set
      * @param credentials environment variables that tell the credential helper which account to use
@@ -320,14 +323,32 @@ public final class CliRemotes implements Remotes {
     static Either<GitFailure, Boolean> fetch(
             Path worktree, RemoteName remote, Option<String> environment, Map<String, String> credentials) {
         // Not --quiet, which keeps --porcelain from printing too; --porcelain prints no progress either.
-        return toRemote(
-                        worktree,
-                        git("fetch", "--porcelain", "--prune", "--no-write-fetch-head", GitArgs.remote(remote)),
-                        environment,
-                        credentials)
+        return prunes(worktree, remote)
+                .mapLeft(error -> new GitFailure(error, List.empty()))
+                .flatMap(prune -> toRemote(worktree, git(fetchArguments(remote, prune)), environment, credentials))
                 .flatMap(fetch -> GitProcess.run(worktree, fetch))
                 .mapLeft(CliRemotes::refusedKey)
                 .map(fetched -> !fetched.stdout().isBlank());
+    }
+
+    static List<String> fetchArguments(RemoteName remote, boolean prune) {
+        return List.of(
+                "fetch",
+                "--porcelain",
+                prune ? "--prune" : "--no-prune",
+                "--no-write-fetch-head",
+                GitArgs.remote(remote));
+    }
+
+    /**
+     * Whether a fetch of {@code remote} prunes: unless {@code remote.<remote>.prune}, or when that is not set
+     * {@code fetch.prune}, is explicitly false, as git reads a boolean. Unset, it prunes, unlike git, so that the
+     * local branches whose remote branch was deleted show as gone.
+     */
+    static Either<GitError, Boolean> prunes(Path worktree, RemoteName remote) {
+        return CliConfig.effectiveBool(worktree, REMOTE_KEY + GitArgs.remote(remote) + PRUNE_KEY)
+                .flatMap(set -> set.isDefined() ? Either.right(set) : CliConfig.effectiveBool(worktree, FETCH_PRUNE))
+                .map(set -> set.getOrElse(true));
     }
 
     /**
@@ -451,6 +472,8 @@ public final class CliRemotes implements Remotes {
         BranchRef.Local target = new BranchRef.Local(branch);
         // One operation: ssh asks for the push what it asked for the fetch again, and a cancel refuses both.
         return asking(remote -> GitFailure.sequence(
+                        // Always --prune, whatever fetch.prune says: the rename checks next that the old branch is
+                        // still on the remote, which a remote-tracking branch kept for a deleted one would hide.
                         () -> GitProcess.log(
                                 worktree,
                                 remote.apply(git(

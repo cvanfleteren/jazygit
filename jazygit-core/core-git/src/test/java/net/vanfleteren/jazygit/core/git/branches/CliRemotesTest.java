@@ -306,6 +306,57 @@ class CliRemotesTest {
         assertEquals("ssh -i ~/.ssh/work -o BatchMode=yes", CliRemotes.batchMode(Option.of("ssh -i ~/.ssh/work")));
     }
 
+    @Test
+    void aFetchPrunesWhenNothingIsSet(@TempDir Path repo) throws Exception {
+        assertEquals(List.of("--prune"), pruneArguments(repo));
+    }
+
+    @Test
+    void aFetchPrunesWhenFetchPruneIsTrue(@TempDir Path repo) throws Exception {
+        assertEquals(List.of("--prune"), pruneArguments(repo, "fetch.prune", "true"));
+    }
+
+    @Test
+    void aFetchDoesNotPruneWhenFetchPruneIsFalse(@TempDir Path repo) throws Exception {
+        assertEquals(List.of("--no-prune"), pruneArguments(repo, "fetch.prune", "no"));
+    }
+
+    @Test
+    void theRemotesOwnPruneGoesBeforeFetchPrune(@TempDir Path repo) throws Exception {
+        assertEquals(List.of("--prune"), pruneArguments(repo, "fetch.prune", "false", "remote.origin.prune", "true"));
+    }
+
+    @Test
+    void aRemoteThatDoesNotPruneIsNotPruned(@TempDir Path repo) throws Exception {
+        assertEquals(List.of("--no-prune"), pruneArguments(repo, "remote.origin.prune", "false"));
+    }
+
+    @Test
+    void anotherRemotesPruneLeavesThisOneAlone(@TempDir Path repo) throws Exception {
+        assertEquals(List.of("--prune"), pruneArguments(repo, "remote.mirror.prune", "false"));
+    }
+
+    @Test
+    void notPruningSaysSoOnTheCommandLine() {
+        assertEquals(
+                List.of("fetch", "--porcelain", "--no-prune", "--no-write-fetch-head", "origin"),
+                CliRemotes.fetchArguments(new RemoteName("origin"), false));
+    }
+
+    /**
+     * The prune option a fetch of origin passes, in a repository with {@code settings}, key and value after each
+     * other, in its configuration.
+     */
+    private static List<String> pruneArguments(Path repo, String... settings) throws Exception {
+        run(repo, "git", "init", "-q", repo.toString());
+        for (int i = 0; i < settings.length; i += 2) {
+            run(repo, "git", "config", settings[i], settings[i + 1]);
+        }
+        RemoteName origin = new RemoteName("origin");
+        return CliRemotes.fetchArguments(origin, CliRemotes.prunes(repo, origin).get())
+                .filter(argument -> argument.endsWith("prune"));
+    }
+
     private static Option<String> sshCommand(Path repo, Option<String> environment) {
         return CliRemotes.toRemote(repo, GitCommand.git("fetch", "origin"), environment, HashMap.empty())
                 .get()

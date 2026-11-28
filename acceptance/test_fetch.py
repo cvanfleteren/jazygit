@@ -59,3 +59,38 @@ def test_a_fetch_that_fails_says_so_in_the_line_at_the_bottom(repo, origin, env,
     ui.app.press("f")
 
     ui.app.wait_for("last fetch failed")
+
+
+def deleted_by_a_teammate(repo, origin, clone):
+    """Main and feature pushed to origin; a teammate deleted feature there since, not fetched."""
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo("push", "--set-upstream", "origin", "main")
+    repo("push", "origin", "main:feature")
+    teammate = clone()
+    teammate("push", "origin", "--delete", "feature")
+
+
+def test_f_prunes_a_remote_branch_a_teammate_deleted(repo, origin, clone, env, jazygit):
+    without_auto_fetch(env)
+    deleted_by_a_teammate(repo, origin, clone)
+    ui = jazygit()
+    ui.files.focus()
+    assert "origin/feature" in repo.remote_branches()
+
+    ui.app.press("f")
+
+    ui.app.eventually(lambda: "origin/feature" not in repo.remote_branches(), "origin/feature to be pruned")
+
+
+def test_f_keeps_a_deleted_remote_branch_when_fetch_prune_is_false(repo, origin, clone, env, jazygit):
+    without_auto_fetch(env)
+    deleted_by_a_teammate(repo, origin, clone)
+    repo("config", "fetch.prune", "false")
+    ui = jazygit()
+    ui.files.focus()
+
+    ui.app.press("f")
+
+    ui.caught_up()
+    ui.app.wait_for("fetched")
+    assert "origin/feature" in repo.remote_branches()
