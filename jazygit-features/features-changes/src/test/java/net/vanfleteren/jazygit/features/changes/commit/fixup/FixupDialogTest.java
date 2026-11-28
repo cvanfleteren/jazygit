@@ -15,11 +15,13 @@ import net.vanfleteren.jazygit.core.git.model.Fixtures;
 import net.vanfleteren.jazygit.core.git.model.SquashMode;
 import net.vanfleteren.jazygit.core.repo.Commit;
 import net.vanfleteren.jazygit.core.repo.Sha;
+import net.vanfleteren.jazygit.features.changes.commit.PushedModels;
 import net.vanfleteren.jazygit.kernel.state.*;
 import net.vanfleteren.jazygit.kernel.state.popup.*;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ChoiceDialog;
+import net.vanfleteren.jazygit.kernel.ui.widgets.ConfirmDialog;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -29,6 +31,7 @@ class FixupDialogTest {
 
     private final java.util.List<Msg> dispatched = new ArrayList<>();
     private final ChoiceDialog<FixupPopup> dialog = new ChoiceDialog<>(FixupDialogs.FIXUP, dispatched::add);
+    private final ConfirmDialog<FixupPushedPopup> pushed = new ConfirmDialog<>(FixupDialogs.PUSHED, dispatched::add);
     private final Model open = openModel();
 
     private static Model openModel() {
@@ -66,6 +69,52 @@ class FixupDialogTest {
             SettledPilot.of(runner).pause();
         }
         assertEquals(java.util.List.of(new PopupMsg.Dismissed(FixupPopup.class)), dispatched);
+    }
+
+    // #722: fixing up a pushed commit warns first; Enter goes on to the choice, Escape fixes up nothing.
+    @Test
+    void aPushedCommitIsWarnedAboutBeforeTheChoice() throws Exception {
+        try (ToolkitTestRunner runner = startWarned()) {
+            String screen = RenderedText.ofLarge(runner, this::warnedView).replaceAll("[│\\s]+", " ");
+            assertTrue(screen.contains("Rewrite a pushed commit"), screen);
+            assertTrue(
+                    screen.contains("Careful: this commit is on the main branch, main, so others have it too."),
+                    screen);
+            assertTrue(screen.contains("Go on anyway?"), screen);
+        }
+    }
+
+    @Test
+    void enterGoesOnPastTheWarningAndEscapeCancels() throws Exception {
+        try (ToolkitTestRunner runner = startWarned()) {
+            SettledPilot.of(runner).press(KeyCode.ENTER);
+            SettledPilot.of(runner).pause();
+        }
+        try (ToolkitTestRunner runner = startWarned()) {
+            SettledPilot.of(runner).press(KeyCode.ESCAPE);
+            SettledPilot.of(runner).pause();
+        }
+
+        assertEquals(
+                java.util.List.of(new FixupMsg.PushedConfirmed(), new PopupMsg.Dismissed(FixupPushedPopup.class)),
+                dispatched);
+    }
+
+    private ToolkitTestRunner startWarned() throws Exception {
+        ToolkitTestRunner runner = ToolkitTestRunner.runTest(this::warnedView);
+        SettledPilot.focus(runner, FixupDialogs.PUSHED.id());
+        RenderedText.of(runner, this::warnedView);
+        return runner;
+    }
+
+    /**
+     * The warning that the commit to fix up is pushed, and on the main branch too.
+     */
+    private Element warnedView() {
+        FixupPopup asked = open.popup(FixupPopup.class).get();
+        Model warned = open.withoutPopup(FixupPopup.class)
+                .openPopup(new FixupPushedPopup(asked.commit(), asked.into(), PushedModels.warning(true)));
+        return stack(text("background"), pushed.render(warned).get());
     }
 
     private List<Msg> pressing(char key) throws Exception {
