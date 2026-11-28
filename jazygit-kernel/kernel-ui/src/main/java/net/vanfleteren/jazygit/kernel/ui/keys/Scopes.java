@@ -61,6 +61,10 @@ public final class Scopes {
      */
     public static final Scope<ReflogEntry> REFLOG = new Scope<>("reflog", "panel.reflog.title");
     /**
+     * The selected tag, in a tab of the branches pane (ADR 216).
+     */
+    public static final Scope<TagEntry> TAGS = new Scope<>("tags", "panel.tags.title");
+    /**
      * The selected stash.
      */
     public static final Scope<Stash> STASH = new Scope<>("stash", "panel.stash.title");

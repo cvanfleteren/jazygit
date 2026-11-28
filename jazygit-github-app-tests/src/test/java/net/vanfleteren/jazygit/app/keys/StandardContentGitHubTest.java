@@ -67,6 +67,7 @@ class StandardContentGitHubTest {
                         "ReflogSource",
                         "PullRequestSource",
                         "BuildsScreenSource",
+                        "TagSource",
                         "CommitFilesSource",
                         "UnchangedSource",
                         "FileDiffsSource",

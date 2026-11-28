@@ -147,6 +147,9 @@ class Git:
     def branches(self) -> list:
         return sorted(self("for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").splitlines())
 
+    def tags(self) -> list:
+        return sorted(self("for-each-ref", "--format=%(refname:lstrip=2)", "refs/tags").splitlines())
+
     def current_branch(self) -> str:
         return self("branch", "--show-current")
 

@@ -27,6 +27,26 @@ class CommitContentTest {
     private static final DiffLook PLAIN_LOOK = new DiffLook(DiffStyle.PLAIN, true, true, true);
 
     @Test
+    void theTagsOfACommitFollowItsShaInTheirOwnColourAsGitShowWritesThem() {
+        assertEquals("commit a1b2c3d4e5f6 (tag: v1, tag: v1.1)", shaLine(List.of(new Tag("v1"), new Tag("v1.1"))));
+        assertEquals("commit a1b2c3d4e5f6", shaLine(List.empty()));
+    }
+
+    private static String shaLine(List<Tag> tags) {
+        Commit commit = new Commit(
+                new Sha("a1b2c3d4e5f6"),
+                "Ada",
+                "ada@example.com",
+                Instant.EPOCH,
+                new CommitMessage("Subject", ""),
+                List.empty(),
+                tags);
+        return ContentText.shaLine(commit, Theme.SpanStyles.NONE).spans().stream()
+                .map(Span::content)
+                .collect(Collectors.joining());
+    }
+
+    @Test
     void commitTextShowsTheHeaderTheMessageADividerAndTheChanges() {
         Commit commit = Fixtures.commit(
                 new Sha("a1b2c3d4e5f6"),
