@@ -304,14 +304,14 @@ public final class CliRemotes implements Remotes {
     }
 
     /**
-     * Runs {@code git fetch --porcelain --prune --no-write-fetch-head <remote>}, and tells whether it changed a
-     * remote-tracking branch: {@code --porcelain} prints a line for each ref it updated, created or pruned, and nothing
-     * when it changed none, so that the branches need not be read again (ADR 58). It prunes unless {@link #prunes}
-     * says the user turned pruning off: the remote-tracking branches of branches deleted on the remote go, so git
-     * marks the local branches that followed them as gone. With {@code --no-prune} they stay, and so a local branch
-     * still tracks its deleted remote branch, never gone. It leaves {@code FETCH_HEAD} alone, which nothing reads after it, but
-     * a pull does after its own fetch. Git's own prompts are already off; ssh would still ask for a passphrase or about
-     * an unknown host on the terminal, so it runs in batch mode.
+     * Runs {@code git fetch --porcelain --prune --no-write-fetch-head <remote>}, or {@code --no-prune} when
+     * {@link #prunes} says the user turned pruning off, and tells whether it changed a remote-tracking branch:
+     * {@code --porcelain} prints a line for each ref it updated, created or pruned, and nothing when it changed none,
+     * so that the branches need not be read again (ADR 58). Pruning, the remote-tracking branches of branches deleted
+     * on the remote go, so git marks the local branches that followed them as gone; with {@code --no-prune} they stay,
+     * and a local branch still tracks its deleted remote branch, never gone. It leaves {@code FETCH_HEAD} alone, which
+     * nothing reads after it, but a pull does after its own fetch. Git's own prompts are already off; ssh would still
+     * ask for a passphrase or about an unknown host on the terminal, so it runs in batch mode.
      *
      * @param environment the value of the environment variable {@code GIT_SSH_COMMAND}, if it is set
      * @param credentials environment variables that tell the credential helper which account to use
