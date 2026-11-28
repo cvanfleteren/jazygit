@@ -7,17 +7,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.time.Instant;
+import net.vanfleteren.jazygit.core.git.StubGit;
 import net.vanfleteren.jazygit.core.git.model.SampleData;
+import net.vanfleteren.jazygit.core.repo.Revision;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.core.repo.Tag;
 import net.vanfleteren.jazygit.core.repo.TagEntry;
 import net.vanfleteren.jazygit.features.branches.panes.branches.BranchesPanel;
+import net.vanfleteren.jazygit.features.branches.tag.create.CreateTagCmd;
 import net.vanfleteren.jazygit.kernel.state.Failure;
 import net.vanfleteren.jazygit.kernel.state.KernelEvent;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
+import net.vanfleteren.jazygit.kernel.state.load.LoadCommits;
 import net.vanfleteren.jazygit.kernel.state.view.BranchesTab;
 import org.junit.jupiter.api.Test;
 
@@ -109,6 +113,17 @@ class TagsUpdateTest {
                 TagsUpdate.update(read, new TagsMsg.Highlighted(V1.tag())).model();
 
         assertEquals(Option.of(V1), view(highlighted).highlightedEntry());
+    }
+
+    @Test
+    void aTagOperationDoneReadsTheLogAgainForTheTagsOfItsCommits() {
+        Next done = TagsUpdate.update(
+                HIDDEN,
+                new TagsMsg.Changed(
+                        new CreateTagCmd(V1.tag(), new Revision.Head(), Option.none()), StubGit.executed("git tag")));
+
+        assertTrue(
+                done.cmds().exists(LoadCommits.class::isInstance), done.cmds().toString());
     }
 
     private static List<KernelEvent> events() {

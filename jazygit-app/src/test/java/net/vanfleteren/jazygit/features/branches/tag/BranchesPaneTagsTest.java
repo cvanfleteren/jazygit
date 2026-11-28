@@ -58,7 +58,7 @@ class BranchesPaneTagsTest {
     private static final Fills FILLS = Fills.NONE.with(BranchesPane.TABS, TagsShown::tab);
 
     @Test
-    void theTabListsTheTagsNewestFirstMarkedByKind() throws Exception {
+    void theTabListsTheTagsNewestFirstAsATable() throws Exception {
         BranchesPanel panel = panel(new java.util.ArrayList<>());
         String screen;
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> panel.render(TAGS, BranchesPanel.PANE))) {
@@ -67,8 +67,9 @@ class BranchesPaneTagsTest {
         List<String> rows = List.of(screen.split("\n")).filter(line -> line.startsWith("│"));
 
         assertTrue(screen.contains("Tags"), screen);
-        assertTrue(rows.get(0).contains("● v2.0 2m   Second release " + COMMIT.shortSha()), screen);
-        assertTrue(rows.get(1).contains("○ v1.0 2h   First commit"), screen);
+        // A table, as lazygit has it: the subjects line up after the longest name.
+        assertTrue(rows.get(0).contains("v2.0 Second release"), screen);
+        assertTrue(rows.get(1).contains("v1.0 First commit"), screen);
     }
 
     @Test

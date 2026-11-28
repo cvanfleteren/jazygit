@@ -22,10 +22,12 @@ it is the project, where one does not push (ADR 215).
 - **The list** is one `git for-each-ref --sort=-creatordate refs/tags`, newest first: an annotated tag by its tagger
   date, a lightweight one by its commit's. A `TagEntry` (in `core-repo`) has the tag, its commit (peeled through the
   tag object), the annotation of an annotated one (object, tagger, message) and the subject. A tag of a tree, a blob or
-  another tag is left out. A row shows `●` for annotated or `○` for lightweight, the name, the age, the subject and the
-  short sha; a `Legend` explains the marks.
+  another tag is left out. The tab is a table, as lazygit has it: the name, in a column as wide as the longest, then
+  the subject.
 - **Read only while shown**: when the tab is shown, and again after an operation, a fetch, a read of the log, and in
   another worktree; one read at a time, another after it when asked for meanwhile.
+- **The log is read again** after a tag operation, for the tags it shows before the subject of their commit: the
+  repository is read again after every operation, but the log only once HEAD moves, which a tag does not.
 - **The content panel** shows the highlighted tag from what the list read, without another git process: its name,
   annotated by whom and when or lightweight, the full sha of its commit, and its message, or its commit's subject.
 - **Creating** asks for the name, then the message: with one the tag is annotated

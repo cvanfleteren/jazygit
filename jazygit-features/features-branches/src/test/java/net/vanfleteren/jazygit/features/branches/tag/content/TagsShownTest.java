@@ -44,13 +44,14 @@ class TagsShownTest {
             .mapRepoView(view -> view.withTab(BranchesPanel.PANE, TagsView.TAB));
 
     @Test
-    void aRowMarksTheKindAndShowsTheNameAgeSubjectAndSha() {
-        assertEquals(
-                "○ v1 2m   Fix it " + COMMIT.shortSha(),
-                TagsShown.row(LIGHT, NOW).text());
-        assertEquals(
-                "● v2 2h   Release 2 " + COMMIT.shortSha(),
-                TagsShown.row(ANNOTATED, NOW).text());
+    void aRowIsTheNameInAColumnAsWideAsTheLongestThenTheSubject() {
+        TagEntry longer = new TagEntry(new Tag("release-2"), COMMIT, Option.none(), NOW, "Ship");
+        int width = TagsShown.nameWidth(List.of(LIGHT, longer, ANNOTATED));
+
+        assertEquals(9, width);
+        assertEquals("v1        Fix it", TagsShown.row(LIGHT, width).text());
+        assertEquals("release-2 Ship", TagsShown.row(longer, width).text());
+        assertEquals(0, TagsShown.nameWidth(List.empty()));
     }
 
     @Test

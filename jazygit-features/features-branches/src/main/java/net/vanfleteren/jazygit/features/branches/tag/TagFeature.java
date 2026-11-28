@@ -29,8 +29,7 @@ public final class TagFeature {
                     PushTagAction.ACTION)
             .filling(BranchesPane.TABS, TagsShown::tab)
             .reacting(TagsUpdate::reacting)
-            .showing(new TagSource())
-            .explaining(TagsShown.ANNOTATED_LEGEND, TagsShown.LIGHTWEIGHT_LEGEND);
+            .showing(new TagSource());
 
     private TagFeature() {}
 }

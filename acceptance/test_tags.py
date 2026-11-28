@@ -23,7 +23,9 @@ def test_a_tag_without_a_message_is_lightweight_at_head(repo, jazygit):
     ui.app.eventually(lambda: repo.tags() == ["v1.0"], "v1.0 created")
     assert repo("cat-file", "-t", "v1.0") == "commit"
     assert repo("rev-parse", "v1.0") == repo("rev-parse", "HEAD")
-    ui.app.wait_in("Branches", "○ v1.0")
+    ui.app.wait_in("Branches", "v1.0 Add one")
+    # The log is read again, and shows the tag before the subject of its commit.
+    ui.app.wait_in("Commits", "v1.0 Add one")
 
 
 def test_a_tag_with_a_message_at_a_commit_of_the_log_is_annotated(repo, jazygit):

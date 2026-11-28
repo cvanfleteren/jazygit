@@ -99,7 +99,7 @@ public final class CommitRows {
                 () -> List.of(LoadableList.Seg.of(commit.shortSha() + author)),
                 style -> List.of(LoadableList.Seg.styled(commit.shortSha(), style), LoadableList.Seg.of(author)));
         List<LoadableList.Seg> tags =
-                commit.tags().map(tag -> LoadableList.Seg.styled("[" + tag.name() + "] ", Theme.Classes.TAG));
+                commit.tags().map(tag -> LoadableList.Seg.styled(tag.name() + " ", Theme.Classes.TAG));
         return new LoadableList.Row(prefix.appendAll(tags)
                 .append(LoadableList.Seg.of(commit.message().summary())));
     }

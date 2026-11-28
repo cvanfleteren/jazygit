@@ -1,6 +1,7 @@
 package net.vanfleteren.jazygit.features.branches.tag;
 
 import io.vavr.collection.List;
+import net.vanfleteren.jazygit.core.process.ExecutedCommand;
 import net.vanfleteren.jazygit.core.repo.Tag;
 import net.vanfleteren.jazygit.core.repo.TagEntry;
 import net.vanfleteren.jazygit.kernel.state.Failure;
@@ -27,6 +28,11 @@ public sealed interface TagsMsg extends Msg {
      * The tags could not be read, for {@code failure}.
      */
     record Failed(Failure failure) implements TagsMsg {}
+
+    /**
+     * {@code cmd} changed the tags, running {@code commands}.
+     */
+    record Changed(TagCmd cmd, List<ExecutedCommand> commands) implements TagsMsg {}
 
     /**
      * The tag {@code tag} was highlighted, which the content panel shows.
