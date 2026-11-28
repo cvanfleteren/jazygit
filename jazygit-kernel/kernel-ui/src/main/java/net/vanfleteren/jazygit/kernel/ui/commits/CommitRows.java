@@ -47,11 +47,7 @@ public final class CommitRows {
         return commits.zipWithIndex((commit, at) -> LoadableList.Item.later(
                 1,
                 () -> marked(
-                        row(
-                                nodes.get(at).commit(),
-                                graph(nodes.get(at)),
-                                copied.contains(commit.sha()),
-                                unpushed.contains(commit.sha())),
+                        row(nodes.get(at), copied.contains(commit.sha()), unpushed.contains(commit.sha())),
                         commit.sha(),
                         ahead)));
     }
@@ -70,7 +66,15 @@ public final class CommitRows {
      * @param copied whether the commit is copied to cherry-pick, which shows in its sha
      */
     public static LoadableList.Row row(CommitGraph.Node node, boolean copied) {
-        return row(node.commit(), graph(node), copied);
+        return row(node, copied, false);
+    }
+
+    /**
+     * @param copied   whether the commit is copied to cherry-pick, which shows in its sha
+     * @param unpushed whether the commit is not pushed to the upstream of its branch yet, which shows in its sha too
+     */
+    public static LoadableList.Row row(CommitGraph.Node node, boolean copied, boolean unpushed) {
+        return row(node.commit(), graph(node), copied, unpushed);
     }
 
     /**
