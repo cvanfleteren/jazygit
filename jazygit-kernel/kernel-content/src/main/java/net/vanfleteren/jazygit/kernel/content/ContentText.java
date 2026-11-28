@@ -187,21 +187,31 @@ public final class ContentText {
         List<String> message = messageLines(commit);
         return changeDrawn(changes, look, styles, width)
                 .after(List.of(
-                                styled(
-                                        Messages.get(
-                                                "content.commitSha",
-                                                commit.sha().value()),
-                                        Theme.Classes.SHA,
-                                        styles),
-                                Span.raw(Messages.get(
-                                        "content.commitAuthor", commit.authorName(), commit.authorEmail())),
-                                dateLine(commit.authorTime()),
-                                Span.raw(""),
-                                styled(message.head(), Theme.Classes.BOLD, styles))
-                        .map(Line::from)
+                                shaLine(commit, styles),
+                                Line.from(Span.raw(Messages.get(
+                                        "content.commitAuthor", commit.authorName(), commit.authorEmail()))),
+                                Line.from(dateLine(commit.authorTime())),
+                                Line.from(Span.raw("")),
+                                Line.from(styled(message.head(), Theme.Classes.BOLD, styles)))
                         .appendAll(message.tail().map(line -> Line.from(Span.raw(line))))
                         .append(Line.from(Span.raw("---"))))
                 .withLead();
+    }
+
+    /**
+     * {@code commit <sha>}, and its tags after it in their own colour, as git show writes them:
+     * {@code (tag: v1, tag: v1.1)}.
+     */
+    static Line shaLine(Commit commit, Theme.SpanStyles styles) {
+        Span sha = styled(Messages.get("content.commitSha", commit.sha().value()), Theme.Classes.SHA, styles);
+        return commit.tags().isEmpty()
+                ? Line.from(sha)
+                : Line.from(
+                        sha,
+                        styled(
+                                commit.tags().map(tag -> "tag: " + tag.name()).mkString(" (", ", ", ")"),
+                                Theme.Classes.TAG,
+                                styles));
     }
 
     /**

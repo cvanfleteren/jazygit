@@ -46,6 +46,8 @@ def test_a_tag_with_a_message_at_a_commit_of_the_log_is_annotated(repo, jazygit)
     assert repo("rev-parse", "v0.1^{commit}") == first
     # Kept as typed: a line starting with # is no comment here.
     assert repo("tag", "-l", "--format=%(contents:subject)", "v0.1") == "#1 First release"
+    # The commit, still highlighted, names its tag after its sha in the content panel, as git show does.
+    ui.app.wait_for(f"commit {first} (tag: v0.1)")
 
 
 def test_a_tag_is_pushed_then_deleted_on_the_remote_then_here(repo, origin, jazygit):
