@@ -12,6 +12,7 @@ import java.util.stream.IntStream;
 import net.vanfleteren.jazygit.core.repo.Commit;
 import net.vanfleteren.jazygit.core.repo.CommitGraph;
 import net.vanfleteren.jazygit.core.repo.Sha;
+import net.vanfleteren.jazygit.core.repo.Tag;
 import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
 import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList;
@@ -98,10 +99,15 @@ public final class CommitRows {
         List<LoadableList.Seg> prefix = shaClass.fold(
                 () -> List.of(LoadableList.Seg.of(commit.shortSha() + author)),
                 style -> List.of(LoadableList.Seg.styled(commit.shortSha(), style), LoadableList.Seg.of(author)));
-        List<LoadableList.Seg> tags =
-                commit.tags().map(tag -> LoadableList.Seg.styled(tag.name() + " ", Theme.Classes.TAG));
+        // The tags as one text that shrinks, and the subject after them filling what is left: a row too wide for the
+        // pane loses its subject first, then the tags from their end, as lazygit cuts it, rather than every piece
+        // losing a column, which runs the tags together.
+        Option<LoadableList.Seg> tags = Option.when(
+                commit.tags().nonEmpty(),
+                () -> LoadableList.Seg.styled(commit.tags().map(Tag::name).mkString("", " ", " "), Theme.Classes.TAG)
+                        .shrinking());
         return new LoadableList.Row(prefix.appendAll(tags)
-                .append(LoadableList.Seg.of(commit.message().summary())));
+                .append(LoadableList.Seg.of(commit.message().summary()).filling()));
     }
 
     /**
@@ -110,7 +116,9 @@ public final class CommitRows {
     public static LoadableList.Row marked(LoadableList.Row row, Sha sha, AheadView ahead) {
         return ahead.dimmed(sha)
                 ? new LoadableList.Row(
-                        row.segs().map(seg -> LoadableList.Seg.styled(seg.text(), Theme.Classes.DIM)), row.detail())
+                        row.segs()
+                                .map(seg -> new LoadableList.Seg(seg.text(), Option.of(Theme.Classes.DIM), seg.fit())),
+                        row.detail())
                 : row;
     }
 

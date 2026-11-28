@@ -302,7 +302,7 @@ class CommitsPanelTest {
 
         assertEquals("abcdef0 Ad ○ v1 v1.1 Release", row.text());
         assertEquals(
-                List.of(Option.none(), Option.of(Theme.Classes.TAG), Option.of(Theme.Classes.TAG), Option.none()),
+                List.of(Option.none(), Option.of(Theme.Classes.TAG), Option.none()),
                 row.segs().map(LoadableList.Seg::cssClass));
     }
 

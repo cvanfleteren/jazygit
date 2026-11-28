@@ -363,13 +363,13 @@ public final class LoadableList<T> {
     }
 
     /**
-     * A piece of a row, in a colour of its own when it has one. One that {@code shrinks} is the first to be cut when
-     * its line does not fit, so that the pieces after it stay in view.
+     * A piece of a row, in a colour of its own when it has one, and how it gives up columns when its line does not
+     * fit ({@link Fit}).
      */
-    public record Seg(String text, Option<String> cssClass, boolean shrinks) {
+    public record Seg(String text, Option<String> cssClass, Fit fit) {
 
         Seg(String text, Option<String> cssClass) {
-            this(text, cssClass, false);
+            this(text, cssClass, Fit.KEEPS);
         }
 
         public static Seg of(String text) {
@@ -384,14 +384,34 @@ public final class LoadableList<T> {
          * This piece, the first to be cut when its line does not fit.
          */
         public Seg shrinking() {
-            return new Seg(text, cssClass, true);
+            return new Seg(text, cssClass, Fit.SHRINKS);
+        }
+
+        /**
+         * This piece, the last of its line, cut before those that shrink, so that the line is cut at its end, as
+         * lazygit cuts a commit's subject before its tags.
+         */
+        public Seg filling() {
+            return new Seg(text, cssClass, Fit.FILLS);
         }
 
         /**
          * This piece with {@code text} before it.
          */
         public Seg prefixed(String text) {
-            return new Seg(text + this.text, cssClass, shrinks);
+            return new Seg(text + this.text, cssClass, fit);
+        }
+
+        /**
+         * How a piece gives up columns when its line does not fit.
+         */
+        public enum Fit {
+            /** As wide as it is, as the layout allows. */
+            KEEPS,
+            /** At most as wide as it is: the first to be cut, so that the pieces after it stay in view. */
+            SHRINKS,
+            /** What is left of the line, so cut before those that shrink. */
+            FILLS
         }
     }
 
@@ -487,10 +507,13 @@ public final class LoadableList<T> {
                 TextElement text = ellipsis
                         ? Toolkit.text(seg.text()).ellipsis()
                         : Toolkit.text(seg.text()).overflow(Overflow.CLIP);
-                if (seg.shrinks()) {
+                switch (seg.fit()) {
                     // At most as wide as it is, where the others are as wide as they are: a line that does not fit
                     // takes its columns from this one first.
-                    text.constraint(Constraint.max(TextWidth.of(seg.text())));
+                    case SHRINKS -> text.constraint(Constraint.max(TextWidth.of(seg.text())));
+                    // What is left: a line that does not fit takes its columns from this one before the others.
+                    case FILLS -> text.constraint(Constraint.fill());
+                    case KEEPS -> {}
                 }
                 return seg.cssClass()
                         .orElse(plain)
