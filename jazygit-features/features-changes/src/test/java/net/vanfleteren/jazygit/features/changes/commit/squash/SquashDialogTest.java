@@ -9,11 +9,14 @@ import dev.tamboui.toolkit.app.ToolkitTestRunner;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.tui.event.KeyCode;
 import io.vavr.collection.List;
+import io.vavr.control.Option;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.function.Supplier;
 import net.vanfleteren.jazygit.core.git.model.Fixtures;
 import net.vanfleteren.jazygit.core.repo.Commit;
 import net.vanfleteren.jazygit.core.repo.Sha;
+import net.vanfleteren.jazygit.features.changes.commit.PushedModels;
 import net.vanfleteren.jazygit.kernel.state.*;
 import net.vanfleteren.jazygit.kernel.state.popup.*;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
@@ -68,6 +71,29 @@ class SquashDialogTest {
                     screen.contains("Are you sure you want to squash the selected commit"), screen);
             org.junit.jupiter.api.Assertions.assertTrue(screen.contains("the commit below?"), screen);
         }
+    }
+
+    // #722: squashing a pushed commit warns under the question, and Enter still squashes.
+    @Test
+    void aPushedCommitIsWarnedAboutUnderTheQuestion() throws Exception {
+        SquashPopup asked = open.popup(SquashPopup.class).get();
+        Model warned = open.withoutPopup(SquashPopup.class)
+                .openPopup(new SquashPopup(asked.commit(), asked.into(), Option.of(PushedModels.warning(false))));
+        Supplier<Element> view =
+                () -> stack(text("background"), dialog.render(warned).get());
+
+        try (ToolkitTestRunner runner = ToolkitTestRunner.runTest(view)) {
+            SettledPilot.focus(runner, SquashDialogs.SQUASH.id());
+            String screen = RenderedText.ofLarge(runner, view).replaceAll("[│\\s]+", " ");
+            SettledPilot.of(runner).press(KeyCode.ENTER);
+            SettledPilot.of(runner).pause();
+
+            assertTrue(screen.contains("Are you sure you want to squash the selected commit"), screen);
+            assertTrue(
+                    screen.contains("This commit is already on origin/feature; the next push has to be a force push."),
+                    screen);
+        }
+        assertEquals(java.util.List.of(new PopupMsg.Confirmed(SquashPopup.class)), dispatched);
     }
 
     @Test
