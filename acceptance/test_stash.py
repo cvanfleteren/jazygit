@@ -1,4 +1,4 @@
-"""Stashing the changes, and looking at, popping and dropping a stash."""
+"""Stashing the changes, all or some of them, and looking at, applying, popping and dropping a stash."""
 
 
 def test_selecting_a_stash_shows_what_it_stashed(repo, jazygit):
@@ -37,6 +37,81 @@ def test_stash_staged_unstaged_and_untracked_changes_under_a_name(repo, jazygit)
     assert repo.stashes() == ["parser"]
     assert repo("stash", "show", "--include-untracked", "--name-only").splitlines() == [
         "new.txt", "one.txt", "two.txt"]
+
+
+def test_stash_keeping_staged_leaves_the_staged_changes_and_untracked_files(repo, jazygit):
+    repo.commit("Add files", **{"one.txt": "one\n", "two.txt": "two\n"})
+    repo.write("one.txt", "one\nstaged\n")
+    repo("add", "one.txt")
+    repo.write("two.txt", "two\nunstaged\n")
+    repo.write("new.txt", "new\n")
+    ui = jazygit()
+
+    ui.files.stash("parser", mode="keep staged")
+
+    assert repo.status() == {"one.txt": "M ", "new.txt": "??"}
+    assert repo.stashes() == ["parser"]
+    assert repo("stash", "show", "--name-only").splitlines() == ["one.txt", "two.txt"]
+
+
+def test_stash_staged_changes_leaves_the_unstaged_ones_in_the_tree(repo, jazygit):
+    repo.commit("Add files", **{"one.txt": "one\n", "two.txt": "two\n"})
+    repo.write("one.txt", "one\nstaged\n")
+    repo("add", "one.txt")
+    repo.write("two.txt", "two\nunstaged\n")
+    repo.write("new.txt", "new\n")
+    ui = jazygit()
+
+    ui.files.stash("parser", mode="staged")
+
+    assert repo.status() == {"two.txt": " M", "new.txt": "??"}
+    assert repo.stashes() == ["parser"]
+    assert repo("stash", "show", "--name-only").splitlines() == ["one.txt"]
+
+
+def test_stash_unstaged_changes_keeps_the_staged_ones_staged(repo, jazygit):
+    repo.commit("Add files", **{"one.txt": "1\n2\n3\n4\n5\n", "two.txt": "two\n"})
+    head = repo("rev-parse", "HEAD")
+    # A file with a staged and an unstaged edit on neighbouring lines, which git's own --staged cannot take
+    # apart, and one with an unstaged change only.
+    repo.write("one.txt", "1\nstaged\n3\n4\n5\n")
+    repo("add", "one.txt")
+    repo.write("one.txt", "1\nstaged\nunstaged\n4\n5\n")
+    repo.write("two.txt", "two\nunstaged\n")
+    repo.write("new.txt", "new\n")
+    ui = jazygit()
+
+    ui.files.stash("parser", mode="unstaged")
+
+    assert repo.status() == {"one.txt": "M ", "new.txt": "??"}
+    assert repo.read("one.txt") == "1\nstaged\n3\n4\n5\n"
+    assert repo.stashes() == ["parser"]
+    # The commit that held the staged changes for a moment is gone again.
+    assert repo("rev-parse", "HEAD") == head
+    stashed = repo("stash", "show", "--patch")
+    assert "+unstaged" in stashed
+    assert "+staged" not in stashed
+
+
+def test_the_staged_choices_say_why_they_do_not_apply_when_nothing_is_staged(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo.write("one.txt", "one\nchanged\n")
+    ui = jazygit()
+
+    ui.files.focus()
+    ui.app.press("s")
+    ui.app.wait_for("Stash staged changes")
+    ui.app.press("down")
+    ui.app.wait_for("Nothing is staged.")
+    # The disabled choice does nothing: the choice stays open, and the next key chooses "all", whose name field
+    # is still empty. Had "s" opened the name field, "a" would have been typed into it.
+    ui.app.press("s")
+    ui.app.press("a")
+    ui.app.wait_for("name (optional)")
+    assert "Stash staged changes" not in ui.app.text()
+    ui.app.press("escape")
+    ui.app.wait_gone("name (optional)")
+    assert repo.stashes() == []
 
 
 def test_stash_without_a_name_is_named_by_git(repo, jazygit):
@@ -100,6 +175,42 @@ def test_pop_with_something_staged_brings_the_stash_back_unstaged_and_keeps_what
     assert repo.stashes() == []
     assert repo.status() == {"one.txt": " M", "two.txt": "M "}
     assert repo.read("one.txt") == "one\nstashed\n"
+
+
+def test_apply_a_stash_brings_its_changes_back_as_they_were_staged_and_keeps_it(repo, jazygit):
+    repo.commit("Add files", **{"one.txt": "one\n", "two.txt": "two\n"})
+    repo.write("one.txt", "one\nstaged\n")
+    repo("add", "one.txt")
+    repo.write("two.txt", "two\nunstaged\n")
+    repo.write("new.txt", "new\n")
+    repo("stash", "push", "--include-untracked", "--message", "work")
+    # Two stashes, so that the cursor's row is the only one on its background.
+    repo.write("two.txt", "two\nother\n")
+    repo("stash", "push", "--message", "other")
+    ui = jazygit()
+
+    ui.stash.apply("work")
+
+    assert repo.stashes() == ["other", "work"]
+    assert repo.status() == {"one.txt": "M ", "two.txt": " M", "new.txt": "??"}
+    assert repo.read("two.txt") == "two\nunstaged\n"
+
+
+def test_an_apply_that_conflicts_keeps_the_stash_and_leaves_the_conflicts_to_resolve(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo.write("one.txt", "stashed\n")
+    repo("stash", "push", "--message", "work")
+    repo.commit("Change one", **{"one.txt": "committed\n"})
+    ui = jazygit()
+
+    ui.stash.try_to_apply("work")
+
+    ui.app.wait_for("Applying the stash failed: CONFLICT")
+    ui.app.press("enter")
+    ui.app.wait_gone("╭Error")
+    ui.caught_up()
+    assert repo.stashes() == ["work"]
+    assert repo.conflicts() == ["one.txt"]
 
 
 def test_pop_an_older_stash_leaves_the_newer_one(repo, jazygit):
@@ -227,6 +338,8 @@ def test_stash_before_the_first_commit_is_refused(repo, jazygit):
 
     ui.files.focus()
     ui.app.press("s")
+    ui.app.wait_for("Stash unstaged changes")
+    ui.app.press("a")
     ui.confirm("name (optional)")
 
     ui.app.wait_for("Stash failed: You do not have the initial commit yet")
