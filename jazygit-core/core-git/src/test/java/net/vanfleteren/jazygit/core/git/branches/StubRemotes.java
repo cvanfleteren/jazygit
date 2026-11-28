@@ -107,6 +107,11 @@ public interface StubRemotes extends Remotes {
     }
 
     @Override
+    default Either<GitFailure, List<ExecutedCommand>> deleteTag(Tag tag, RemoteName remote, DeleteScope scope) {
+        return ran();
+    }
+
+    @Override
     default Either<GitFailure, List<ExecutedCommand>> renameUpstream(BranchName branch, RemoteBranch upstream) {
         return ran();
     }

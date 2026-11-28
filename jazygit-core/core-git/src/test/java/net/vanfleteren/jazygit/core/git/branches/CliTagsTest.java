@@ -2,6 +2,7 @@ package net.vanfleteren.jazygit.core.git.branches;
 
 import static net.vanfleteren.jazygit.core.git.CliGitFixture.gitIn;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.vavr.collection.List;
@@ -12,6 +13,10 @@ import java.nio.file.Path;
 import java.time.Instant;
 import net.vanfleteren.jazygit.core.git.CliGitFixture;
 import net.vanfleteren.jazygit.core.git.Git;
+import net.vanfleteren.jazygit.core.git.StubGit;
+import net.vanfleteren.jazygit.core.git.model.DeleteScope;
+import net.vanfleteren.jazygit.core.git.process.GitError;
+import net.vanfleteren.jazygit.core.git.process.GitFailure;
 import net.vanfleteren.jazygit.core.git.process.GitOutput;
 import net.vanfleteren.jazygit.core.process.ExecutedCommand;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
@@ -176,6 +181,49 @@ class CliTagsTest {
                         .get()
                         .map(ExecutedCommand::line));
         assertEquals("", gitIn(bare, "ls-remote", ".", "refs/*/v1").strip());
+        assertEquals(List.of("v1"), repository.tags().list().get().map(TagEntry::name));
+    }
+
+    @Test
+    void deletingBothATagNeverPushedDeletesItHere() throws Exception {
+        Path bare = Files.createTempDirectory("remote").resolve("remote.git");
+        gitIn(repo, "init", "-q", "--bare", "-b", "main", bare.toString());
+        gitIn(repo, "remote", "add", "origin", bare.toString());
+        gitIn(repo, "tag", "v1");
+
+        assertEquals(
+                List.of("git push origin --delete refs/tags/v1", "git tag -d -- v1"),
+                repository
+                        .remotes()
+                        .deleteTag(new Tag("v1"), new RemoteName("origin"), DeleteScope.BOTH)
+                        .get()
+                        .map(ExecutedCommand::line));
+        assertEquals(List.of(), repository.tags().list().get().map(TagEntry::name));
+    }
+
+    @Test
+    void aRemoteThatRefusesToDeleteATagItDoesNotHaveCountsAsDeletedOnlyWhenTheLocalOneGoesToo() {
+        // What git says where the remote refuses; a local bare repository only warns.
+        GitFailure missing = new GitFailure(
+                new GitError.CommandFailed("error: unable to delete 'refs/tags/v1': remote ref does not exist", 1),
+                StubGit.executed("git push origin --delete refs/tags/v1"));
+        GitFailure rejected = new GitFailure(
+                new GitError.CommandFailed("! [remote rejected] v1 (protected tag)", 1),
+                StubGit.executed("git push origin --delete refs/tags/v1"));
+
+        assertTrue(CliRemotes.deletedAnyway(missing, DeleteScope.BOTH));
+        assertFalse(CliRemotes.deletedAnyway(missing, DeleteScope.REMOTE));
+        assertFalse(CliRemotes.deletedAnyway(rejected, DeleteScope.BOTH));
+    }
+
+    @Test
+    void deletingBothStopsBeforeTheLocalTagWhenTheRemoteRefusesForAnotherReason() throws Exception {
+        gitIn(repo, "tag", "v1");
+
+        assertTrue(repository
+                .remotes()
+                .deleteTag(new Tag("v1"), new RemoteName("nowhere"), DeleteScope.BOTH)
+                .isLeft());
         assertEquals(List.of("v1"), repository.tags().list().get().map(TagEntry::name));
     }
 

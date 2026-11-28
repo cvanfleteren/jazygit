@@ -14,7 +14,8 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 
 /**
  * Deletes {@code tag} where {@code scope} says: here, on {@code remote}, or both. With both, the remote one goes
- * first, so a failure there leaves the local tag, to try again with.
+ * first, so a failure there leaves the local tag, to try again with; one the remote does not have counts as deleted
+ * there ({@link net.vanfleteren.jazygit.core.git.branches.Remotes#deleteTag}).
  */
 public record DeleteTagCmd(Tag tag, Option<RemoteName> remote, DeleteScope scope) implements TagCmd {
 
@@ -43,13 +44,14 @@ public record DeleteTagCmd(Tag tag, Option<RemoteName> remote, DeleteScope scope
         return onRemote().isDefined();
     }
 
+    /**
+     * On the remote, and here too for both, as the remotes delete a tag; here only, as the tags do.
+     */
     @Override
     public Either<GitFailure, List<ExecutedCommand>> perform(Git git) {
-        return GitFailure.sequence(
-                () -> onRemote()
-                        .map(on -> git.remotes().deleteRemoteTag(on, tag))
-                        .getOrElse(GitFailure::nothing),
-                () -> scope.local() ? git.tags().delete(tag) : GitFailure.nothing());
+        return onRemote()
+                .map(on -> git.remotes().deleteTag(tag, on, scope))
+                .getOrElse(() -> scope.local() ? git.tags().delete(tag) : GitFailure.nothing());
     }
 
     /**

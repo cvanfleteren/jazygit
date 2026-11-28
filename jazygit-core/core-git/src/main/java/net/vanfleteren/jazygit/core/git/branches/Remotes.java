@@ -129,6 +129,13 @@ public interface Remotes {
      */
     Either<GitFailure, List<ExecutedCommand>> deleteRemoteTag(RemoteName remote, Tag tag);
 
+    /**
+     * Deletes {@code tag} here and/or on {@code remote}, as {@code scope} says. With both, the remote one goes first,
+     * so a failure there leaves the local tag; one the remote does not have counts as deleted there, as nothing shows
+     * whether it was ever pushed. On the remote only, that is a failure.
+     */
+    Either<GitFailure, List<ExecutedCommand>> deleteTag(Tag tag, RemoteName remote, DeleteScope scope);
+
     // Renaming a branch on its remote.
 
     /**

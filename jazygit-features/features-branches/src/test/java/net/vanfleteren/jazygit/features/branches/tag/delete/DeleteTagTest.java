@@ -72,14 +72,15 @@ class DeleteTagTest {
     }
 
     @Test
-    void bothDeletesOnTheRemoteFirstAndStopsWhenThatFails() {
+    void onTheRemoteTheRemotesDeleteItAndHereOnlyTheTagsDo() {
         java.util.List<String> ran = new java.util.ArrayList<>();
         Git git = StubGit.of()
                 .withRemotes(new StubRemotes() {
                     @Override
-                    public Either<GitFailure, List<ExecutedCommand>> deleteRemoteTag(RemoteName remote, Tag tag) {
-                        ran.add("remote " + remote.value() + " " + tag.name());
-                        return StubGit.refused("git push", "remote ref does not exist");
+                    public Either<GitFailure, List<ExecutedCommand>> deleteTag(
+                            Tag tag, RemoteName remote, DeleteScope scope) {
+                        ran.add(scope + " " + remote.value() + " " + tag.name());
+                        return StubGit.ran("git push");
                     }
                 })
                 .withTags(new StubTags() {
@@ -90,10 +91,9 @@ class DeleteTagTest {
                     }
                 });
 
-        new DeleteTagCmd(V1, Option.of(ORIGIN), DeleteScope.BOTH).perform(git);
-        new DeleteTagCmd(V1, Option.of(ORIGIN), DeleteScope.LOCAL).perform(git);
+        List.of(DeleteScope.values()).forEach(scope -> new DeleteTagCmd(V1, Option.of(ORIGIN), scope).perform(git));
 
-        assertEquals(java.util.List.of("remote origin v1", "local v1"), ran);
+        assertEquals(java.util.List.of("local v1", "REMOTE origin v1", "BOTH origin v1"), ran);
     }
 
     @Test

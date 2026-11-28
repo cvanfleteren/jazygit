@@ -126,6 +126,13 @@ public final class CliTags implements Tags {
      */
     @Override
     public Either<GitFailure, List<ExecutedCommand>> delete(Tag tag) {
+        return deleteLocal(worktree, tag);
+    }
+
+    /**
+     * Runs {@code git tag -d -- <tag>} in {@code worktree}.
+     */
+    static Either<GitFailure, List<ExecutedCommand>> deleteLocal(Path worktree, Tag tag) {
         return GitProcess.log(worktree, git("tag", "-d", "--", GitArgs.tagName(tag)));
     }
 }

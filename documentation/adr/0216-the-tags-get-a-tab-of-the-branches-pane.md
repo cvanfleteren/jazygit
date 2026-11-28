@@ -44,8 +44,9 @@ it is the project, where one does not push (ADR 215).
   upstream's remote before `remote.pushDefault`: in a triangular fork, following the project and pushing to the fork,
   that is the project too. A remote that is not there is never picked. The push dialog names it; there is no picker.
 - **Deleting** is a choice, as for a branch: here, on the remote, or both, the remote first, so a failure there leaves
-  the local tag. Without a remote, the choices on it stay, disabled, and say why. Pushing asks to confirm, naming the
-  remote; without one it says so.
+  the local tag. With both, a tag the remote does not have counts as deleted there (`remote ref does not exist`, which
+  some remotes say where others only warn), as nothing shows whether it was ever pushed. Without a remote, the choices
+  on it stay, disabled, and say why. Pushing asks to confirm, naming the remote; without one it says so.
 - **Checking out** a tag is checking out its commit, detached, as for a commit of the log (ADR 137), with the stash and
   worktree questions that has; `y` copies its commit's sha.
 - **Not yet**: whether a tag is on the remote. Git keeps no remote-tracking tags, so only `git ls-remote` can tell,

@@ -59,6 +59,9 @@ public final class CliRemotes implements Remotes {
     private static final String SKIP_FETCH_ALL_KEY = ".skipfetchall";
     private static final String URL_KEY = ".url";
     private static final String PUSH_DEFAULT = "push.default";
+    // What git says when a ref to delete on a remote is not there. It is matched in English, so git is run with the
+    // C locale.
+    private static final String REMOTE_REF_MISSING = "remote ref does not exist";
     private static final String PULL_REBASE = "pull.rebase";
     private static final String PULL_FF = "pull.ff";
     private static final String SIMPLE = "simple";
@@ -400,6 +403,36 @@ public final class CliRemotes implements Remotes {
     @Override
     public Either<GitFailure, List<ExecutedCommand>> deleteRemoteTag(RemoteName remote, Tag tag) {
         return talking(git("push", GitArgs.remote(remote), "--delete", GitArgs.tag(tag)));
+    }
+
+    /**
+     * Runs {@link #deleteRemoteTag} when {@code scope} deletes on the remote, then {@code git tag -d -- <tag>} when it
+     * deletes here. With both, git saying the remote has no such tag ({@code remote ref does not exist}) is taken as
+     * deleted there, and the local one is deleted after it.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> deleteTag(Tag tag, RemoteName remote, DeleteScope scope) {
+        return GitFailure.sequence(
+                () -> scope.remote()
+                        ? deleteRemoteTag(remote, tag)
+                                .<Either<GitFailure, List<ExecutedCommand>>>fold(
+                                        failure -> deletedAnyway(failure, scope)
+                                                ? Either.right(failure.commands())
+                                                : Either.left(failure),
+                                        Either::right)
+                        : GitFailure.nothing(),
+                () -> scope.local() ? CliTags.deleteLocal(worktree, tag) : GitFailure.nothing());
+    }
+
+    /**
+     * Whether deleting a tag on the remote that failed for {@code failure} counts as done, deleting it in
+     * {@code scope}: with both, when the remote does not have the tag, which some remotes refuse to delete
+     * ({@code remote ref does not exist}), where others only warn.
+     */
+    static boolean deletedAnyway(GitFailure failure, DeleteScope scope) {
+        return scope.local()
+                && failure.error() instanceof GitError.CommandFailed failed
+                && failed.says(REMOTE_REF_MISSING);
     }
 
     /**
