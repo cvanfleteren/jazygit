@@ -139,7 +139,13 @@ class CliRemoteChangesTest {
         git(repo, "config", "--remove-section", "remote.origin");
 
         assertTrue(remotes(repo).remove(ORIGIN).isLeft());
-        remotes(repo).removeLeftovers(ORIGIN).get();
+        List<ExecutedCommand> ran = remotes(repo).removeLeftovers(ORIGIN).get();
+
+        // One command, however many branches are left.
+        assertEquals(1, ran.size(), ran.toString());
+        assertTrue(
+                ran.head().line().startsWith("git branch -r -d -- origin/"),
+                ran.head().line());
 
         // Not those of another remote whose name starts with it; a newer git also keeps its HEAD.
         String left = git(repo, "for-each-ref", "--format=%(refname)", "refs/remotes");

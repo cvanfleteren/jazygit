@@ -189,18 +189,27 @@ public final class CliRemotes implements Remotes {
     }
 
     /**
-     * Runs {@code git update-ref -d --no-deref <ref>} for each ref under {@code refs/remotes/<name>/}, as
-     * {@code git for-each-ref} lists them: {@code --no-deref} deletes a {@code HEAD} that points at one of them
-     * itself, not the branch it points at.
+     * Runs {@code git branch -r -d -- <remote>/<branch>…} once, for every ref under {@code refs/remotes/<name>/} as
+     * {@code git for-each-ref} lists them, as {@code git remote remove} would: a {@code HEAD} that points at one of
+     * them goes itself, not the branch it points at. The names are the refs without {@code refs/remotes/}, as
+     * {@code refname:short} would shorten that {@code HEAD} to the bare remote name. Nothing runs when none is left.
      */
     @Override
     public Either<GitFailure, List<ExecutedCommand>> removeLeftovers(RemoteName name) {
+        String prefix = "refs/remotes/";
         GitCommand list =
-                GitCommand.reading("for-each-ref", "--format=%(refname)", "refs/remotes/" + GitArgs.remote(name) + "/");
-        return GitProcess.read(worktree, list, raw -> Either.right(GitOutput.nonBlankLines(raw)))
+                GitCommand.reading("for-each-ref", "--format=%(refname)", prefix + GitArgs.remote(name) + "/");
+        return GitProcess.read(
+                        worktree,
+                        list,
+                        raw -> Either.right(GitOutput.nonBlankLines(raw)
+                                .map(ref -> ref.strip().substring(prefix.length()))))
                 .mapLeft(error -> new GitFailure(error, List.empty()))
-                .flatMap(refs -> GitFailure.sequence(refs.map(
-                        ref -> () -> GitProcess.log(worktree, git("update-ref", "-d", "--no-deref", ref.strip())))));
+                .flatMap(branches -> branches.isEmpty()
+                        ? GitFailure.nothing()
+                        : GitProcess.log(
+                                worktree,
+                                git(List.of("branch", "-r", "-d", "--").appendAll(branches))));
     }
 
     /**
