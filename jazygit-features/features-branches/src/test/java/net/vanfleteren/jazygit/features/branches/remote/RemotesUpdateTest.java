@@ -19,6 +19,7 @@ import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.PaneId;
 import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.view.BranchesTab;
+import net.vanfleteren.jazygit.kernel.state.view.NoLog;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -46,6 +47,23 @@ class RemotesUpdateTest {
         assertEquals(
                 Option.none(),
                 open(Update.update(origin, new RemotesMsg.Closed()).model()));
+    }
+
+    @Test
+    void openingOrClosingARemoteForgetsTheRemoteHighlightedAsHavingNoLog() {
+        // A remote without branches lists nothing that would say what to show instead.
+        Model highlighted = loaded().mapRepoView(repoView ->
+                repoView.mapBranches(branches -> branches.withNoLog(Option.of(new NoLog.Remote(ORIGIN)))));
+
+        Model origin = Update.update(highlighted, new RemotesMsg.Opened(ORIGIN)).model();
+        Model back = Update.update(
+                        origin.mapRepoView(repoView -> repoView.mapBranches(
+                                branches -> branches.withNoLog(Option.of(new NoLog.Remote(ORIGIN))))),
+                        new RemotesMsg.Closed())
+                .model();
+
+        assertEquals(Option.none(), origin.repoView().branches().noLog());
+        assertEquals(Option.none(), back.repoView().branches().noLog());
     }
 
     @Test
