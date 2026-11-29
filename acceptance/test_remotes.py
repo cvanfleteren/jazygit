@@ -157,6 +157,32 @@ def test_pull_of_a_diverged_branch_without_a_setting_asks_and_merges_when_told_t
     assert "pull." not in repo("config", "--list")
 
 
+def test_pull_of_a_diverged_branch_can_save_rebasing_so_the_next_pull_is_not_asked(repo, origin, clone, jazygit):
+    diverged(repo, origin, clone)
+    ui = jazygit()
+
+    ui.branches.pull("main", by="rebase and save")
+
+    assert repo.subjects() == ["Add mine", "Add theirs", "Add one"]
+    assert repo("config", "--local", "pull.rebase") == "true"
+    teammate = clone("other teammate")
+    teammate.commit("Add more of theirs", **{"more.txt": "more\n"})
+    teammate("push")
+    repo("fetch")
+    ui.branches.pull("main")
+    assert repo.subjects() == ["Add mine", "Add more of theirs", "Add theirs", "Add one"]
+
+
+def test_pull_of_a_diverged_branch_can_save_merging(repo, origin, clone, jazygit):
+    diverged(repo, origin, clone)
+    ui = jazygit()
+
+    ui.branches.pull("main", by="merge and save")
+
+    assert repo("rev-list", "--merges", "--count", "HEAD") == "1"
+    assert repo("config", "--local", "pull.rebase") == "false"
+
+
 def test_pull_of_a_diverged_branch_without_a_setting_changes_nothing_when_cancelled(repo, origin, clone, jazygit):
     diverged(repo, origin, clone)
     main = repo("rev-parse", "main")

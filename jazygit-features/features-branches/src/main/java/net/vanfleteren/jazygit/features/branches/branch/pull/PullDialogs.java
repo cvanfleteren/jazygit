@@ -16,7 +16,8 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.ChoiceDialog.Choice;
 public final class PullDialogs {
 
     /**
-     * Asks how to pull the checked out branch, which has diverged from its upstream: by rebasing or by merging.
+     * Asks how to pull the checked out branch, which has diverged from its upstream: by rebasing or by merging, this
+     * once or from now on in this repository.
      */
     public static final ChoiceDialog.Spec<PullPopup> PULL = new ChoiceDialog.Spec<>(
             "pull",
@@ -26,7 +27,17 @@ public final class PullDialogs {
                     new Choice<PullPopup>('r', "branches.dialog.pull.rebase", () -> new PullMsg.Chosen(PullMode.REBASE))
                             .withDetails("branches.dialog.pull.rebase.details"),
                     new Choice<PullPopup>('m', "branches.dialog.pull.merge", () -> new PullMsg.Chosen(PullMode.MERGE))
-                            .withDetails("branches.dialog.pull.merge.details")));
+                            .withDetails("branches.dialog.pull.merge.details"),
+                    new Choice<PullPopup>(
+                                    'R',
+                                    "branches.dialog.pull.rebase.save",
+                                    () -> new PullMsg.Chosen(PullMode.REBASE, true))
+                            .withDetails("branches.dialog.pull.rebase.save.details"),
+                    new Choice<PullPopup>(
+                                    'M',
+                                    "branches.dialog.pull.merge.save",
+                                    () -> new PullMsg.Chosen(PullMode.MERGE, true))
+                            .withDetails("branches.dialog.pull.merge.save.details")));
 
     private PullDialogs() {}
 

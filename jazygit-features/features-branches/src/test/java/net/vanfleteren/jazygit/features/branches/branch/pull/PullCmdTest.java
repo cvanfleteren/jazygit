@@ -37,6 +37,52 @@ class PullCmdTest {
     }
 
     @Test
+    void aPullThatSavesItsWayTellsGitFirstThenPullsSo() {
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        Git git = StubGit.of().withRemotes(new StubRemotes() {
+            @Override
+            public Either<GitFailure, List<ExecutedCommand>> savePullMode(PullMode mode) {
+                calls.add("save " + mode);
+                return Either.right(List.empty());
+            }
+
+            @Override
+            public Either<GitFailure, List<ExecutedCommand>> pull(PullMode mode) {
+                calls.add("pull " + mode);
+                return Either.right(List.empty());
+            }
+        });
+
+        new PullCmd.Pull(MAIN, PullMode.REBASE, true).perform(git);
+        new PullCmd.Pull(MAIN, PullMode.MERGE).perform(git);
+
+        assertEquals(java.util.List.of("save REBASE", "pull REBASE", "pull MERGE"), calls);
+    }
+
+    @Test
+    void aPullWhoseWayCannotBeSavedDoesNotPull() {
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        Git git = StubGit.of().withRemotes(new StubRemotes() {
+            @Override
+            public Either<GitFailure, List<ExecutedCommand>> savePullMode(PullMode mode) {
+                return Either.left(new GitFailure(
+                        new GitError.CommandFailed("error: could not lock config file", 255), List.empty()));
+            }
+
+            @Override
+            public Either<GitFailure, List<ExecutedCommand>> pull(PullMode mode) {
+                calls.add("pull " + mode);
+                return Either.right(List.empty());
+            }
+        });
+
+        Msg msg = new PullCmd.Pull(MAIN, PullMode.REBASE, true).run(new Env(git));
+
+        assertInstanceOf(OperationMsg.Failed.class, msg);
+        assertEquals(java.util.List.of(), calls);
+    }
+
+    @Test
     void aPullThatGitRefusesAsTheBranchDivergedAsksHowToPull() {
         PullCmd.Pull pull = new PullCmd.Pull(MAIN);
 

@@ -169,6 +169,27 @@ class CliPullTest {
     }
 
     @Test
+    void savingAWayToPullSetsPullRebaseInTheRepositoryAndSettlesThePull() throws Exception {
+        BranchName main = new BranchName("main");
+
+        assertEquals(
+                List.of("git config --local pull.rebase true"),
+                repository.remotes().savePullMode(PullMode.REBASE).get().map(ExecutedCommand::line));
+        assertEquals("true", git("config", "--local", "pull.rebase").strip());
+        assertEquals(true, repository.remotes().pullConfigured(main).get());
+
+        assertEquals(
+                List.of("git config --local pull.rebase false"),
+                repository.remotes().savePullMode(PullMode.MERGE).get().map(ExecutedCommand::line));
+        assertEquals("false", git("config", "--local", "pull.rebase").strip());
+
+        assertEquals(
+                List.of(),
+                repository.remotes().savePullMode(PullMode.CONFIGURED).get());
+        assertEquals("false", git("config", "--local", "pull.rebase").strip());
+    }
+
+    @Test
     void thePullIsConfiguredWhenPullRebaseOrPullFfIsSet() throws Exception {
         assertEquals(
                 false,

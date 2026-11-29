@@ -70,6 +70,11 @@ public interface StubRemotes extends Remotes {
     }
 
     @Override
+    default Either<GitFailure, List<ExecutedCommand>> savePullMode(PullMode mode) {
+        return ran();
+    }
+
+    @Override
     // A fetch changes what the stub has, as far as anything can tell.
     default Either<GitFailure, Boolean> fetch(RemoteName remote) {
         return Either.right(true);

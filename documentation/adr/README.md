@@ -243,3 +243,4 @@ another tool adds it there too.
 | 214 | [Rebase on the base takes the remote one when the local one has nothing of its own](0214-rebase-on-the-base-takes-the-remote-one-when-it-is-ahead.md) |  |
 | 215 | [One base remote instead of the hard-coded origin](0215-one-base-remote-instead-of-the-hard-coded-origin.md) |  |
 | 216 | [The tags get a tab of the branches pane](0216-the-tags-get-a-tab-of-the-branches-pane.md) |  |
+| 217 | [The way to pull a diverged branch can be saved in the repository](0217-the-way-to-pull-a-diverged-branch-can-be-saved-in-the-repository.md) |  |

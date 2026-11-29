@@ -20,7 +20,8 @@ import net.vanfleteren.jazygit.kernel.state.popup.PopupUpdate;
 /**
  * Pulling a branch, as lazygit does: the checked out branch is pulled, any other one is fast-forwarded to its
  * upstream. A checked out branch that has diverged from its upstream is pulled by rebasing or merging as git's
- * {@code pull.rebase} and {@code pull.ff} say; when neither is set, git refuses, so the user is asked which one.
+ * {@code pull.rebase} and {@code pull.ff} say; when neither is set, git refuses, so the user is asked which one, and
+ * may have it saved as {@code pull.rebase} in the repository's configuration, which settles later pulls.
  */
 public final class PullUpdate {
 
@@ -36,8 +37,8 @@ public final class PullUpdate {
             case PullMsg.NeedsStrategy(var cmd, var commands) ->
                 RereadUpdate.refresh(
                         OperationUpdate.done(model, cmd, commands).openPopupIfFree(new PullPopup(cmd.branch())));
-            case PullMsg.Chosen(PullMode mode) ->
-                PopupUpdate.confirm(model, PullPopup.class, popup -> Option.of(new Pull(popup.branch(), mode)));
+            case PullMsg.Chosen(PullMode mode, boolean saving) ->
+                PopupUpdate.confirm(model, PullPopup.class, popup -> Option.of(new Pull(popup.branch(), mode, saving)));
         };
     }
 

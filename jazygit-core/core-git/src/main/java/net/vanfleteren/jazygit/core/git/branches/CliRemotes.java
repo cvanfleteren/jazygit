@@ -303,6 +303,15 @@ public final class CliRemotes implements Remotes {
     }
 
     @Override
+    public Either<GitFailure, List<ExecutedCommand>> savePullMode(PullMode mode) {
+        return switch (mode) {
+            case CONFIGURED -> GitFailure.nothing();
+            case REBASE -> CliConfig.writeLocal(worktree, PULL_REBASE, Option.of("true"));
+            case MERGE -> CliConfig.writeLocal(worktree, PULL_REBASE, Option.of("false"));
+        };
+    }
+
+    @Override
     public Either<GitFailure, Boolean> fetch(RemoteName remote) {
         return fetch(worktree, remote, Option.of(System.getenv("GIT_SSH_COMMAND")), credentials.get());
     }
