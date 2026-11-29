@@ -2,7 +2,6 @@ package net.vanfleteren.jazygit.core.git.model;
 
 import io.vavr.Tuple;
 import io.vavr.Tuple2;
-import io.vavr.collection.BitSet;
 import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
@@ -164,7 +163,7 @@ public final class WordDiff {
         }
         Kept kept = kept(before, after, prefix, suffix);
         int keptChars = IntStream.range(0, before.length)
-                .filter(kept.before()::contains)
+                .filter(kept.before())
                 .map(i -> before[i].length())
                 .sum();
         return new Spent(
@@ -263,15 +262,8 @@ public final class WordDiff {
                 j++;
             }
         }
-        return new Kept(indices(keptBefore), indices(keptAfter));
-    }
-
-    /**
-     * The indices of {@code flags} that are set.
-     */
-    private static BitSet<Integer> indices(boolean[] flags) {
-        return BitSet.ofAll(
-                IntStream.range(0, flags.length).filter(i -> flags[i]).toArray());
+        // Looked up through functions, as the arrays are read for every token and never change once filled.
+        return new Kept(at -> keptBefore[at], at -> keptAfter[at]);
     }
 
     /**
@@ -322,9 +314,9 @@ public final class WordDiff {
      * between two changed tokens is changed too, so that changed words with only whitespace between them are one
      * segment rather than one each.
      */
-    private static List<Segment> joined(String[] tokens, BitSet<Integer> kept) {
+    private static List<Segment> joined(String[] tokens, IntPredicate kept) {
         // A run of whitespace is one token, so whitespace between two changed tokens is a single token.
-        IntPredicate unchanged = i -> kept.contains(i) && !spaceBetweenChanges(tokens, kept, i);
+        IntPredicate unchanged = i -> kept.test(i) && !spaceBetweenChanges(tokens, kept, i);
         // Where each run of alike tokens starts; each run is joined at once, as joining it a token at a time copies
         // it once for every token.
         int[] starts = IntStream.rangeClosed(0, tokens.length)
@@ -339,9 +331,9 @@ public final class WordDiff {
     /**
      * Whether token {@code i} is whitespace with a changed token on either side of it.
      */
-    private static boolean spaceBetweenChanges(String[] tokens, BitSet<Integer> kept, int i) {
+    private static boolean spaceBetweenChanges(String[] tokens, IntPredicate kept, int i) {
         boolean inside = i > 0 && i < tokens.length - 1;
-        return inside && !kept.contains(i - 1) && !kept.contains(i + 1) && kind(tokens[i].codePointAt(0)) == SPACE;
+        return inside && !kept.test(i - 1) && !kept.test(i + 1) && kind(tokens[i].codePointAt(0)) == SPACE;
     }
 
     /**
@@ -467,5 +459,5 @@ public final class WordDiff {
     /**
      * Which tokens of a removed line, and of the added line it pairs with, are kept, by their index.
      */
-    private record Kept(BitSet<Integer> before, BitSet<Integer> after) {}
+    private record Kept(IntPredicate before, IntPredicate after) {}
 }
