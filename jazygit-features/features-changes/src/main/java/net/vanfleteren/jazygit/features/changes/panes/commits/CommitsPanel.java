@@ -5,9 +5,6 @@ import dev.tamboui.toolkit.Toolkit;
 import dev.tamboui.toolkit.elements.Panel;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.PasteEvent;
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
-import io.vavr.Tuple6;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -88,10 +85,9 @@ public class CommitsPanel implements LeftPane {
     private final Consumer<PasteEvent> paste;
     // The rows of the commits listed, worked out again only when what they are drawn from changes: the graph is not
     // laid out on every render.
-    private final Memo<Tuple6<Listed, Boolean, Option<Sha>, AheadView, Option<Sha>, Set<Sha>>, List<LoadableList.Item>>
-            drawn = new Memo<>();
+    private final Memo<Drawn, List<LoadableList.Item>> drawn = new Memo<>();
     // What is listed, the same instance while it stays equal: the list moves its highlight only when it changes.
-    private final Memo<Tuple2<Loadable<List<Commit>>, List<CommitsAbove.Row>>, Loadable<Listed>> listed = new Memo<>();
+    private final Memo<Listing, Loadable<Listed>> listed = new Memo<>();
 
     /**
      * @param dispatch receives the messages for the user's actions, on the render thread
@@ -286,10 +282,10 @@ public class CommitsPanel implements LeftPane {
                 .getOrElse(() -> model.repo().commits());
         return list.renderItems(
                 listed.get(
-                        Tuple.of(commits, above.map(CommitsAbove::rows).getOrElse(List.empty())),
-                        key -> key._1().map(loaded -> new Listed(key._2(), loaded))),
+                        new Listing(commits, above.map(CommitsAbove::rows).getOrElse(List.empty())),
+                        key -> key.commits().map(loaded -> new Listed(key.above(), loaded))),
                 shown -> drawn.get(
-                        Tuple.of(shown, found, copied, ahead, doneAbove, unpushed),
+                        new Drawn(shown, found, copied, ahead, doneAbove, unpushed),
                         key -> shown.above()
                                 .map(row -> LoadableList.Item.of(row.row()))
                                 .appendAll(
@@ -473,4 +469,21 @@ public class CommitsPanel implements LeftPane {
             }
         }
     }
+
+    /**
+     * What the rows of the list are worked out from: the commits, and the rows above them.
+     */
+    private record Listing(Loadable<List<Commit>> commits, List<CommitsAbove.Row> above) {}
+
+    /**
+     * What the items of the list are drawn from: the rows listed, whether they are what a search found, the commit
+     * copied, what is ahead, the commit done above the rows, and those not pushed.
+     */
+    private record Drawn(
+            Listed shown,
+            boolean found,
+            Option<Sha> copied,
+            AheadView ahead,
+            Option<Sha> doneAbove,
+            Set<Sha> unpushed) {}
 }

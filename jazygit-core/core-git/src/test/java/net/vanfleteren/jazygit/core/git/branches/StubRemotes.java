@@ -2,7 +2,6 @@ package net.vanfleteren.jazygit.core.git.branches;
 
 import static net.vanfleteren.jazygit.core.git.StubGit.ran;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -54,8 +53,7 @@ public interface StubRemotes extends Remotes {
     }
 
     @Override
-    default Either<GitFailure, List<ExecutedCommand>> pushAll(
-            RemoteName remote, List<Tuple2<BranchName, BranchName>> branches) {
+    default Either<GitFailure, List<ExecutedCommand>> pushAll(RemoteName remote, List<Remotes.Push> branches) {
         return ran();
     }
 

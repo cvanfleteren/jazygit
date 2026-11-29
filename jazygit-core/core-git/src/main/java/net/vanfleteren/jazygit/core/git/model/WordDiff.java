@@ -80,17 +80,18 @@ public final class WordDiff {
         Vector<DiffLine> addedRun = run(lines, at + removedRun.size(), DiffLine.Kind.ADDED);
         Vector<DiffLine> removed = removedRun.filter(line -> line.kind() == DiffLine.Kind.REMOVED);
         Vector<DiffLine> added = addedRun.filter(line -> line.kind() == DiffLine.Kind.ADDED);
-        Tuple2<List<Tuple2<List<Segment>, List<Segment>>>, Long> pairs = removed.zip(added)
-                .foldLeft(Tuple.of(List.<Tuple2<List<Segment>, List<Segment>>>empty(), budget), (done, pair) -> {
-                    Tuple2<Tuple2<List<Segment>, List<Segment>>, Long> compared =
-                            compared(pair._1.text(), pair._2.text(), done._2);
-                    return Tuple.of(done._1.prepend(compared._1), compared._2);
+        Tuple2<List<Compared>, Long> pairs = removed.zip(added)
+                .foldLeft(Tuple.of(List.<Compared>empty(), budget), (done, pair) -> {
+                    Spent compared = compared(pair._1.text(), pair._2.text(), done._2);
+                    return Tuple.of(done._1.prepend(compared.pair()), compared.left());
                 })
                 .map1(List::reverse);
-        List<List<Segment>> removedSegments =
-                pairs._1.map(Tuple2::_1).appendAll(removed.drop(pairs._1.size()).map(line -> whole(line.text())));
-        List<List<Segment>> addedSegments =
-                pairs._1.map(Tuple2::_2).appendAll(added.drop(pairs._1.size()).map(line -> whole(line.text())));
+        List<List<Segment>> removedSegments = pairs._1
+                .map(Compared::removed)
+                .appendAll(removed.drop(pairs._1.size()).map(line -> whole(line.text())));
+        List<List<Segment>> addedSegments = pairs._1
+                .map(Compared::added)
+                .appendAll(added.drop(pairs._1.size()).map(line -> whole(line.text())));
         return new Block(
                 placed(removedRun, DiffLine.Kind.REMOVED, removedSegments)
                         .appendAll(placed(addedRun, DiffLine.Kind.ADDED, addedSegments)),
@@ -122,16 +123,15 @@ public final class WordDiff {
     /**
      * The segments of {@code removed} and of {@code added}, each compared with the other.
      */
-    static Tuple2<List<Segment>, List<Segment>> compared(String removed, String added) {
-        return compared(removed, added, Budget.FULL.cells())._1;
+    static Compared compared(String removed, String added) {
+        return compared(removed, added, Budget.FULL.cells()).pair();
     }
 
     /**
      * Like {@link #compared(String, String)}, with {@code budget} cells to fill, and what is left of it. A pair that
      * would fill more is not compared.
      */
-    private static Tuple2<Tuple2<List<Segment>, List<Segment>>, Long> compared(
-            String removed, String added, long budget) {
+    private static Spent compared(String removed, String added, long budget) {
         int total = removed.length() + added.length();
         // A pair that differs in an insertion or a deletion only keeps all of its shorter line, and what is between the
         // tokens both start and end with in the longer one is its one change. Those tokens are found on the characters,
@@ -139,10 +139,10 @@ public final class WordDiff {
         int start = sharedStart(removed, added);
         int end = sharedEnd(removed, added, start);
         if (start + end == Math.min(removed.length(), added.length())) {
-            return Tuple.of(
+            return new Spent(
                     rewritten(Math.min(removed.length(), added.length()), total)
-                            ? Tuple.of(whole(removed), whole(added))
-                            : Tuple.of(around(removed, start, end), around(added, start, end)),
+                            ? new Compared(whole(removed), whole(added))
+                            : new Compared(around(removed, start, end), around(added, start, end)),
                     budget);
         }
         String[] before = tokens(removed);
@@ -159,17 +159,17 @@ public final class WordDiff {
         if (cells > MAX_CELLS
                 || cells > budget
                 || (cells > between && rewritten(mostKept(before, after, prefix, suffix), total))) {
-            return Tuple.of(Tuple.of(whole(removed), whole(added)), budget);
+            return new Spent(new Compared(whole(removed), whole(added)), budget);
         }
-        Tuple2<boolean[], boolean[]> kept = kept(before, after, prefix, suffix);
+        Kept kept = kept(before, after, prefix, suffix);
         int keptChars = IntStream.range(0, before.length)
-                .filter(i -> kept._1[i])
+                .filter(kept.before())
                 .map(i -> before[i].length())
                 .sum();
-        return Tuple.of(
+        return new Spent(
                 rewritten(keptChars, total)
-                        ? Tuple.of(whole(removed), whole(added))
-                        : Tuple.of(joined(before, kept._1), joined(after, kept._2)),
+                        ? new Compared(whole(removed), whole(added))
+                        : new Compared(joined(before, kept.before()), joined(after, kept.after())),
                 budget - cells);
     }
 
@@ -231,7 +231,7 @@ public final class WordDiff {
      * {@code prefix} and the last {@code suffix}, which they share, and those of the longest common subsequence of the
      * tokens between them.
      */
-    private static Tuple2<boolean[], boolean[]> kept(String[] before, String[] after, int prefix, int suffix) {
+    private static Kept kept(String[] before, String[] after, int prefix, int suffix) {
         int n = before.length - suffix;
         int m = after.length - suffix;
         boolean[] keptBefore = new boolean[before.length];
@@ -262,7 +262,8 @@ public final class WordDiff {
                 j++;
             }
         }
-        return Tuple.of(keptBefore, keptAfter);
+        // Looked up through functions, as the arrays are read for every token and never change once filled.
+        return new Kept(at -> keptBefore[at], at -> keptAfter[at]);
     }
 
     /**
@@ -313,9 +314,9 @@ public final class WordDiff {
      * between two changed tokens is changed too, so that changed words with only whitespace between them are one
      * segment rather than one each.
      */
-    private static List<Segment> joined(String[] tokens, boolean[] kept) {
+    private static List<Segment> joined(String[] tokens, IntPredicate kept) {
         // A run of whitespace is one token, so whitespace between two changed tokens is a single token.
-        IntPredicate unchanged = i -> kept[i] && !spaceBetweenChanges(tokens, kept, i);
+        IntPredicate unchanged = i -> kept.test(i) && !spaceBetweenChanges(tokens, kept, i);
         // Where each run of alike tokens starts; each run is joined at once, as joining it a token at a time copies
         // it once for every token.
         int[] starts = IntStream.rangeClosed(0, tokens.length)
@@ -330,9 +331,9 @@ public final class WordDiff {
     /**
      * Whether token {@code i} is whitespace with a changed token on either side of it.
      */
-    private static boolean spaceBetweenChanges(String[] tokens, boolean[] kept, int i) {
+    private static boolean spaceBetweenChanges(String[] tokens, IntPredicate kept, int i) {
         boolean inside = i > 0 && i < tokens.length - 1;
-        return inside && !kept[i - 1] && !kept[i + 1] && kind(tokens[i].codePointAt(0)) == SPACE;
+        return inside && !kept.test(i - 1) && !kept.test(i + 1) && kind(tokens[i].codePointAt(0)) == SPACE;
     }
 
     /**
@@ -444,4 +445,19 @@ public final class WordDiff {
      * The segments of the lines of a block, the line after it, and what is left of the budget.
      */
     private record Block(List<List<Segment>> segments, int next, long left) {}
+
+    /**
+     * The segments of a removed line and of the added line it pairs with, each compared with the other.
+     */
+    record Compared(List<Segment> removed, List<Segment> added) {}
+
+    /**
+     * A pair compared, and what is left of the budget after it.
+     */
+    private record Spent(Compared pair, long left) {}
+
+    /**
+     * Which tokens of a removed line, and of the added line it pairs with, are kept, by their index.
+     */
+    private record Kept(IntPredicate before, IntPredicate after) {}
 }

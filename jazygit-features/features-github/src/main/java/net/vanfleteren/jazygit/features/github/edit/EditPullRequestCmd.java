@@ -43,7 +43,9 @@ public sealed interface EditPullRequestCmd extends Cmd {
             return env.terminal()
                     .handOver(() -> env.git().editor().editText(FILE_NAME, text))
                     .mapLeft(Failure::of)
-                    .fold(this::failed, edited -> new EditPullRequestMsg.EditorClosed(edited._1, edited._2));
+                    .fold(
+                            this::failed,
+                            edited -> new EditPullRequestMsg.EditorClosed(edited.saved(), edited.commands()));
         }
 
         @Override

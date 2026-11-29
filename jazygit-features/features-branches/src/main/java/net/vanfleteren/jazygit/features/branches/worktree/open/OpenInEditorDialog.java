@@ -19,8 +19,10 @@ public final class OpenInEditorDialog {
             OpenInEditorPopup.class,
             popup -> Messages.get("branches.dialog.openInEditor.title", name(popup.worktree())),
             popup -> popup.editors()
-                    .map(lettered -> new PickDialog.Row<>(lettered._2, List.of(Cell.of(lettered._2.name())))
-                            .withKey(lettered._1)),
+                    .map(lettered -> new PickDialog.Row<>(
+                                    lettered.program(),
+                                    List.of(Cell.of(lettered.program().name())))
+                            .withKey(lettered.letter())),
             OpenInEditorMsg.Chosen::new,
             Option.none());
 

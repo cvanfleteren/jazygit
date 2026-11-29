@@ -3,8 +3,6 @@ package net.vanfleteren.jazygit.kernel.state;
 import static net.vanfleteren.jazygit.kernel.state.TestModels.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.nio.file.Path;
@@ -12,7 +10,6 @@ import net.vanfleteren.jazygit.core.git.model.MetadataStamp;
 import net.vanfleteren.jazygit.core.repo.AllBranches;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
 import net.vanfleteren.jazygit.kernel.state.load.CheckMetadata;
-import net.vanfleteren.jazygit.kernel.state.load.Load;
 import net.vanfleteren.jazygit.kernel.state.load.LoadBranches;
 import net.vanfleteren.jazygit.kernel.state.load.LoadMsg;
 import net.vanfleteren.jazygit.kernel.state.load.LoadStashes;
@@ -35,9 +32,9 @@ class MetadataGuardTest {
     private static Msg checked(String branches, String stashes, String worktrees) {
         return new LoadMsg.MetadataChecked(
                 List.of(
-                        Tuple.of(BRANCHES, Option.of(stamp(branches))),
-                        Tuple.of(STASHES, Option.of(stamp(stashes))),
-                        Tuple.of(WORKTREES, Option.of(stamp(worktrees)))),
+                        new CheckMetadata.Stamped(BRANCHES, Option.of(stamp(branches))),
+                        new CheckMetadata.Stamped(STASHES, Option.of(stamp(stashes))),
+                        new CheckMetadata.Stamped(WORKTREES, Option.of(stamp(worktrees)))),
                 Option.none());
     }
 
@@ -122,7 +119,7 @@ class MetadataGuardTest {
     @Test
     void whatCannotBeToldIsReadEveryTime() {
         Msg unknown = new LoadMsg.MetadataChecked(
-                CheckMetadata.GUARDED.map(load -> Tuple.of(load, Option.none())), Option.none());
+                CheckMetadata.GUARDED.map(load -> new CheckMetadata.Stamped(load, Option.none())), Option.none());
 
         Next first = TestModels.stepped(idle(), unknown);
         Next second = TestModels.stepped(finished(first), unknown);
@@ -155,7 +152,7 @@ class MetadataGuardTest {
     @Test
     void theStampsAreNotDrawn() {
         Model model = idle();
-        List<Tuple2<Load, Option<MetadataStamp>>> none = List.empty();
+        List<CheckMetadata.Stamped> none = List.empty();
 
         Model read = Update.update(model, checked("b1", "s1", "w1")).model();
 

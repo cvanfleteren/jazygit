@@ -8,6 +8,7 @@ import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.forgejo.Forgejo;
+import net.vanfleteren.jazygit.core.forgejo.Forgejo.Told;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
 import net.vanfleteren.jazygit.core.repo.RemoteUrl;
 import net.vanfleteren.jazygit.features.forgejo.ForgejoFeature;
@@ -42,16 +43,16 @@ public record DetectForgejo() implements Cmd {
                 .getOrElse(HashMap::empty)
                 .toList()
                 .sortBy(remote -> remote._1().value());
-        List<Tuple2<Tuple2<RemoteName, RemoteUrl>, Option<Boolean>>> told = urls.flatMap(remote ->
-                forgejo.repository(remote._2()).map(repository -> Tuple.of(remote, forgejo.tells(repository))));
+        List<Probe> told = urls.flatMap(remote -> forgejo.repository(remote._2())
+                .map(repository -> new Probe(remote._1(), remote._2(), forgejo.tells(repository))));
         Map<RemoteName, RemoteUrl> claimed = LinkedHashMap.ofEntries(
-                told.filter(remote -> remote._2().contains(true)).map(Tuple2::_1));
+                told.filter(probe -> probe.told() == Told.FORGEJO).map(probe -> Tuple.of(probe.remote(), probe.url())));
         return new FeatureMsg.Claimed(new ForgeClaim(
                 ForgejoFeature.ID,
                 NAME,
                 claimed,
-                told.filter(remote -> remote._2().isEmpty())
-                        .map(remote -> remote._1()._1())
+                told.filter(probe -> probe.told() == Told.UNKNOWN)
+                        .map(Probe::remote)
                         .toSet(),
                 Option.none()));
     }
@@ -60,4 +61,9 @@ public record DetectForgejo() implements Cmd {
     public Msg failed(Failure failure) {
         return new FeatureMsg.Claimed(ForgeClaim.none(ForgejoFeature.ID, NAME));
     }
+
+    /**
+     * A remote whose URL may be of a repository on Forgejo, and what its host told of whether it is.
+     */
+    private record Probe(RemoteName remote, RemoteUrl url, Told told) {}
 }

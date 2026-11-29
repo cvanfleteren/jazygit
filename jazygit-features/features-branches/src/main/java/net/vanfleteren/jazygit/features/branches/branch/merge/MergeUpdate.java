@@ -29,6 +29,7 @@ public final class MergeUpdate {
      */
     private static Next requested(Model model, BranchRef branch) {
         return PopupUpdate.ask(
-                model, Branches.checkedOutAnd(model, branch).map(both -> new MergePopup(both._1, both._2)));
+                model,
+                Branches.checkedOutAnd(model, branch).map(both -> new MergePopup(both.checkedOut(), both.other())));
     }
 }

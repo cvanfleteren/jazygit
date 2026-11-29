@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.kernel.ui.markdown;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -71,23 +70,23 @@ public final class MarkdownImages {
                                 .getOrElse(() -> Tuple.of(done._1().append(link(image._1())), done._2())))
                 ._1();
         return new Drawn(
-                replace(markdown, images.zip(texts)),
+                replace(markdown, images.zipWith(texts, Replaced::new)),
                 shown.flatMap(Function.identity()).take(MAX_PICTURES));
     }
 
     private static String replaced(String markdown, Function<MarkdownImage, String> text) {
-        return replace(markdown, MarkdownImage.in(markdown).map(image -> Tuple.of(image, text.apply(image))));
+        return replace(markdown, MarkdownImage.in(markdown).map(image -> new Replaced(image, text.apply(image))));
     }
 
     // From the end, so what is replaced first leaves where the others are as it was.
-    private static String replace(String markdown, List<Tuple2<MarkdownImage, String>> replaced) {
-        return replaced.sortBy(image -> image._1().start())
+    private static String replace(String markdown, List<Replaced> replaced) {
+        return replaced.sortBy(image -> image.image().start())
                 .reverse()
                 .foldLeft(
                         markdown,
-                        (text, image) -> text.substring(0, image._1().start())
-                                + image._2()
-                                + text.substring(image._1().end()));
+                        (text, image) -> text.substring(0, image.image().start())
+                                + image.text()
+                                + text.substring(image.image().end()));
     }
 
     /**
@@ -152,4 +151,9 @@ public final class MarkdownImages {
      * @param pictures the pictures, the first for {@link #PICTURE}, the next for the character after it
      */
     public record Drawn(String markdown, List<Picture> pictures) {}
+
+    /**
+     * An image of a text, and the text it is replaced with.
+     */
+    private record Replaced(MarkdownImage image, String text) {}
 }

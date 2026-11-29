@@ -2,7 +2,6 @@ package net.vanfleteren.jazygit.kernel.ui.text;
 
 import dev.tamboui.text.Line;
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -162,22 +161,26 @@ public record Rows(Vector<Supplier<Line>> lines, Vector<Supplier<Source>> source
          * prefix ({@link #prefix}), the others whole, the header of a hunk and the lines that start a file too.
          */
         public static Vector<Source> ofDiff(Seq<String> lines) {
-            return lines.foldLeft(Tuple.of(Vector.<Source>empty(), 0), Source::next)
-                    ._1();
+            return lines.foldLeft(new Scanned(Vector.empty(), 0), Source::next).sources();
         }
 
-        private static Tuple2<Vector<Source>, Integer> next(Tuple2<Vector<Source>, Integer> done, String line) {
+        private static Scanned next(Scanned done, String line) {
             if (line.startsWith("@@")) {
-                return Tuple.of(done._1().append(whole(line)), prefix(line));
+                return new Scanned(done.sources().append(whole(line)), prefix(line));
             }
             if (line.startsWith("diff ") || line.startsWith("* Unmerged path ")) {
-                return Tuple.of(done._1().append(whole(line)), 0);
+                return new Scanned(done.sources().append(whole(line)), 0);
             }
-            return Tuple.of(done._1().append(cut(line, done._2())), done._2());
+            return new Scanned(done.sources().append(cut(line, done.prefix())), done.prefix());
         }
 
         private static Source whole(String line) {
             return new Source(line, 0);
         }
+
+        /**
+         * The lines of a diff scanned so far, and the prefix of the lines of the hunk they are in.
+         */
+        private record Scanned(Vector<Source> sources, int prefix) {}
     }
 }

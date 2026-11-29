@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.vavr.Tuple;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -20,6 +19,7 @@ import net.vanfleteren.jazygit.core.repo.*;
 import net.vanfleteren.jazygit.features.branches.worktree.WorktreeError;
 import net.vanfleteren.jazygit.kernel.settings.EditorProgram;
 import net.vanfleteren.jazygit.kernel.settings.Editors;
+import net.vanfleteren.jazygit.kernel.settings.Lettered;
 import net.vanfleteren.jazygit.kernel.settings.Settings;
 import net.vanfleteren.jazygit.kernel.state.*;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
@@ -116,7 +116,7 @@ class OpenInEditorUpdateTest {
         assertEquals(List.empty(), next.cmds());
         assertEquals(
                 Option.of(new OpenInEditorPopup(
-                        LINKED_PATH.toString(), List.of(Tuple.of('i', IDEA), Tuple.of('1', NVIM)))),
+                        LINKED_PATH.toString(), List.of(new Lettered<>('i', IDEA), new Lettered<>('1', NVIM)))),
                 next.model().popup());
     }
 

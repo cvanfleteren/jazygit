@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.kernel.state.diff;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.LinkedHashMap;
 import io.vavr.collection.List;
@@ -327,14 +326,16 @@ public final class TreeFolds {
     public static Map<String, Tree> nodes(List<Tree.Document> documents) {
         if (!apart(documents)) {
             return children(documents.head().root(), "")
-                    .foldLeft(LinkedHashMap.empty(), (done, child) -> done.merge(nodes(child._2, child._1)));
+                    .foldLeft(LinkedHashMap.empty(), (done, child) -> done.merge(nodes(child.node(), child.pointer())));
         }
         return documents.zipWithIndex().foldLeft(LinkedHashMap.empty(), (done, at) -> {
             String pointer = child("", String.valueOf(at._2));
             Tree root = at._1.root();
             return foldsApart(at._1)
                     ? children(root, pointer)
-                            .foldLeft(done.put(pointer, root), (inner, child) -> inner.merge(nodes(child._2, child._1)))
+                            .foldLeft(
+                                    done.put(pointer, root),
+                                    (inner, child) -> inner.merge(nodes(child.node(), child.pointer())))
                     : done;
         });
     }
@@ -353,28 +354,24 @@ public final class TreeFolds {
                 || whole;
         return foldsWhole
                 ? own
-                : children(tree, pointer).foldLeft(own, (done, child) -> done.merge(nodes(child._2, child._1)));
+                : children(tree, pointer)
+                        .foldLeft(own, (done, child) -> done.merge(nodes(child.node(), child.pointer())));
     }
 
-    private static List<Tuple2<String, Tree>> children(Tree tree, String pointer) {
+    private static List<Placed> children(Tree tree, String pointer) {
         return switch (tree) {
             case Tree.Mapping mapping ->
-                mapping.fields().map(field -> Tuple.of(child(pointer, field.key()), field.value()));
+                mapping.fields().map(field -> new Placed(child(pointer, field.key()), field.value()));
             case Tree.Sequence sequence ->
-                sequence.elements().zipWithIndex((element, index) -> Tuple.of(child(pointer, "" + index), element));
-            case Tree.Markup markup -> xpaths(markup.nodes(), pointer).map(Placed::pair);
-            case Tree.Element element -> xpaths(element.children(), pointer).map(Placed::pair);
+                sequence.elements().zipWithIndex((element, index) -> new Placed(child(pointer, "" + index), element));
+            case Tree.Markup markup -> xpaths(markup.nodes(), pointer);
+            case Tree.Element element -> xpaths(element.children(), pointer);
             case Tree.Scalar _, Tree.Block _, Tree.Alias _, Tree.Text _, Tree.Comment _ -> List.empty();
         };
     }
 
     /**
-     * A node of XML and its path.
+     * A node and its path.
      */
-    public record Placed(String pointer, Tree node) {
-
-        private Tuple2<String, Tree> pair() {
-            return Tuple.of(pointer, node);
-        }
-    }
+    public record Placed(String pointer, Tree node) {}
 }

@@ -9,11 +9,17 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaConstructor;
+import com.tngtech.archunit.core.domain.JavaGenericArrayType;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.JavaParameterizedType;
+import com.tngtech.archunit.core.domain.JavaType;
+import com.tngtech.archunit.core.domain.JavaWildcardType;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -40,6 +46,8 @@ public final class AppRules {
     static final String EXECUTED_COMMAND = ROOT + ".core.process.ExecutedCommand";
     static final String GH_BRANCH = ROOT + ".core.gh.model.ForgeBranch";
     static final String MARKDOWN_IMAGE = ROOT + ".kernel.ui.markdown.MarkdownImage";
+    static final String DECODER = ROOT + ".lib.json.Decoder";
+    static final String OPTION = "io.vavr.control.Option";
     // The updates, the messages, the popups and the model, which are pure; nested classes included.
     static final String PURE =
             ".*\\.(\\w*(Update|Msg|Popup)|Model|Preview|Loadable|AppError|Phrase|Operation|LogEntry|CommandLog)(\\$.*)?";
@@ -504,7 +512,8 @@ public final class AppRules {
             .allowEmptyShould(true);
     /**
      * The model is built of values all the way down: what a field holds never changes either. A {@code Failure.Bug}
-     * keeps what a command threw, to report it.
+     * keeps what a command threw, to report it; the program, and what it keeps of the commands it runs, the tasks
+     * that run them.
      */
     @ArchTest
     static final ArchRule valuesAreValuesAllTheWayDown = fields().that()
@@ -512,7 +521,7 @@ public final class AppRules {
             .resideInAnyPackage(VALUES)
             .and()
             .areDeclaredInClassesThat()
-            .doNotHaveFullyQualifiedName(PROGRAM)
+            .haveNameNotMatching(Pattern.quote(PROGRAM) + "(\\$.*)?")
             .and()
             .areDeclaredInClassesThat()
             .doNotHaveFullyQualifiedName(BUG)
@@ -657,6 +666,14 @@ public final class AppRules {
             .beFinal()
             .allowEmptyShould(true);
     /**
+     * What a value holds is named: no vavr tuple and no {@code Option<Option<…>>} in a field, a record component, a
+     * parameter or a return type, but a record or a sealed type that says what each part is. A tuple within a method,
+     * as a fold carries, is left to it; so are the lambdas the compiler makes methods of. A {@code Decoder} may decode
+     * to a tuple, as its {@code map2} … do: that is a step of reading JSON, which the decoder's user names.
+     */
+    @ArchTest
+    static final ArchRule whatAValueHoldsIsNamed = classes().should(holdWhatTheyNameOnly());
+    /**
      * Collections are Vavr's, which never change: no method takes or returns one of java.util's, but where a
      * library's interface says so.
      */
@@ -679,6 +696,62 @@ public final class AppRules {
     private static DescribedPredicate<JavaClass> named(String regex) {
         return DescribedPredicate.describe(
                 "named " + regex, type -> type.getName().matches(regex));
+    }
+
+    /**
+     * Holds for a class none of whose fields, record components included, and none of whose methods and constructors
+     * hold an unnamed shape ({@link #unnamed(JavaType)}) in their type, but those the compiler made.
+     */
+    static ArchCondition<JavaClass> holdWhatTheyNameOnly() {
+        return new ArchCondition<>("hold no io.vavr.Tuple nor Option<Option> in a field, parameter or return type") {
+            @Override
+            public void check(JavaClass item, ConditionEvents events) {
+                item.getFields().stream()
+                        .filter(field -> !field.getModifiers().contains(JavaModifier.SYNTHETIC))
+                        .filter(field -> unnamed(field.getType()))
+                        .forEach(field -> events.add(SimpleConditionEvent.violated(
+                                field,
+                                field.getFullName() + " holds "
+                                        + field.getType().getName())));
+                item.getCodeUnits().stream()
+                        .filter(unit -> !unit.getModifiers().contains(JavaModifier.SYNTHETIC))
+                        .filter(unit -> unnamed(unit.getReturnType())
+                                || unit.getParameterTypes().stream().anyMatch(AppRules::unnamed))
+                        .forEach(unit -> events.add(SimpleConditionEvent.violated(
+                                unit, unit.getFullName() + " takes or gives a tuple or an Option<Option>")));
+            }
+        };
+    }
+
+    /**
+     * Whether {@code type} is, or has among its type arguments, a vavr tuple or an {@code Option} of an {@code
+     * Option}; what a {@code Decoder} decodes to is not looked at.
+     */
+    private static boolean unnamed(JavaType type) {
+        return switch (type) {
+            case JavaClass raw -> tuple(raw) || raw.isArray() && unnamed(raw.getComponentType());
+            case JavaParameterizedType parameterized ->
+                !parameterized.toErasure().getName().equals(DECODER)
+                        && (tuple(parameterized.toErasure())
+                                || optionOfOption(parameterized)
+                                || parameterized.getActualTypeArguments().stream()
+                                        .anyMatch(AppRules::unnamed));
+            case JavaWildcardType wildcard ->
+                Stream.concat(wildcard.getUpperBounds().stream(), wildcard.getLowerBounds().stream())
+                        .anyMatch(AppRules::unnamed);
+            case JavaGenericArrayType array -> unnamed(array.getComponentType());
+            default -> false;
+        };
+    }
+
+    private static boolean tuple(JavaClass raw) {
+        return raw.getPackageName().equals("io.vavr") && raw.getSimpleName().startsWith("Tuple");
+    }
+
+    private static boolean optionOfOption(JavaParameterizedType type) {
+        return type.toErasure().getName().equals(OPTION)
+                && type.getActualTypeArguments().stream()
+                        .anyMatch(argument -> argument.toErasure().getName().equals(OPTION));
     }
 
     private static DescribedPredicate<JavaClass> javaUtilCollections() {

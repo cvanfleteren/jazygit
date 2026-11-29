@@ -3,7 +3,6 @@ package net.vanfleteren.jazygit.core.git.files;
 import static net.vanfleteren.jazygit.core.git.process.GitCommand.reading;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -314,7 +313,7 @@ public final class CliDiffs implements Diffs {
                                                         Either.<UnexpectedOutput, CommitFile>left(
                                                                 new UnexpectedOutput(raw)),
                                                         fields.size()),
-                                                file -> Tuple.of(Either.right(file._1), file._2)))))
+                                                read -> Tuple.of(Either.right(read.file()), read.next())))))
                 .map(List::ofAll);
     }
 
@@ -322,13 +321,13 @@ public final class CliDiffs implements Diffs {
      * The file whose status is field {@code at} of {@code fields}, and the field after it; none when its paths are
      * missing.
      */
-    private static Option<Tuple2<CommitFile, Integer>> file(Vector<String> fields, int at) {
+    private static Option<Read> file(Vector<String> fields, int at) {
         String status = fields.get(at);
         int count = status.startsWith("R") || status.startsWith("C") ? 2 : 1;
         Vector<RepoPath> paths = fields.drop(at + 1).take(count).map(RepoPath::new);
         return Option.when(
                 paths.size() == count,
-                () -> Tuple.of(
+                () -> new Read(
                         switch (status.charAt(0)) {
                             case 'R' -> new CommitFile(paths.last(), ChangeType.RENAMED, paths.headOption());
                             case 'C', 'A' -> new CommitFile(paths.last(), ChangeType.ADDED);
@@ -337,4 +336,9 @@ public final class CliDiffs implements Diffs {
                         },
                         at + 1 + count));
     }
+
+    /**
+     * A file read from the fields of {@code --name-status -z} output, and the field after it.
+     */
+    private record Read(CommitFile file, int next) {}
 }

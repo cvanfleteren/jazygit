@@ -67,7 +67,7 @@ public record StackChoice(
                         local,
                         parents,
                         pullRequest)
-                ._1();
+                .node();
         // The trunk: each branch of the line is the one child of the one below it.
         List<Option<BranchName>> under = line.map(b -> Option.of(b.name())).prepend(Option.none());
         Node tree = line.zip(under)
@@ -102,7 +102,7 @@ public record StackChoice(
                         local,
                         parents,
                         pullRequest)
-                ._1();
+                .node();
         return choice(tree, 0, 0, appended(tree), Option.none());
     }
 
@@ -197,7 +197,7 @@ public record StackChoice(
      * The tree of {@code row} and the branches built on it, depth first, in the order of {@code local}, with the names
      * it holds, {@code taken} among them: none of {@code taken} is in it, so a loop of parents ends.
      */
-    private static Tuple2<Node, Set<BranchName>> grown(
+    private static Grown grown(
             Row row,
             Set<BranchName> taken,
             List<Branch> local,
@@ -206,22 +206,19 @@ public record StackChoice(
         BranchName name = row.branch().name();
         Tuple2<List<Node>, Set<BranchName>> children = local.filter(
                         b -> parents.get(b.name()).contains(name))
-                .foldLeft(
-                        Tuple.of(List.<Node>empty(), taken),
-                        (grown, child) -> grown._2().contains(child.name())
-                                ? grown
-                                : grown(
-                                                new Row(
-                                                        child,
-                                                        row.depth() + 1,
-                                                        Option.of(name),
-                                                        pullRequest.apply(child)),
-                                                grown._2().add(child.name()),
-                                                local,
-                                                parents,
-                                                pullRequest)
-                                        .map1(grown._1()::append));
-        return children.map1(nodes -> new Node(row, nodes));
+                .foldLeft(Tuple.of(List.<Node>empty(), taken), (done, child) -> {
+                    if (done._2().contains(child.name())) {
+                        return done;
+                    }
+                    Grown next = grown(
+                            new Row(child, row.depth() + 1, Option.of(name), pullRequest.apply(child)),
+                            done._2().add(child.name()),
+                            local,
+                            parents,
+                            pullRequest);
+                    return Tuple.of(done._1().append(next.node()), next.taken());
+                });
+        return new Grown(new Node(row, children._1()), children._2());
     }
 
     /**
@@ -350,4 +347,9 @@ public record StackChoice(
         /** Only one pull request: a stack takes two. */
         record TooFew() implements Refusal {}
     }
+
+    /**
+     * A tree grown from a row, and the branches taken by then, which no other row takes again.
+     */
+    private record Grown(Node node, Set<BranchName> taken) {}
 }

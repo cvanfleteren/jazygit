@@ -3,7 +3,6 @@ package net.vanfleteren.jazygit.core.git.branches;
 import static net.vanfleteren.jazygit.core.git.process.GitCommand.git;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -244,8 +243,7 @@ public final class CliRemotes implements Remotes {
      * background brought in what an agent pushed.
      */
     @Override
-    public Either<GitFailure, List<ExecutedCommand>> pushAll(
-            RemoteName remote, List<Tuple2<BranchName, BranchName>> branches) {
+    public Either<GitFailure, List<ExecutedCommand>> pushAll(RemoteName remote, List<Push> branches) {
         return talking(git(List.of(
                         "push",
                         "--force-with-lease",
@@ -253,7 +251,8 @@ public final class CliRemotes implements Remotes {
                         "--atomic",
                         "--set-upstream",
                         GitArgs.remote(remote))
-                .appendAll(branches.map(pushed -> refspec(pushed._1(), new RemoteBranch(remote, pushed._2()))))));
+                .appendAll(
+                        branches.map(pushed -> refspec(pushed.local(), new RemoteBranch(remote, pushed.target()))))));
     }
 
     /**

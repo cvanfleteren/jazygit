@@ -3,7 +3,6 @@ package net.vanfleteren.jazygit.core.git.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
-import io.vavr.Tuple;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.time.Duration;
@@ -29,7 +28,7 @@ class WordDiffTest {
     @Test
     void highlightsTheWordsAPairDoesNotShare() {
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(changed(false, "int count = "), changed(true, "1"), changed(false, ";")),
                         List.of(changed(false, "int count = "), changed(true, "42"), changed(false, ";"))),
                 WordDiff.compared("int count = 1;", "int count = 42;"));
@@ -38,7 +37,7 @@ class WordDiffTest {
     @Test
     void highlightsChangedWordsWithOnlyWhitespaceBetweenThemAsOne() {
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(changed(false, "the "), changed(true, "quick  brown"), changed(false, " fox jumps")),
                         List.of(changed(false, "the "), changed(true, "slow  red"), changed(false, " fox jumps"))),
                 WordDiff.compared("the quick  brown fox jumps", "the slow  red fox jumps"));
@@ -47,7 +46,7 @@ class WordDiffTest {
     @Test
     void highlightsChangedWordsWithMoreThanWhitespaceBetweenThemApart() {
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(
                                 changed(false, "the "),
                                 changed(true, "quick"),
@@ -66,7 +65,7 @@ class WordDiffTest {
     @Test
     void highlightsNothingInALineThatWasRewritten() {
         assertEquals(
-                Tuple.of(List.of(changed(false, "alpha beta")), List.of(changed(false, "gamma delta"))),
+                new WordDiff.Compared(List.of(changed(false, "alpha beta")), List.of(changed(false, "gamma delta"))),
                 WordDiff.compared("alpha beta", "gamma delta"));
     }
 
@@ -150,7 +149,8 @@ class WordDiffTest {
     void aPairWhoseWordsMovedIsComparedAndDrawnWholeIfTooLittleIsKept() {
         // Every word is in both lines, so only comparing them in order shows that too little is kept.
         assertEquals(
-                Tuple.of(List.of(changed(false, "one two three four")), List.of(changed(false, "four three two one"))),
+                new WordDiff.Compared(
+                        List.of(changed(false, "one two three four")), List.of(changed(false, "four three two one"))),
                 WordDiff.compared("one two three four", "four three two one"));
     }
 
@@ -234,7 +234,7 @@ class WordDiffTest {
     @Test
     void aPairThatDiffersInADeletionOnlyHighlightsWhatTheRemovedLineHasMore() {
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(changed(false, "foo(a"), changed(true, ", b"), changed(false, ")")),
                         List.of(changed(false, "foo(a)"))),
                 WordDiff.compared("foo(a, b)", "foo(a)"));
@@ -243,7 +243,7 @@ class WordDiffTest {
     @Test
     void aPairThatDiffersInAnIndentOnlyHighlightsTheIndent() {
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(changed(false, "line 1: the quick fox")),
                         List.of(changed(true, " "), changed(false, "line 1: the quick fox"))),
                 WordDiff.compared("line 1: the quick fox", " line 1: the quick fox"));
@@ -252,14 +252,14 @@ class WordDiffTest {
     @Test
     void aPairThatDiffersInAnInsertionTwiceTheLengthOfTheShorterLineWasRewritten() {
         assertEquals(
-                Tuple.of(List.of(changed(false, "x")), List.of(changed(false, "x + y"))),
+                new WordDiff.Compared(List.of(changed(false, "x")), List.of(changed(false, "x + y"))),
                 WordDiff.compared("x", "x + y"));
     }
 
     @Test
     void aPairThatStartsAlikeWithinAWordHighlightsTheWholeWord() {
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(changed(false, "foo("), changed(true, "a"), changed(false, ")")),
                         List.of(changed(false, "foo("), changed(true, "ab"), changed(false, ")"))),
                 WordDiff.compared("foo(a)", "foo(ab)"));
@@ -269,7 +269,7 @@ class WordDiffTest {
     void anInsertionIsHighlightedAWholeCodePointAtATime() {
         // Both emoji start with the same surrogate, so the lines are alike for one character more than for a token.
         assertEquals(
-                Tuple.of(
+                new WordDiff.Compared(
                         List.of(changed(false, "😀😀")),
                         List.of(changed(false, "😀"), changed(true, "😃"), changed(false, "😀"))),
                 WordDiff.compared("😀😀", "😀😃😀"));
@@ -278,7 +278,7 @@ class WordDiffTest {
     @Test
     void aPairOfLinesAlikeHighlightsNothing() {
         assertEquals(
-                Tuple.of(List.of(changed(false, "same")), List.of(changed(false, "same"))),
+                new WordDiff.Compared(List.of(changed(false, "same")), List.of(changed(false, "same"))),
                 WordDiff.compared("same", "same"));
     }
 

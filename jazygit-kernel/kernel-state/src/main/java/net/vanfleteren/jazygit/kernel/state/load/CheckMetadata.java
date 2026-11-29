@@ -1,9 +1,9 @@
 package net.vanfleteren.jazygit.kernel.state.load;
 
-import io.vavr.Tuple;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.model.GitMetadata;
+import net.vanfleteren.jazygit.core.git.model.MetadataStamp;
 import net.vanfleteren.jazygit.kernel.state.Env;
 import net.vanfleteren.jazygit.kernel.state.Label;
 import net.vanfleteren.jazygit.kernel.state.Msg;
@@ -29,9 +29,14 @@ public record CheckMetadata() implements Load {
         Option<GitMetadata> metadata = env.git().status().metadata();
         return new LoadMsg.MetadataChecked(
                 List.of(
-                        Tuple.of((Load) LoadBranches.LISTED, metadata.flatMap(GitMetadata::branches)),
-                        Tuple.of(new LoadStashes(), metadata.flatMap(GitMetadata::stashes)),
-                        Tuple.of(new LoadWorktrees(), metadata.flatMap(GitMetadata::worktrees))),
+                        new Stamped(LoadBranches.LISTED, metadata.flatMap(GitMetadata::branches)),
+                        new Stamped(new LoadStashes(), metadata.flatMap(GitMetadata::stashes)),
+                        new Stamped(new LoadWorktrees(), metadata.flatMap(GitMetadata::worktrees))),
                 metadata.flatMap(GitMetadata::index));
     }
+
+    /**
+     * A load, and what what it is read from looks like now; none when that cannot be told.
+     */
+    public record Stamped(Load load, Option<MetadataStamp> stamp) {}
 }

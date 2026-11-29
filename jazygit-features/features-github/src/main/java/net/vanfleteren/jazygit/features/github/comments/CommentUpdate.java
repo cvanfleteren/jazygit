@@ -47,8 +47,10 @@ public final class CommentUpdate {
                 yield done.model()
                         .popup(CommentPopup.class)
                         .filter(popup -> popup.number().equals(cmd.number()))
-                        .map(popup -> done.then(changed -> PullRequestUpdate.read(changed, cmd.number())
-                                .apply((given, load) -> Next.of(
+                        .map(popup -> done.then(changed -> PullRequestUpdate.read(
+                                changed,
+                                cmd.number(),
+                                (given, load) -> Next.of(
                                                 given.openPopup(sentFrom(popup.from(), load.read(), model.now())))
                                         .and(List.<Cmd>of(load)
                                                 .appendAll(Option.when(

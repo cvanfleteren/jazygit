@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.core.git.files;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Try;
@@ -87,17 +85,17 @@ public final class CliEditor implements Editor {
      * <p>Fails as {@link #editText} does.
      */
     @Override
-    public Either<GitFailure, Tuple2<CommitMessage, List<ExecutedCommand>>> editMessage(CommitMessage message) {
+    public Either<GitFailure, Edited<CommitMessage>> editMessage(CommitMessage message) {
         return editor(worktree).flatMap(editor -> editMessageWith(worktree, editor, message));
     }
 
     /**
      * Opens {@code message} in {@code editor}, as git names it, as {@link #editMessage(CommitMessage)} does.
      */
-    static Either<GitFailure, Tuple2<CommitMessage, List<ExecutedCommand>>> editMessageWith(
+    static Either<GitFailure, Edited<CommitMessage>> editMessageWith(
             Path worktree, String editor, CommitMessage message) {
         return editTextWith(worktree, editor, MESSAGE_FILE, message.text())
-                .map(edited -> edited.map1(CommitMessage::parse));
+                .map(edited -> new Edited<>(CommitMessage.parse(edited.saved()), edited.commands()));
     }
 
     /**
@@ -108,29 +106,27 @@ public final class CliEditor implements Editor {
      * <p>Fails as {@link #edit} does, or with a {@link TempFileFailed} when the file cannot be written or read.
      */
     @Override
-    public Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> editText(String fileName, String text) {
+    public Either<GitFailure, Edited<String>> editText(String fileName, String text) {
         return editor(worktree).flatMap(editor -> editTextWith(worktree, editor, fileName, text));
     }
 
     /**
      * Opens {@code text} in {@code editor}, as git names it, as {@link #editText(String, String)} does.
      */
-    static Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> editTextWith(
-            Path worktree, String editor, String fileName, String text) {
+    static Either<GitFailure, Edited<String>> editTextWith(Path worktree, String editor, String fileName, String text) {
         return Try.of(() -> Files.createTempDirectory("jazygit"))
                 .toEither()
                 .mapLeft(CliEditor::tempFileFailed)
                 .flatMap(directory -> {
                     Path file = directory.resolve(fileName);
-                    Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> edited = Try.run(
-                                    () -> Files.writeString(file, text))
+                    Either<GitFailure, Edited<String>> edited = Try.run(() -> Files.writeString(file, text))
                             .toEither()
                             .mapLeft(CliEditor::tempFileFailed)
                             .flatMap(written -> open(worktree, editor, List.of(file.toString())))
                             .flatMap(commands -> Try.of(() -> Files.readString(file))
                                     .toEither()
                                     .mapLeft(e -> tempFileFailed(e).after(commands))
-                                    .map(saved -> Tuple.of(saved, commands)));
+                                    .map(saved -> new Edited<>(saved, commands)));
                     // A leftover temporary file is harmless.
                     Try.run(() -> Files.deleteIfExists(file));
                     Try.run(() -> Files.deleteIfExists(directory));

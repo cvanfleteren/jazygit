@@ -18,8 +18,10 @@ public final class InvestigateDialog {
             popup -> Messages.get(
                     "agent.dialog.investigate.title", popup.build().branch().value()),
             popup -> popup.agents()
-                    .map(lettered -> new PickDialog.Row<>(lettered._2, List.of(Cell.of(lettered._2.name())))
-                            .withKey(lettered._1)),
+                    .map(lettered -> new PickDialog.Row<>(
+                                    lettered.program(),
+                                    List.of(Cell.of(lettered.program().name())))
+                            .withKey(lettered.letter())),
             InvestigateMsg.Chosen::new,
             Option.none());
 

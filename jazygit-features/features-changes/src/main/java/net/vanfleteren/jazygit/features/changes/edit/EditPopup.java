@@ -1,9 +1,9 @@
 package net.vanfleteren.jazygit.features.changes.edit;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.kernel.settings.EditorProgram;
+import net.vanfleteren.jazygit.kernel.settings.Lettered;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Phrase;
 import net.vanfleteren.jazygit.kernel.state.edit.EditedFile;
@@ -25,7 +25,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 public record EditPopup(
         EditedFile file,
         int line,
-        List<Tuple2<Character, EditorProgram>> editors,
+        List<Lettered<EditorProgram>> editors,
         Option<Phrase> title,
         Option<Popup> under,
         ListCursor underCursor)
@@ -34,7 +34,7 @@ public record EditPopup(
     /**
      * Asking which of {@code editors} opens {@code file} at {@code line}, over no popup, titled by the file.
      */
-    public EditPopup(EditedFile file, int line, List<Tuple2<Character, EditorProgram>> editors) {
+    public EditPopup(EditedFile file, int line, List<Lettered<EditorProgram>> editors) {
         this(file, line, editors, Option.none(), Option.none(), ListCursor.START);
     }
 

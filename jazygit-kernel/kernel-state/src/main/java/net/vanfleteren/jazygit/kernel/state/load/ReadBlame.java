@@ -1,6 +1,5 @@
 package net.vanfleteren.jazygit.kernel.state.load;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -94,33 +93,32 @@ public record ReadBlame(AreaId area, WholeFile read, FileVersion version, List<B
         return model.repoView()
                 .versions()
                 .toList()
-                .foldLeft(Next.of(model), (next, area) -> next.then(now -> blamed(now, area)));
+                .foldLeft(Next.of(model), (next, area) -> next.then(now -> blamed(now, area._1(), area._2())));
     }
 
-    private static Next blamed(Model model, Tuple2<AreaId, Version> area) {
+    private static Next blamed(Model model, AreaId area, Version was) {
         boolean ignore = model.preferences().ignoreWhitespace();
-        Version version = area._2().withBlames(area._2().blames().readIgnoring(ignore));
+        Version version = was.withBlames(was.blames().readIgnoring(ignore));
         boolean unborn = model.repo()
                 .status()
                 .toOption()
                 .exists(status -> status.headCommit().isEmpty());
-        Model current =
-                version.equals(area._2()) ? model : model.mapRepoView(view -> view.withVersion(area._1(), version));
+        Model current = version.equals(was) ? model : model.mapRepoView(view -> view.withVersion(area, version));
         return version.unblamed()
                 .map(shown -> {
                     Source source = version.read().source();
                     if (unborn && ofWorkingTree(source)) {
                         Blame none = Blame.uncommitted(
                                 version.text().map(lines -> lines.size()).getOrElse(0), version.path());
-                        return Next.of(kept(current, area._1(), version, shown, new Loadable.Loaded<>(none)));
+                        return Next.of(kept(current, area, version, shown, new Loadable.Loaded<>(none)));
                     }
                     ReadBlame read = new ReadBlame(
-                            area._1(),
+                            area,
                             version.read(),
                             shown,
                             at(source, shown, version.path()),
                             new BlameOptions(ignore, version.lastLine()));
-                    return Next.of(kept(current, area._1(), version, shown, Loadable.loading()), read);
+                    return Next.of(kept(current, area, version, shown, Loadable.loading()), read);
                 })
                 .getOrElse(() -> Next.of(current));
     }

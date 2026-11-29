@@ -21,14 +21,15 @@ class ParallelTest {
 
     @Test
     void bothAreGivenInOrder() {
-        assertEquals(Either.right(Tuple.of("a", 2)), Parallel.both(() -> "a", () -> 2));
+        assertEquals(Either.right(Tuple.of("a", 2)), Parallel.both(() -> "a", () -> 2, Tuple::of));
     }
 
     @Test
     void theTwoRunAtTheSameTime() {
         CountDownLatch started = new CountDownLatch(2);
         // Each waits for the other to have started: run one after the other, neither would see it.
-        Either<Throwable, Tuple2<Boolean, Boolean>> both = Parallel.both(() -> meet(started), () -> meet(started));
+        Either<Throwable, Tuple2<Boolean, Boolean>> both =
+                Parallel.both(() -> meet(started), () -> meet(started), Tuple::of);
 
         assertEquals(Either.right(Tuple.of(true, true)), both);
     }
@@ -46,7 +47,8 @@ class ParallelTest {
                     sleep(50);
                     secondDone.set(true);
                     return 1;
-                });
+                },
+                Tuple::of);
 
         assertEquals(bug, both.getLeft());
         assertTrue(secondDone.get());
@@ -60,7 +62,7 @@ class ParallelTest {
         Thread.currentThread().interrupt();
         try {
             long start = System.nanoTime();
-            Either<Throwable, Tuple2<Boolean, Integer>> both = Parallel.both(() -> sleep(5_000), () -> 1);
+            Either<Throwable, Tuple2<Boolean, Integer>> both = Parallel.both(() -> sleep(5_000), () -> 1, Tuple::of);
             Duration took = Duration.ofNanos(System.nanoTime() - start);
 
             assertInstanceOf(InterruptedException.class, both.getLeft());

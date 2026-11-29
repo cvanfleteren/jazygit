@@ -3,7 +3,6 @@ package net.vanfleteren.jazygit.kernel.ui.markdown;
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
 import dev.tamboui.markdown.MarkdownView;
-import dev.tamboui.style.Style;
 import dev.tamboui.style.StylePropertyResolver;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
@@ -154,9 +153,8 @@ public final class MarkdownLines {
         return List.range(0, height)
                 .foldLeft(
                         Tuple.<Vector<Line>, Map<Integer, Integer>>of(Vector.empty(), HashMap.empty()), (done, row) -> {
-                            Tuple2<Vector<Tuple2<Style, String>>, Map<Integer, Integer>> painted =
-                                    painted(row(buffer, row, width), pictures, done._2());
-                            return Tuple.of(done._1().append(line(painted._1())), painted._2());
+                            Painted painted = painted(row(buffer, row, width), pictures, done._2());
+                            return Tuple.of(done._1().append(line(painted.cells())), painted.drawn());
                         })
                 ._1()
                 .toList();
@@ -165,51 +163,56 @@ public final class MarkdownLines {
     /**
      * The style and symbol of each cell of a {@code row}.
      */
-    private static Vector<Tuple2<Style, String>> row(Buffer buffer, int row, int width) {
+    private static Vector<Glyph> row(Buffer buffer, int row, int width) {
         return Vector.range(0, width)
                 .map(column -> buffer.get(column, row))
                 .filter(cell -> !cell.isContinuation())
-                .map(cell -> Tuple.of(cell.style(), cell.symbol()));
+                .map(cell -> new Glyph(cell.style(), cell.symbol()));
     }
 
     /**
      * {@code cells} with each that stands for a cell of one of {@code pictures} that cell, the next after as many as
      * {@code drawn} says are drawn of it; and how many are drawn of each then.
      */
-    private static Tuple2<Vector<Tuple2<Style, String>>, Map<Integer, Integer>> painted(
-            Vector<Tuple2<Style, String>> cells, List<Picture> pictures, Map<Integer, Integer> drawn) {
-        return cells.foldLeft(Tuple.of(Vector.empty(), drawn), (done, cell) -> {
-            int index = cell._2().length() == 1 ? cell._2().charAt(0) - MarkdownImages.PICTURE : -1;
+    private static Painted painted(Vector<Glyph> cells, List<Picture> pictures, Map<Integer, Integer> drawn) {
+        return cells.foldLeft(new Painted(Vector.empty(), drawn), (done, cell) -> {
+            int index = cell.symbol().length() == 1 ? cell.symbol().charAt(0) - MarkdownImages.PICTURE : -1;
             if (index < 0 || index >= pictures.size()) {
-                return Tuple.of(done._1().append(cell), done._2());
+                return new Painted(done.cells().append(cell), done.drawn());
             }
-            int at = done._2().get(index).getOrElse(0);
-            return Tuple.of(
-                    done._1().append(KittyGraphics.drawn(pictures.get(index), at)),
-                    done._2().put(index, at + 1));
+            int at = done.drawn().get(index).getOrElse(0);
+            return new Painted(
+                    done.cells().append(KittyGraphics.drawn(pictures.get(index), at)),
+                    done.drawn().put(index, at + 1));
         });
     }
 
     /**
      * {@code cells} as a line: each run of cells of one style a span, without the blank cells at its end.
      */
-    private static Line line(Vector<Tuple2<Style, String>> cells) {
+    private static Line line(Vector<Glyph> cells) {
         int used = cells.lastIndexWhere(
-                        cell -> !cell._2().isBlank() || cell._1().bg().isPresent())
+                        cell -> !cell.symbol().isBlank() || cell.style().bg().isPresent())
                 + 1;
-        List<Tuple2<Style, String>> runs = cells.take(used)
+        List<Glyph> runs = cells.take(used)
                 .foldLeft(
-                        List.<Tuple2<Style, String>>empty(),
+                        List.<Glyph>empty(),
                         (done, cell) -> done.headOption()
-                                .filter(last -> last._1().equals(cell._1()))
-                                .map(last -> done.tail().prepend(Tuple.of(last._1(), last._2() + cell._2())))
+                                .filter(last -> last.style().equals(cell.style()))
+                                .map(last ->
+                                        done.tail().prepend(new Glyph(last.style(), last.symbol() + cell.symbol())))
                                 .getOrElse(() -> done.prepend(cell)))
                 .reverse();
-        return Line.from(runs.map(run -> Span.styled(run._2(), run._1())).toJavaList());
+        return Line.from(runs.map(run -> Span.styled(run.symbol(), run.style())).toJavaList());
     }
 
     /**
      * A part of a text and how wide it is drawn.
      */
     private record Piece(String markdown, int width) {}
+
+    /**
+     * The cells of a row, and how many cells of each picture are drawn by then.
+     */
+    private record Painted(Vector<Glyph> cells, Map<Integer, Integer> drawn) {}
 }

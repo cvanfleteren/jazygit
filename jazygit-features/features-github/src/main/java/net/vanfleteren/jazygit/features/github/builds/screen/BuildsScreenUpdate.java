@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.features.github.builds.screen;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
@@ -244,8 +243,8 @@ public final class BuildsScreenUpdate {
                                 && screen.onDefault().awaits(Option.none()),
                         new LoadDefaultBuilds(Option.none(), false))
                 .toList();
-        Tuple2<Model, List<Cmd>> filtered = askedForFilter(model);
-        Model asked = filtered._1();
+        Next filtered = askedForFilter(model);
+        Model asked = filtered.model();
         BuildsScreen now = screen(asked);
         List<FileAt> files = now.unread(asked);
         Model reading = files.isEmpty()
@@ -255,7 +254,7 @@ public final class BuildsScreenUpdate {
                         each -> each.withRead(
                                 HashMap.ofEntries(files.map(file -> Tuple.of(file, Option.<Workflow>none())))));
         List<Cmd> cmds =
-                workflows.appendAll(onDefault).appendAll(filtered._2()).appendAll(files.map(ReadScreenFiles::new));
+                workflows.appendAll(onDefault).appendAll(filtered.cmds()).appendAll(files.map(ReadScreenFiles::new));
         return Next.of(reading).and(notRunning(model, cmds));
     }
 
@@ -263,33 +262,33 @@ public final class BuildsScreenUpdate {
      * {@code model} asking for what the filter shows and is not asked for yet: the runs of the workflow highlighted on
      * every branch, or the builds of "mine", for its branch now; with the reads that ask for it.
      */
-    private static Tuple2<Model, List<Cmd>> askedForFilter(Model model) {
+    private static Next askedForFilter(Model model) {
         BuildsScreen screen = screen(model);
         return switch (screen.filter()) {
             case EVERY_BRANCH ->
                 screen.shown()
                         .map(RepoWorkflow::id)
                         .filter(id -> !screen.runs().containsKey(id))
-                        .map(id -> Tuple.<Model, List<Cmd>>of(
+                        .map(id -> Next.of(
                                 changed(
                                         model,
                                         now -> now.withRuns(now.runs().put(id, BuildPages.asked(BuildPages.RUNS)))),
-                                List.of(new LoadScreenRuns(id, Option.none(), false))))
-                        .getOrElse(() -> Tuple.of(model, List.empty()));
+                                new LoadScreenRuns(id, Option.none(), false)))
+                        .getOrElse(() -> Next.of(model));
             case MINE ->
                 BuildsScreen.mineOf(model)
                         .toOption()
                         .filter(found -> !screen.mine()
                                 .exists(read -> read.local().equals(found.local())
                                         && read.remote().equals(found.remote())))
-                        .map(found -> Tuple.<Model, List<Cmd>>of(
+                        .map(found -> Next.of(
                                 changed(
                                         model,
                                         now -> now.withMine(Option.of(new BuildsScreen.Mine(
                                                 found.local(), found.remote(), BuildPages.asked(BuildPages.RUNS))))),
-                                List.of(new LoadBranchBuilds(found.remote(), Option.none(), false))))
-                        .getOrElse(() -> Tuple.of(model, List.empty()));
-            case DEFAULT_BRANCH -> Tuple.of(model, List.empty());
+                                new LoadBranchBuilds(found.remote(), Option.none(), false)))
+                        .getOrElse(() -> Next.of(model));
+            case DEFAULT_BRANCH -> Next.of(model);
         };
     }
 

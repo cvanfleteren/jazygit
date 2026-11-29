@@ -2,7 +2,6 @@ package net.vanfleteren.jazygit.kernel.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.vavr.Tuple;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import org.junit.jupiter.api.Test;
@@ -101,15 +100,17 @@ class EditorsTest {
 
         assertEquals(
                 List.of('1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'k'),
-                editors.lettered().map(lettered -> lettered._1));
-        assertEquals(editors.all(), editors.lettered().map(lettered -> lettered._2));
+                editors.lettered().map(Lettered::letter));
+        assertEquals(editors.all(), editors.lettered().map(Lettered::program));
     }
 
     @Test
     void theLettersFollowTheOrderOfTheFile() {
         Editors editors = new Editors(List.of(IDEA, KATE, CODE));
 
-        assertEquals(List.of(Tuple.of('1', IDEA), Tuple.of('k', KATE), Tuple.of('2', CODE)), editors.lettered());
+        assertEquals(
+                List.of(new Lettered<>('1', IDEA), new Lettered<>('k', KATE), new Lettered<>('2', CODE)),
+                editors.lettered());
     }
 
     @Test

@@ -6,8 +6,6 @@ import static net.vanfleteren.jazygit.kernel.state.TestModels.typed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -15,6 +13,7 @@ import java.util.ArrayList;
 import java.util.function.Supplier;
 import net.vanfleteren.jazygit.core.git.Git;
 import net.vanfleteren.jazygit.core.git.StubGit;
+import net.vanfleteren.jazygit.core.git.files.Editor;
 import net.vanfleteren.jazygit.core.git.files.StubEditor;
 import net.vanfleteren.jazygit.core.git.model.SampleData;
 import net.vanfleteren.jazygit.core.git.process.GitError;
@@ -108,9 +107,9 @@ class MessageEditorUpdateTest {
         };
         Git git = StubGit.of().withEditor(new StubEditor() {
             @Override
-            public Either<GitFailure, Tuple2<CommitMessage, List<ExecutedCommand>>> editMessage(CommitMessage message) {
+            public Either<GitFailure, Editor.Edited<CommitMessage>> editMessage(CommitMessage message) {
                 events.add("edit " + message.summary());
-                return Either.right(Tuple.of(EDITED, List.of(NVIM)));
+                return Either.right(new Editor.Edited<>(EDITED, List.of(NVIM)));
             }
         });
 
@@ -124,7 +123,7 @@ class MessageEditorUpdateTest {
     void anEditorThatFailsKeepsTheDialogAndShowsWhy() {
         Git git = StubGit.of().withEditor(new StubEditor() {
             @Override
-            public Either<GitFailure, Tuple2<CommitMessage, List<ExecutedCommand>>> editMessage(CommitMessage message) {
+            public Either<GitFailure, Editor.Edited<CommitMessage>> editMessage(CommitMessage message) {
                 return Either.left(new GitFailure(new GitError.EditorFailed("nvim", 1), List.of()));
             }
         });

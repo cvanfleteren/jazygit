@@ -1,6 +1,5 @@
 package net.vanfleteren.jazygit.core.git.files;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import net.vanfleteren.jazygit.core.git.model.ConflictTools;
@@ -29,14 +28,14 @@ public interface Editor {
      * the editor is closed, with the command that ran. It runs on the terminal, which the caller must have handed
      * over. Fails as {@link #edit} does, or with a {@link GitError.TempFileFailed}.
      */
-    Either<GitFailure, Tuple2<CommitMessage, List<ExecutedCommand>>> editMessage(CommitMessage message);
+    Either<GitFailure, Edited<CommitMessage>> editMessage(CommitMessage message);
 
     /**
      * Opens {@code text} in the editor git uses, in a temporary file called {@code fileName}, which tells the editor
      * what it is, and gives the text it was saved as once the editor is closed, with the command that ran. It runs on
      * the terminal, which the caller must have handed over. Fails as {@link #editMessage} does.
      */
-    Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> editText(String fileName, String text);
+    Either<GitFailure, Edited<String>> editText(String fileName, String text);
 
     /**
      * Hands the file in conflict at {@code path} to git's merge tool, {@code git mergetool}, as {@code tools} says to
@@ -45,4 +44,9 @@ public interface Editor {
      * failed or was not confirmed.
      */
     Either<GitFailure, List<ExecutedCommand>> mergeTool(RepoPath path, ConflictTools tools);
+
+    /**
+     * What an editor saved, and the commands that ran it.
+     */
+    record Edited<T>(T saved, List<ExecutedCommand> commands) {}
 }

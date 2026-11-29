@@ -1,8 +1,6 @@
 package net.vanfleteren.jazygit.features.branches.panes.branches;
 
 import dev.tamboui.toolkit.elements.Panel;
-import io.vavr.Tuple;
-import io.vavr.Tuple3;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.util.function.Consumer;
@@ -40,7 +38,7 @@ class BranchCommitsList {
     private Option<BranchRef> shown = Option.none();
     // The rows of the commits listed, worked out again only when what they are drawn from changes, as the commits pane
     // does.
-    private final Memo<Tuple3<List<Commit>, Option<Sha>, AheadView>, List<LoadableList.Item>> drawn = new Memo<>();
+    private final Memo<Drawn, List<LoadableList.Item>> drawn = new Memo<>();
 
     /**
      * @param id         the id of the pane the commits are listed in
@@ -84,7 +82,7 @@ class BranchCommitsList {
         return list.renderItems(
                 view.commits(model),
                 commits ->
-                        drawn.get(Tuple.of(commits, copied, ahead), key -> CommitRows.graphed(commits, copied, ahead)),
+                        drawn.get(new Drawn(commits, copied, ahead), key -> CommitRows.graphed(commits, copied, ahead)),
                 focused,
                 active,
                 Pane.title(ahead.title(view.branch().name())),
@@ -113,4 +111,9 @@ class BranchCommitsList {
         return PaneKeys.selectionChange(
                 selectedCommit().map(Commit::sha), view.detail(), SelectionMsg.BranchCommitSelected::new);
     }
+
+    /**
+     * What the rows are drawn from: the commits, the commit copied, and what is ahead.
+     */
+    private record Drawn(List<Commit> commits, Option<Sha> copied, AheadView ahead) {}
 }

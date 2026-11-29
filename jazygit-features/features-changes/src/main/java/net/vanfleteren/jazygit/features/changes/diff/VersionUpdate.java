@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.diff;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.Tuple3;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
@@ -49,11 +48,11 @@ public final class VersionUpdate {
      */
     public static Next update(Model model, VersionMsg msg) {
         Next next = switch (msg) {
-            case VersionMsg.Cycled(DiffCursorAt at) -> shown(model, List.of(Tuple.of(at.area(), at.at())), false);
-            case VersionMsg.RenderToggled(DiffCursorAt at) -> shown(model, List.of(Tuple.of(at.area(), at.at())), true);
+            case VersionMsg.Cycled(DiffCursorAt at) -> shown(model, List.of(new Area(at.area(), at.at())), false);
+            case VersionMsg.RenderToggled(DiffCursorAt at) -> shown(model, List.of(new Area(at.area(), at.at())), true);
             case VersionMsg.FilesCycled _ -> shown(model, filesAreas(model), false);
             case VersionMsg.FilesRenderToggled _ -> shown(model, filesAreas(model), true);
-            case VersionMsg.BlameToggled(DiffCursorAt at) -> blamed(model, List.of(Tuple.of(at.area(), at.at())));
+            case VersionMsg.BlameToggled(DiffCursorAt at) -> blamed(model, List.of(new Area(at.area(), at.at())));
             case VersionMsg.FilesBlameToggled _ -> blamed(model, filesAreas(model));
             case VersionMsg.LineOpened(DiffCursorAt at) -> opened(model, at);
         };
@@ -84,9 +83,10 @@ public final class VersionUpdate {
      * is its new version blamed. Nothing happens in an area that shows a diff, a version rendered, an untracked file,
      * which has no history, or several files.
      */
-    private static Next blamed(Model model, List<Tuple2<AreaId, Scrolled>> areas) {
-        List<Tuple3<AreaId, Scrolled, ParsedFile>> blamable = areas.flatMap(
-                area -> blamable(model, area._1, area._2.content()).map(file -> Tuple.of(area._1, area._2, file)));
+    private static Next blamed(Model model, List<Area> areas) {
+        List<Tuple3<AreaId, Scrolled, ParsedFile>> blamable =
+                areas.flatMap(area -> blamable(model, area.id(), area.scrolled().content())
+                        .map(file -> Tuple.of(area.id(), area.scrolled(), file)));
         return blamable.headOption()
                 .map(first -> !model.repoView()
                         .version(first._1, first._2.content())
@@ -140,9 +140,9 @@ public final class VersionUpdate {
      * a file that has no versions to show ({@link FileVersion#shown}), or, to render it, of a file that cannot be
      * rendered ({@link Rendered}).
      */
-    private static Next shown(Model model, List<Tuple2<AreaId, Scrolled>> areas, boolean toggle) {
-        List<Tuple3<AreaId, Scrolled, ParsedFile>> showing =
-                areas.flatMap(area -> one(area._2.content(), toggle).map(file -> Tuple.of(area._1, area._2, file)));
+    private static Next shown(Model model, List<Area> areas, boolean toggle) {
+        List<Tuple3<AreaId, Scrolled, ParsedFile>> showing = areas.flatMap(
+                area -> one(area.scrolled().content(), toggle).map(file -> Tuple.of(area.id(), area.scrolled(), file)));
         return showing.headOption()
                 .map(first -> next(model, first._1, first._2.content(), first._3, toggle))
                 .map(next -> showing.foldLeft(
@@ -212,10 +212,10 @@ public final class VersionUpdate {
      * file without changes among all files (ADR 108), or the changes of the working tree. A diff counts only while the
      * rich view draws it, as a version shows only there (ADR 102).
      */
-    private static List<Tuple2<AreaId, Scrolled>> filesAreas(Model model) {
+    private static List<Area> filesAreas(Model model) {
         RepoView view = model.repoView();
         boolean rich = model.preferences().diffLook().style().rich();
-        List<Tuple2<AreaId, ScrolledContent>> areas = view.files()
+        List<Showing> areas = view.files()
                 .commitFiles()
                 .map(files -> files.unchanged()
                         .filter(node -> files.allFiles())
@@ -226,7 +226,7 @@ public final class VersionUpdate {
                                 .filter(diff -> rich && !diff.key().isEmpty())
                                 .flatMap(diff -> diff.value()
                                         .toOption()
-                                        .map(changes -> Tuple.<AreaId, ScrolledContent>of(
+                                        .map(changes -> new Showing(
                                                 AreaId.COMMIT_FILE,
                                                 new ScrolledContent.FileChanges(files.of(), diff.key(), changes))))
                                 .toList()))
@@ -237,21 +237,18 @@ public final class VersionUpdate {
                         .filter(ignored -> rich)
                         .flatMap(diff -> diff.value().toOption())
                         .map(diffs -> List.of(
-                                        Tuple.<AreaId, ScrolledContent>of(
-                                                AreaId.UNSTAGED, new ScrolledContent.Diff(diffs.unstaged())),
-                                        Tuple.<AreaId, ScrolledContent>of(
-                                                AreaId.STAGED, new ScrolledContent.Diff(diffs.staged())))
-                                .filter(area -> area._2.richDiff().exists(diff -> !diff.isBlank())))
+                                        new Showing(AreaId.UNSTAGED, new ScrolledContent.Diff(diffs.unstaged())),
+                                        new Showing(AreaId.STAGED, new ScrolledContent.Diff(diffs.staged())))
+                                .filter(area -> area.content().richDiff().exists(diff -> !diff.isBlank())))
                         .getOrElse(List.empty()));
-        return areas.map(area -> Tuple.of(area._1, model.scrolled(area._1, area._2)));
+        return areas.map(area -> new Area(area.id(), model.scrolled(area.id(), area.content())));
     }
 
     /**
      * The area a file without changes, {@code node}, shows in once it is read as text, {@code area}; none for a
      * directory. It is of the working tree, or of the commit {@code commit} whose files are listed (ADR 128).
      */
-    private static List<Tuple2<AreaId, ScrolledContent>> unchanged(
-            UnchangedNode node, AreaId area, Option<Sha> commit) {
+    private static List<Showing> unchanged(UnchangedNode node, AreaId area, Option<Sha> commit) {
         return switch (node) {
             case UnchangedNode.File(var content) ->
                 content.shown()
@@ -259,7 +256,7 @@ public final class VersionUpdate {
                         .toOption()
                         .filter(FileContent.Text.class::isInstance)
                         .map(FileContent.Text.class::cast)
-                        .map(text -> Tuple.<AreaId, ScrolledContent>of(
+                        .map(text -> new Showing(
                                 area,
                                 new ScrolledContent.Unchanged(content.shown().key(), text.asDiff(), commit)))
                         .toList();
@@ -333,4 +330,14 @@ public final class VersionUpdate {
      * What an area shows of its file next: the {@code version}, or the diff, and whether {@code rendered}.
      */
     private record Shows(Option<FileVersion> version, boolean rendered) {}
+
+    /**
+     * An area of the content panel, and where it is scrolled to.
+     */
+    private record Area(AreaId id, Scrolled scrolled) {}
+
+    /**
+     * An area of the content panel, and what it shows.
+     */
+    private record Showing(AreaId id, ScrolledContent content) {}
 }

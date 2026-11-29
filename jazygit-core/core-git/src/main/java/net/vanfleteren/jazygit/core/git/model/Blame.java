@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.core.git.model;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -93,9 +92,9 @@ public record Blame(Vector<Line> lines) {
         // Folded rather than recursive, as a file can have more lines than the stack is deep.
         return rows.foldLeft(Option.of(Reading.START), (reading, row) -> reading.flatMap(at -> at.next(row)))
                 .filter(reading -> reading.header().isEmpty())
-                .map(reading -> reading.lines().sortBy(Tuple2::_1))
-                .filter(sorted -> sorted.zipWithIndex().forAll(at -> at._1._1 == at._2 + 1))
-                .map(sorted -> new Blame(sorted.map(Tuple2::_2)));
+                .map(reading -> reading.lines().sortBy(Numbered::number))
+                .filter(sorted -> sorted.zipWithIndex().forAll(at -> at._1.number() == at._2 + 1))
+                .map(sorted -> new Blame(sorted.map(Numbered::line)));
     }
 
     /**
@@ -138,9 +137,9 @@ public record Blame(Vector<Line> lines) {
      * was before of each, and the header of the line whose details are being read, with the details read of it.
      */
     private record Reading(
-            Vector<Tuple2<Integer, Line>> lines,
+            Vector<Numbered> lines,
             Map<Sha, Commit> commits,
-            Map<Sha, Tuple2<RepoPath, Option<Previous>>> origins,
+            Map<Sha, Origin> origins,
             Option<Header> header,
             Map<String, String> details,
             boolean boundary) {
@@ -177,13 +176,14 @@ public record Blame(Vector<Line> lines) {
          */
         private Option<Reading> line(Header at) {
             Option<Commit> commit = commits.get(at.sha()).orElse(this::commit);
-            Option<Tuple2<RepoPath, Option<Previous>>> origin = details.get("filename")
+            Option<Origin> origin = details.get("filename")
                     .map(UnifiedDiff::path)
                     .map(RepoPath::new)
-                    .map(path -> Tuple.of(path, details.get("previous").flatMap(Reading::previous)))
+                    .map(path -> new Origin(path, details.get("previous").flatMap(Reading::previous)))
                     .orElse(() -> origins.get(at.sha()));
             return commit.flatMap(named -> origin.map(from -> new Reading(
-                    lines.append(Tuple.of(at.number(), new Line(named, at.original(), from._1, from._2))),
+                    lines.append(
+                            new Numbered(at.number(), new Line(named, at.original(), from.path(), from.previous()))),
                     commits.put(named.sha(), named),
                     origins.put(named.sha(), from),
                     Option.none(),
@@ -240,4 +240,14 @@ public record Blame(Vector<Line> lines) {
                                     Integer.parseInt(fits.group(3)))));
         }
     }
+
+    /**
+     * A line read, by its number in the final file.
+     */
+    private record Numbered(int number, Line line) {}
+
+    /**
+     * The path of the file in a commit, and the commit before it that changed the file.
+     */
+    private record Origin(RepoPath path, Option<Previous> previous) {}
 }

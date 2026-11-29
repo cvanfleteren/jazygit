@@ -1,6 +1,5 @@
 package net.vanfleteren.jazygit.kernel.state.load;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.control.Either;
@@ -77,8 +76,7 @@ public sealed interface LoadMsg extends Msg {
      * cannot be told, and the load is then to run anyway. And what the index looks like, which is written anew once it
      * changed (ADR 97); none when that cannot be told yet.
      */
-    record MetadataChecked(List<Tuple2<Load, Option<MetadataStamp>>> stamps, Option<MetadataStamp> index)
-            implements LoadMsg {
+    record MetadataChecked(List<CheckMetadata.Stamped> stamps, Option<MetadataStamp> index) implements LoadMsg {
 
         @Override
         public CheckMetadata cmd() {

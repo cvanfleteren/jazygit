@@ -10,8 +10,6 @@ import dev.tamboui.toolkit.elements.DialogElement;
 import dev.tamboui.toolkit.elements.ListElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyEvent;
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -57,13 +55,13 @@ public final class HelpDialog implements PopupView {
      * What git's symbols in a panel mean, as the symbols and the message keys of their descriptions; the features add
      * what theirs mean after them ({@link Legends}, ADR 168).
      */
-    private static final Map<String, List<Tuple2<String, String>>> LEGENDS = HashMap.of(
+    private static final Map<String, List<Symbol>> LEGENDS = HashMap.of(
             Scopes.BRANCHES.id(),
             List.of(
-                    Tuple.of(Messages.get("branchRow.gone"), "chrome.help.branches.legend.gone"),
-                    Tuple.of("⇡2", "chrome.help.branches.legend.ahead"),
-                    Tuple.of("⇣3", "chrome.help.branches.legend.behind"),
-                    Tuple.of(Messages.get("branchRow.worktree.short"), "chrome.help.branches.legend.worktree")));
+                    new Symbol(Messages.get("branchRow.gone"), "chrome.help.branches.legend.gone"),
+                    new Symbol("⇡2", "chrome.help.branches.legend.ahead"),
+                    new Symbol("⇣3", "chrome.help.branches.legend.behind"),
+                    new Symbol(Messages.get("branchRow.worktree.short"), "chrome.help.branches.legend.worktree")));
 
     private final Consumer<Msg> dispatch;
     private final Keymap keymap;
@@ -95,16 +93,16 @@ public final class HelpDialog implements PopupView {
      * feature that is off in {@code model} are left out (ADR 171).
      */
     private static List<Row> legend(Model model, String scopeId) {
-        List<Tuple2<String, String>> symbols = LEGENDS.get(scopeId)
+        List<Symbol> symbols = LEGENDS.get(scopeId)
                 .getOrElse(List.empty())
                 .appendAll(Legends.standard()
                         .of(scopeId)
                         .filter(legend -> legend.feature().forAll(model::on))
-                        .map(legend -> Tuple.of(legend.symbols(), legend.descriptionKey())));
+                        .map(legend -> new Symbol(legend.symbols(), legend.descriptionKey())));
         return symbols.isEmpty()
                 ? List.empty()
                 : List.<Row>of(new Text(""), Text.heading("chrome.dialog.help.legend"))
-                        .appendAll(symbols.map(symbol -> new Text(line(symbol._1, symbol._2))));
+                        .appendAll(symbols.map(symbol -> new Text(line(symbol.symbols(), symbol.descriptionKey()))));
     }
 
     private static StyledElement<?> element(Row row) {
@@ -269,4 +267,9 @@ public final class HelpDialog implements PopupView {
             return new Text(Messages.get(messageKey), Option.of(Theme.Classes.BOLD));
         }
     }
+
+    /**
+     * Symbols a panel shows, and the key of the message that says what they mean.
+     */
+    private record Symbol(String symbols, String descriptionKey) {}
 }

@@ -3,8 +3,6 @@ package net.vanfleteren.jazygit.kernel.ui.keys;
 import dev.tamboui.tui.bindings.KeyTrigger;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.LinkedHashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -142,8 +140,8 @@ public final class Keymap {
      */
     private void requireOnce(String scopeId) {
         Option<String> twice = boundTwice(bindings(scopeId)
-                .map(binding -> Tuple.of(binding.key(), binding.feature()))
-                .append(Tuple.of(HELP_KEY, Option.<FeatureId>none())));
+                .map(binding -> new Bound(binding.key(), binding.feature()))
+                .append(new Bound(HELP_KEY, Option.none())));
         Require.that(twice.isEmpty(), () -> "The key \"" + twice.get() + "\" is bound twice in " + scopeId);
     }
 
@@ -152,11 +150,11 @@ public final class Keymap {
      * feature that is always on and another, or twice by one feature. Features that are on or off may bind a key
      * once each (ADR 175).
      */
-    private static Option<String> boundTwice(List<Tuple2<String, Option<FeatureId>>> keys) {
-        return keys.groupBy(Tuple2::_1)
+    private static Option<String> boundTwice(List<Bound> keys) {
+        return keys.groupBy(Bound::key)
                 .filterValues(bound -> bound.size() > 1
-                        && (bound.exists(key -> key._2().isEmpty())
-                                || bound.distinctBy(Tuple2::_2).size() < bound.size()))
+                        && (bound.exists(key -> key.feature().isEmpty())
+                                || bound.distinctBy(Bound::feature).size() < bound.size()))
                 .keySet()
                 .headOption();
     }
@@ -176,7 +174,7 @@ public final class Keymap {
     public Keymap global(Global global) {
         List<Global> all =
                 globals.append(owning.map(feature -> Global.of(feature, global)).getOrElse(global));
-        Option<String> twice = boundTwice(all.map(added -> Tuple.of(added.label(), added.feature())));
+        Option<String> twice = boundTwice(all.map(added -> new Bound(added.label(), added.feature())));
         Require.that(twice.isEmpty(), () -> "The global key \"" + twice.get() + "\" is bound twice");
         return new Keymap(sections, all, help, guests, owning);
     }
@@ -517,4 +515,9 @@ public final class Keymap {
     }
 
     private record Section(Scope<?> scope, List<Binding<?>> bindings) {}
+
+    /**
+     * A key, and the feature that binds it, if one does.
+     */
+    private record Bound(String key, Option<FeatureId> feature) {}
 }

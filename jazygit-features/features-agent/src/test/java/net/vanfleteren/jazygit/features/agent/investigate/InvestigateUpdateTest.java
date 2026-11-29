@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.vavr.Tuple;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.nio.file.Path;
@@ -16,6 +15,7 @@ import net.vanfleteren.jazygit.core.repo.*;
 import net.vanfleteren.jazygit.features.agent.settings.AgentProgram;
 import net.vanfleteren.jazygit.features.agent.settings.Agents;
 import net.vanfleteren.jazygit.kernel.settings.Entries;
+import net.vanfleteren.jazygit.kernel.settings.Lettered;
 import net.vanfleteren.jazygit.kernel.state.*;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
 import net.vanfleteren.jazygit.kernel.state.build.FailedBuild;
@@ -113,7 +113,7 @@ class InvestigateUpdateTest {
                 Option.of(new InvestigatePopup(
                         failed(MAIN_BRANCH),
                         MAIN_PATH.toString(),
-                        List.of(Tuple.of('1', CLAUDE), Tuple.of('x', CODEX)))),
+                        List.of(new Lettered<>('1', CLAUDE), new Lettered<>('x', CODEX)))),
                 offered.model().popup());
 
         Next chosen = Update.update(offered.model(), new InvestigateMsg.Chosen(CODEX));

@@ -69,7 +69,7 @@ final class BuildsQuery {
 
     // A check run, with the file and the id of its workflow (ADR 131); a commit status answers only its __typename, and
     // is left out.
-    static final Decoder<Option<Tuple2<Check, Workflow>>> CHECK_RUN = byField(
+    static final Decoder<Option<Run>> CHECK_RUN = byField(
             "__typename",
             HashMap.of(
                     "CheckRun",
@@ -85,13 +85,12 @@ final class BuildsQuery {
                                                                     Workflow::new)))))
                                             .map(suite -> suite.flatMap(run -> run)
                                                     .getOrElse(new Workflow(Option.none(), Option.none()))),
-                                    Tuple::of)
+                                    Run::new)
                             .map(Option::some)),
             succeed(Option.none()));
 
     // The check runs on a commit.
-    static final Decoder<List<Tuple2<Check, Workflow>>> CHECKS = field(
-                    "statusCheckRollup", nullable(at("contexts.nodes", list(CHECK_RUN))))
+    static final Decoder<List<Run>> CHECKS = field("statusCheckRollup", nullable(at("contexts.nodes", list(CHECK_RUN))))
             .map(checks -> checks.toList().flatMap(nodes -> nodes).flatMap(check -> check));
 
     // A workflow run that waits to start, as one held back by its concurrency group, which has no check run until it
@@ -205,9 +204,9 @@ final class BuildsQuery {
      * first: its check runs grouped by their workflow run, and its workflow runs waiting to start without a job, of an
      * event that builds the code.
      */
-    private static List<Build> builds(Sha sha, String title, List<Tuple2<Check, Workflow>> checks, List<Held> held) {
-        List<Tuple3<String, CheckRun, Workflow>> runs = checks.flatMap(
-                        check -> check._1().run().map(run -> Tuple.of(check._1().name(), run, check._2())))
+    private static List<Build> builds(Sha sha, String title, List<Run> checks, List<Held> held) {
+        List<Tuple3<String, CheckRun, Workflow>> runs = checks.flatMap(check ->
+                        check.check().run().map(run -> Tuple.of(check.check().name(), run, check.workflow())))
                 .filter(named -> EVENTS.contains(named._2().event()));
         return runs.map(named -> named._2().runId())
                 .distinct()
@@ -243,6 +242,11 @@ final class BuildsQuery {
      * The workflow of a check run: the path of its file and its id, as far as GitHub says.
      */
     record Workflow(Option<String> path, Option<String> id) {}
+
+    /**
+     * A check run, with the workflow it is of.
+     */
+    record Run(Check check, Workflow workflow) {}
 
     /**
      * A workflow run that waits to start, without a job yet.

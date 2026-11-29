@@ -3,8 +3,6 @@ package net.vanfleteren.jazygit.features.github.stack;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
@@ -21,6 +19,7 @@ import net.vanfleteren.jazygit.core.gh.model.PullRequestStack.Entry;
 import net.vanfleteren.jazygit.core.gh.model.StackId;
 import net.vanfleteren.jazygit.core.git.Git;
 import net.vanfleteren.jazygit.core.git.StubGit;
+import net.vanfleteren.jazygit.core.git.branches.Remotes;
 import net.vanfleteren.jazygit.core.git.branches.StubRemotes;
 import net.vanfleteren.jazygit.core.git.history.StubHistory;
 import net.vanfleteren.jazygit.core.git.history.StubIntegrate;
@@ -240,7 +239,7 @@ class RebaseStackTest {
     @Test
     void aBranchWithoutAnUpstreamElsewhereOnOriginIsAskedAboutBeforeTheRebase() {
         assertEquals(
-                List.of(Tuple.of(D, new RemoteBranch("origin", D))),
+                List.of(new StackRebase.OnRemote(D, new RemoteBranch("origin", D))),
                 plan(withOriginD(new Sha("d2d2")), ENTRIES).get().elsewhere());
         assertEquals(
                 List.empty(), plan(withOriginD(new Sha("dddd")), ENTRIES).get().elsewhere());
@@ -399,7 +398,7 @@ class RebaseStackTest {
         StackPush push = StackPush.of(model(LOCAL.update(2, following), ENTRIES), stack(ENTRIES, 1))
                 .get();
 
-        assertEquals(List.of(Tuple.of(C, C), Tuple.of(mine, D)), push.pushed());
+        assertEquals(List.of(new Remotes.Push(C, C), new Remotes.Push(mine, D)), push.pushed());
     }
 
     @Test
@@ -528,11 +527,10 @@ class RebaseStackTest {
     }
 
     // Records the branches it is asked to push.
-    private static Git pushingInto(java.util.List<List<Tuple2<BranchName, BranchName>>> pushed) {
+    private static Git pushingInto(java.util.List<List<Remotes.Push>> pushed) {
         return StubGit.of().withRemotes(new StubRemotes() {
             @Override
-            public Either<GitFailure, List<ExecutedCommand>> pushAll(
-                    RemoteName remote, List<Tuple2<BranchName, BranchName>> branches) {
+            public Either<GitFailure, List<ExecutedCommand>> pushAll(RemoteName remote, List<Remotes.Push> branches) {
                 pushed.add(branches);
                 return Either.right(List.empty());
             }
@@ -543,12 +541,12 @@ class RebaseStackTest {
     void theRebaseChecksOutTheBranchThatWasThenPushesTheStackAtOnce() {
         StackRebaseCmd.RebaseStack cmd =
                 new StackRebaseCmd.RebaseStack(plan(MODEL, ENTRIES).get(), List.empty(), true);
-        java.util.List<List<Tuple2<BranchName, BranchName>>> pushed = new java.util.ArrayList<>();
+        java.util.List<List<Remotes.Push>> pushed = new java.util.ArrayList<>();
 
         Msg done = cmd.run(new Env(pushingInto(pushed)).with(GitHubServices.GH, StubGitHub.of()));
 
         assertInstanceOf(OperationMsg.Succeeded.class, done);
-        assertEquals(java.util.List.of(List.of(Tuple.of(C, C), Tuple.of(D, D))), pushed);
+        assertEquals(java.util.List.of(List.of(new Remotes.Push(C, C), new Remotes.Push(D, D))), pushed);
         assertEquals(true, cmd.changesForge());
         assertEquals(
                 Option.none(),
@@ -578,7 +576,7 @@ class RebaseStackTest {
     void aRebaseOnlyPushesNothing() {
         StackRebaseCmd.RebaseStack cmd =
                 new StackRebaseCmd.RebaseStack(plan(MODEL, ENTRIES).get(), List.empty(), false);
-        java.util.List<List<Tuple2<BranchName, BranchName>>> pushed = new java.util.ArrayList<>();
+        java.util.List<List<Remotes.Push>> pushed = new java.util.ArrayList<>();
 
         cmd.run(new Env(pushingInto(pushed)).with(GitHubServices.GH, StubGitHub.of()));
 

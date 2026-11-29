@@ -109,11 +109,11 @@ public interface Forgejo {
     boolean isForgejo(ForgejoRepository repository);
 
     /**
-     * Whether the host of {@code repository} is Forgejo, as {@link #isForgejo} tells it; none when that cannot be
-     * told now, as of a host that could not be reached (ADR 177).
+     * Whether the host of {@code repository} is Forgejo, as {@link #isForgejo} tells it; {@link Told#UNKNOWN} when that
+     * cannot be told now, as of a host that could not be reached (ADR 177).
      */
-    default Option<Boolean> tells(ForgejoRepository repository) {
-        return Option.of(isForgejo(repository));
+    default Told tells(ForgejoRepository repository) {
+        return Told.of(isForgejo(repository));
     }
 
     /**
@@ -195,4 +195,23 @@ public interface Forgejo {
      * 195): none once Forgejo started it, else why not.
      */
     Option<ForgejoError> rerunJob(ForgejoRepository repository, ForgejoCheck.ActionsJob job);
+
+    /**
+     * What a host told of whether it is Forgejo.
+     */
+    enum Told {
+        FORGEJO,
+        NOT_FORGEJO,
+        /**
+         * It could not be told now, as the host could not be reached.
+         */
+        UNKNOWN;
+
+        /**
+         * What a host told, which it did: whether it {@code is} Forgejo.
+         */
+        public static Told of(boolean is) {
+            return is ? FORGEJO : NOT_FORGEJO;
+        }
+    }
 }

@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.core.forgejo;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.control.Option;
@@ -43,15 +41,13 @@ public record ForgejoRepository(String base, String owner, String name) {
                     .filter(uri -> uri.getHost() != null && !uri.getHost().isEmpty())
                     .flatMap(uri -> switch (uri.getScheme().toLowerCase(Locale.ROOT)) {
                         case "https", "http" ->
-                            ownerAndName(uri.getPath())
-                                    .map(path -> new ForgejoRepository(
-                                            uri.getScheme().toLowerCase(Locale.ROOT) + "://"
-                                                    + uri.getRawAuthority()
-                                                            .substring(uri.getRawAuthority()
-                                                                            .indexOf('@')
-                                                                    + 1),
-                                            path._1(),
-                                            path._2()));
+                            on(
+                                    uri.getScheme().toLowerCase(Locale.ROOT) + "://"
+                                            + uri.getRawAuthority()
+                                                    .substring(uri.getRawAuthority()
+                                                                    .indexOf('@')
+                                                            + 1),
+                                    uri.getPath());
                         case "ssh" -> ssh(uri.getHost(), uri.getPort(), uri.getPath(), aliases);
                         default -> Option.none();
                     })
@@ -92,18 +88,20 @@ public record ForgejoRepository(String base, String owner, String name) {
     private static Option<ForgejoRepository> ssh(String host, int port, String path, Map<String, String> aliases) {
         String withPort = port > 0 && port != 22 ? host + ":" + port : host;
         String web = aliases.get(withPort).orElse(aliases.get(host)).getOrElse(host);
-        return ownerAndName(path).map(parts -> new ForgejoRepository("https://" + web, parts._1(), parts._2()));
+        return on("https://" + web, path);
     }
 
     /**
-     * The owner and the name a path ends in, as {@code /owner/name.git}.
+     * The repository at {@code base} of the owner and the name {@code path} ends in, as {@code /owner/name.git}.
      */
-    private static Option<Tuple2<String, String>> ownerAndName(String path) {
+    private static Option<ForgejoRepository> on(String base, String path) {
         List<String> parts = List.of(path.split("/")).reject(String::isEmpty);
         return Option.when(parts.size() >= 2, () -> {
             String name = parts.last();
-            return Tuple.of(
-                    parts.get(parts.size() - 2), name.endsWith(".git") ? name.substring(0, name.length() - 4) : name);
+            return new ForgejoRepository(
+                    base,
+                    parts.get(parts.size() - 2),
+                    name.endsWith(".git") ? name.substring(0, name.length() - 4) : name);
         });
     }
 }

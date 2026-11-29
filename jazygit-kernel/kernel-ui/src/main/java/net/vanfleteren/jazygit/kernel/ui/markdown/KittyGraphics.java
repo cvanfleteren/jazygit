@@ -4,8 +4,6 @@ import dev.tamboui.buffer.Buffer;
 import dev.tamboui.buffer.Cell;
 import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
 import io.vavr.collection.Set;
@@ -82,7 +80,7 @@ public final class KittyGraphics {
      * placeholder of its image where the terminal draws images itself and the picture can be drawn so, else a half
      * block (ADR 84).
      */
-    static Tuple2<Style, String> drawn(Picture picture, int n) {
+    static Glyph drawn(Picture picture, int n) {
         return PictureMode.CURRENT.placeholders() && draws(picture) ? cell(picture, n) : HalfBlocks.cell(picture, n);
     }
 
@@ -100,14 +98,14 @@ public final class KittyGraphics {
      * The style and symbol of the {@code n}th cell of {@code picture}, row by row, as a placeholder of its image; a
      * blank one past its end. {@code picture} has to be {@link #draws drawn} so.
      */
-    static Tuple2<Style, String> cell(Picture picture, int n) {
+    static Glyph cell(Picture picture, int n) {
         int column = n % picture.width();
         int row = n / picture.width();
         if (row >= picture.rows()) {
-            return Tuple.of(Style.EMPTY, " ");
+            return Glyph.BLANK;
         }
         int id = id(picture.sharp().get(), picture.width(), picture.rows());
-        return Tuple.of(
+        return new Glyph(
                 Style.EMPTY.fg(Color.rgb(id >> 16 & 0xff, id >> 8 & 0xff, id & 0xff)), placeholder(row, column, id));
     }
 

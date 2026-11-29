@@ -98,7 +98,7 @@ class AgentsTest {
                         new AgentProgram(
                                 "Codex", List.of("codex"), false, Option.of('x'), Option.of("Look at {failures}"))),
                 agents.all());
-        assertEquals(List.of('1', 'x'), agents.lettered().map(lettered -> lettered._1));
+        assertEquals(List.of('1', 'x'), agents.lettered().map(lettered -> lettered.letter()));
     }
 
     @Test

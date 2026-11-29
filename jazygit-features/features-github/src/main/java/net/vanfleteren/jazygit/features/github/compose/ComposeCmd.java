@@ -21,7 +21,7 @@ public sealed interface ComposeCmd extends Cmd {
             return env.terminal()
                     .handOver(() -> env.git().editor().editText(file.name(), text))
                     .mapLeft(Failure::of)
-                    .fold(this::failed, edited -> new ComposeMsg.EditorClosed(file, edited._1, edited._2));
+                    .fold(this::failed, edited -> new ComposeMsg.EditorClosed(file, edited.saved(), edited.commands()));
         }
 
         @Override

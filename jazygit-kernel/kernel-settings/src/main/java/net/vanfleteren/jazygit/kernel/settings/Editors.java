@@ -1,6 +1,5 @@
 package net.vanfleteren.jazygit.kernel.settings;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Set;
 import io.vavr.control.Option;
@@ -56,7 +55,7 @@ public record Editors(List<EditorProgram> all) {
      * Each editor with the letter that chooses it in the menu: its shortcut, or else the first free one, in the order
      * of the file (see {@link Programs#lettered}).
      */
-    public List<Tuple2<Character, EditorProgram>> lettered() {
+    public List<Lettered<EditorProgram>> lettered() {
         return Programs.lettered(all);
     }
 

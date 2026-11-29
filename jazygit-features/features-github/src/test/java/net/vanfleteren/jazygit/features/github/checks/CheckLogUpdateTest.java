@@ -298,7 +298,7 @@ class CheckLogUpdateTest {
 
         EditPopup menu = asking.popup(EditPopup.class).get();
         assertEquals(Option.of(Phrase.of("forge.dialog.logEditor.title", "verify")), menu.title());
-        assertEquals(List.of(NVIM, CODE), menu.editors().map(lettered -> lettered._2));
+        assertEquals(List.of(NVIM, CODE), menu.editors().map(lettered -> lettered.program()));
         assertEquals(List.of(new OpenFileCmd(CODE, EditedFile.onDisk(FILE.toString()), 7)), chosen.cmds());
         assertEquals(Option.of(checks(model)), chosen.model().popup(ChecksPopup.class));
         assertEquals(Option.of(checks(model)), cancelled.popup(ChecksPopup.class));
