@@ -32,9 +32,11 @@ public sealed interface PullCmd extends BranchCmd.KeepsBranchBusy {
     }
 
     /**
-     * Pulls {@code branch}, the checked out branch, from its upstream, reconciling the two as {@code mode} says.
+     * Pulls {@code branch}, the checked out branch, from its upstream, reconciling the two as {@code mode} says. When
+     * {@code saving}, git is first told, in the repository's configuration, to pull so from now on; that stays even
+     * when the pull then fails.
      */
-    record Pull(BranchName branch, PullMode mode) implements PullCmd {
+    record Pull(BranchName branch, PullMode mode, boolean saving) implements PullCmd {
 
         /**
          * What git says, in the C locale the commands run in, when it refuses to pull a diverged branch.
@@ -48,6 +50,13 @@ public sealed interface PullCmd extends BranchCmd.KeepsBranchBusy {
             this(branch, PullMode.CONFIGURED);
         }
 
+        /**
+         * Pulls as {@code mode} says, this once.
+         */
+        public Pull(BranchName branch, PullMode mode) {
+            this(branch, mode, false);
+        }
+
         @Override
         public Operation operation() {
             return PULL;
@@ -55,7 +64,11 @@ public sealed interface PullCmd extends BranchCmd.KeepsBranchBusy {
 
         @Override
         public Either<GitFailure, List<ExecutedCommand>> perform(Git git) {
-            return git.remotes().pull(mode);
+            return saving
+                    ? GitFailure.sequence(
+                            () -> git.remotes().savePullMode(mode),
+                            () -> git.remotes().pull(mode))
+                    : git.remotes().pull(mode);
         }
 
         /**

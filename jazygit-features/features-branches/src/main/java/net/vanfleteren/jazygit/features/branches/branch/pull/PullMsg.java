@@ -39,7 +39,15 @@ public sealed interface PullMsg extends Msg {
     record NeedsStrategy(PullCmd.Pull cmd, List<ExecutedCommand> commands) implements PullMsg {}
 
     /**
-     * The user chose how to pull the diverged branch.
+     * The user chose how to pull the diverged branch, and whether git is told to pull so from now on ({@code saving}).
      */
-    record Chosen(PullMode mode) implements PullMsg {}
+    record Chosen(PullMode mode, boolean saving) implements PullMsg {
+
+        /**
+         * A choice for this pull only.
+         */
+        public Chosen(PullMode mode) {
+            this(mode, false);
+        }
+    }
 }

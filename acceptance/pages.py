@@ -680,14 +680,16 @@ class BranchesPane:
 
     def pull(self, branch: str, by: str = None):
         """Pulls the checked out branch from its upstream, or fast-forwards another one to its upstream. A diverged
-        branch, when git's pull.rebase and pull.ff say nothing, is asked how: by "rebase" or by "merge"."""
+        branch, when git's pull.rebase and pull.ff say nothing, is asked how: by "rebase" or by "merge", this once, or
+        by "rebase and save" or "merge and save", which also set pull.rebase in the repository."""
         self.select(branch)
         self.ui.changing_repo(f"{branch} to be pulled", lambda: self._ask_pull(branch, by))
 
     def _ask_pull(self, branch: str, by: str = None):
         self.app.press("p")
         if by is not None:
-            self.ui.confirm(f"Pull '{branch}', which has diverged", key={"rebase": "r", "merge": "m"}[by])
+            self.ui.confirm(f"Pull '{branch}', which has diverged", key={
+                "rebase": "r", "merge": "m", "rebase and save": "R", "merge and save": "M"}[by])
 
     def try_to_pull(self, branch: str):
         """Asks to pull the branch, for when the app is to refuse it: it does not wait for the repository to

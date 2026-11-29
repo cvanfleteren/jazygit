@@ -680,7 +680,7 @@ class BranchUpdateTest {
     }
 
     @Test
-    void theChosenWayIsTheOnePullsAndNothingIsSaved() {
+    void theChosenWayIsTheOnePullsAndSavedOnlyWhenAskedFor() {
         Model asked = Update.update(pullable(2, 0), new PullMsg.Checked(new BranchName("main"), false))
                 .model();
 
@@ -690,6 +690,10 @@ class BranchUpdateTest {
 
         Next merging = TestModels.stepped(asked, new PullMsg.Chosen(PullMode.MERGE));
         assertEquals(List.of(new PullCmd.Pull(new BranchName("main"), PullMode.MERGE)), merging.cmds());
+
+        Next saving = TestModels.stepped(asked, new PullMsg.Chosen(PullMode.REBASE, true));
+        assertEquals(List.of(new PullCmd.Pull(new BranchName("main"), PullMode.REBASE, true)), saving.cmds());
+        assertEquals(Option.none(), saving.model().popup());
 
         Next cancelled = Update.update(asked, new PopupMsg.Dismissed(PullPopup.class));
         assertEquals(List.of(), cancelled.cmds());

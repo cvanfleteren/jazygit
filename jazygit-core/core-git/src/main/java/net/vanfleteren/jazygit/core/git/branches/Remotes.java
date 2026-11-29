@@ -82,6 +82,13 @@ public interface Remotes {
      */
     Either<GitError, Boolean> pullConfigured(BranchName branch);
 
+    /**
+     * Tells git, in the configuration of the repository, to pull as {@code mode} says from now on: {@code pull.rebase}
+     * becomes {@code true} for {@link PullMode#REBASE} and {@code false} for {@link PullMode#MERGE}.
+     * {@link PullMode#CONFIGURED} changes nothing.
+     */
+    Either<GitFailure, List<ExecutedCommand>> savePullMode(PullMode mode);
+
     // Fetching from the remotes, as git fetch does.
 
     /**

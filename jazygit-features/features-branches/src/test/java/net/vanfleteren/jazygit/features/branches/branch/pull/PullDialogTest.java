@@ -39,6 +39,8 @@ class PullDialogTest {
             assertTrue(screen.contains("Pull 'main', which has diverged from its upstream"), screen);
             assertTrue(screen.contains("(r) Pull by rebasing"), screen);
             assertTrue(screen.contains("(m) Pull by merging"), screen);
+            assertTrue(screen.contains("(R) Rebase, and always rebase in this repository"), screen);
+            assertTrue(screen.contains("(M) Merge, and always merge in this repository"), screen);
         }
     }
 
@@ -46,6 +48,8 @@ class PullDialogTest {
     void eachLetterChoosesItsWayToPull() throws Exception {
         assertEquals(List.of(new PullMsg.Chosen(PullMode.REBASE)), pressing('r'));
         assertEquals(List.of(new PullMsg.Chosen(PullMode.MERGE)), pressing('m'));
+        assertEquals(List.of(new PullMsg.Chosen(PullMode.REBASE, true)), pressing('R'));
+        assertEquals(List.of(new PullMsg.Chosen(PullMode.MERGE, true)), pressing('M'));
     }
 
     @Test
