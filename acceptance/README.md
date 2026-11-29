@@ -53,13 +53,15 @@ run more on your own machine, set `PYTEST_ADDOPTS`, for instance in a `.envrc.lo
 and git ignores:
 
 ```sh
-export PYTEST_ADDOPTS="-n 12"
+export PYTEST_ADDOPTS="-n 16"
 ```
 
-The tests marked `slow` (the scenarios) start first, each on a worker of its own, and the run takes about as long as
-the slowest of them: past twelve workers or so, more don't make it quicker. The apps start from a class data archive
-of the jar, which the first run after a build makes next to it, and read the status every 100ms instead of every 3 s
-(`-Djazygit.refreshInterval`), so that they see sooner what a test wrote.
+The tests marked `slow` (the scenarios, and a strict xfail that waits out its timeout) start first, each on a worker
+of its own, and the run takes about as long as the slowest of them: on 32 cores, sixteen workers run them all in about
+45 s, and more don't make it quicker. The apps start from a class data archive of the jar, which the first run after a
+build makes next to it, run on C1 and the serial collector, which spend a quarter of the CPU of the JVM's defaults, and
+read the status every 100ms instead of every 3 s (`-Djazygit.refreshInterval`), so that they see sooner what a test
+wrote.
 
 The java that runs the jar is `JAZYGIT_JAVA` if set, else `$JAVA_HOME/bin/java`, else `java` on the `PATH`. Nix's
 JDK starts processes slowly, which makes the app slow to load, so on NixOS a plain JDK is quicker:
