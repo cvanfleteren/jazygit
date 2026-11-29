@@ -78,9 +78,10 @@ class RemoteSourceTest {
         assertEquals(
                 List.of(
                         "remote fork",
+                        // Only its branches name it: there is nothing to fetch it from.
                         "No URL configured",
                         "",
-                        "1 branch: Enter lists them, f fetches it.",
+                        "1 branch left, of a remote no configuration names any more: d deletes them.",
                         "A branch that follows nothing is pushed here."),
                 lines(highlighted(REMOTES, FORK)));
     }

@@ -32,16 +32,17 @@ class EditRemoteTest {
     private static final RemoteName ORIGIN = new RemoteName("origin");
     private static final RemoteName UPSTREAM = new RemoteName("upstream");
     private static final RemoteUrl URL = new RemoteUrl("https://example.com/me/app.git");
+    private static final RemoteUrl THEIRS = new RemoteUrl("https://example.com/them/app.git");
 
     /**
-     * A repository with the remotes {@code origin}, at {@link #URL}, and {@code upstream}.
+     * A repository with the remotes {@code origin}, at {@link #URL}, and {@code upstream}, at {@link #THEIRS}.
      */
     private static final Model REMOTES = loaded().mapRepo(repo -> repo.withRemoteSetup(new RemoteSetup(
             Option.of(ORIGIN),
             Option.none(),
             HashMap.empty(),
             HashSet.of(ORIGIN, UPSTREAM),
-            HashMap.of(ORIGIN, RemoteAddress.of(URL)))));
+            HashMap.of(ORIGIN, RemoteAddress.of(URL), UPSTREAM, RemoteAddress.of(THEIRS)))));
 
     private static final Model NO_REMOTE = loaded().mapRepo(repo -> repo.withRemoteSetup(RemoteSetup.NONE));
 
@@ -144,7 +145,7 @@ class EditRemoteTest {
 
         assertEquals(Option.none(), named.model().outcome().error());
         assertEquals(
-                Option.of(new RemoteUrlPopup(Option.of(UPSTREAM), UPSTREAM, "")),
+                Option.of(new RemoteUrlPopup(Option.of(UPSTREAM), UPSTREAM, THEIRS.value())),
                 named.model().popup());
     }
 

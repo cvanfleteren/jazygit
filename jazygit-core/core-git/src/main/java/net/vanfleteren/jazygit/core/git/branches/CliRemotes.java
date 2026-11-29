@@ -189,6 +189,21 @@ public final class CliRemotes implements Remotes {
     }
 
     /**
+     * Runs {@code git update-ref -d --no-deref <ref>} for each ref under {@code refs/remotes/<name>/}, as
+     * {@code git for-each-ref} lists them: {@code --no-deref} deletes a {@code HEAD} that points at one of them
+     * itself, not the branch it points at.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> removeLeftovers(RemoteName name) {
+        GitCommand list =
+                GitCommand.reading("for-each-ref", "--format=%(refname)", "refs/remotes/" + GitArgs.remote(name) + "/");
+        return GitProcess.read(worktree, list, raw -> Either.right(GitOutput.nonBlankLines(raw)))
+                .mapLeft(error -> new GitFailure(error, List.empty()))
+                .flatMap(refs -> GitFailure.sequence(refs.map(
+                        ref -> () -> GitProcess.log(worktree, git("update-ref", "-d", "--no-deref", ref.strip())))));
+    }
+
+    /**
      * The URL of each remote, by its name. Only looked up, so not logged.
      */
     static Either<GitError, Map<RemoteName, RemoteUrl>> remoteUrls(Path worktree) {

@@ -128,6 +128,26 @@ class CliRemoteChangesTest {
     }
 
     @Test
+    void theLeftoversOfARemoteWithoutConfigurationGoWhereRemovingItIsRefused() throws Exception {
+        Path origin = dir.resolve("origin.git");
+        Path repo = emptyRepoBesides(origin);
+        git(repo, "remote", "add", "origin", origin.toString());
+        git(repo, "remote", "add", "originals", origin.toString());
+        git(repo, "fetch", "-q", "origin");
+        git(repo, "fetch", "-q", "originals");
+        git(repo, "remote", "set-head", "origin", "main");
+        git(repo, "config", "--remove-section", "remote.origin");
+
+        assertTrue(remotes(repo).remove(ORIGIN).isLeft());
+        remotes(repo).removeLeftovers(ORIGIN).get();
+
+        // Not those of another remote whose name starts with it.
+        assertEquals(
+                "originals/main",
+                git(repo, "branch", "-r", "--format=%(refname:short)").strip());
+    }
+
+    @Test
     void fetchingNowLogsTheFetch() throws Exception {
         Path origin = dir.resolve("origin.git");
         Path repo = emptyRepoBesides(origin);

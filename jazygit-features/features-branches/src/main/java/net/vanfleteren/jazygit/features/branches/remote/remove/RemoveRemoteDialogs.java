@@ -35,6 +35,10 @@ public final class RemoveRemoteDialogs {
      * What removing the remote of {@code popup} takes along, as one text.
      */
     static String message(RemoveRemotePopup popup) {
+        if (!popup.configured()) {
+            return Messages.get(
+                    "branches.dialog.removeRemote.leftovers", popup.remote().value(), popup.branches());
+        }
         String removes = Messages.get(
                 "branches.dialog.removeRemote.message", popup.remote().value(), popup.branches(), popup.following());
         return popup.base() ? removes + " " + Messages.get("branches.dialog.removeRemote.base") : removes;

@@ -63,6 +63,11 @@ public interface StubRemotes extends Remotes {
     }
 
     @Override
+    default Either<GitFailure, List<ExecutedCommand>> removeLeftovers(RemoteName name) {
+        return ran();
+    }
+
+    @Override
     default Either<GitFailure, List<ExecutedCommand>> push(BranchName branch, RemoteBranch upstream, PushMode mode) {
         return ran();
     }

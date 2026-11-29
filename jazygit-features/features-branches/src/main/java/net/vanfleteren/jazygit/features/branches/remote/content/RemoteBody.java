@@ -16,11 +16,13 @@ import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
  * What a remote is, as the content panel shows it for the highlighted one (ADR 218): its name, where it is fetched
  * from and pushed to, how many branches it has, and whether it is the base remote or the one pushed to by default.
  *
+ * @param configured whether a {@code remote.<name>} section configures it, rather than only its branches naming it
  * @param branches   how many remote-tracking branches it has
  * @param base       whether it is the base remote (ADR 215)
  * @param pushedTo   whether a branch that follows nothing is pushed there
  */
-public record RemoteBody(RemoteName remote, RemoteAddress address, int branches, boolean base, boolean pushedTo)
+public record RemoteBody(
+        RemoteName remote, RemoteAddress address, boolean configured, int branches, boolean base, boolean pushedTo)
         implements Body {
 
     @Override
@@ -37,9 +39,11 @@ public record RemoteBody(RemoteName remote, RemoteAddress address, int branches,
                 .flatMap(line -> line);
         List<String> role = List.of(
                         Option.of(
-                                branches == 0
-                                        ? Messages.get("branches.content.remote.noBranches")
-                                        : Messages.get("branches.content.remote.branches", branches)),
+                                !configured
+                                        ? Messages.get("branches.content.remote.leftovers", branches)
+                                        : branches == 0
+                                                ? Messages.get("branches.content.remote.noBranches")
+                                                : Messages.get("branches.content.remote.branches", branches)),
                         Option.when(base, () -> Messages.get("branches.content.remote.base")),
                         Option.when(pushedTo, () -> Messages.get("branches.content.remote.pushedTo")))
                 .flatMap(line -> line);

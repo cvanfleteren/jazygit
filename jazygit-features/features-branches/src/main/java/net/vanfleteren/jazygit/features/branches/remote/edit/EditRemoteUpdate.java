@@ -12,7 +12,8 @@ import net.vanfleteren.jazygit.kernel.state.popup.PopupUpdate;
 
 /**
  * Adding a remote, or editing one (ADR 218): its name is asked, then its URL, both filled in for one edited. A new
- * remote is named {@code origin} at first when the repository has none.
+ * remote is named {@code origin} at first when the repository has none. One no configuration names any more has
+ * nothing to edit, which is said instead.
  */
 public final class EditRemoteUpdate {
 
@@ -23,7 +24,9 @@ public final class EditRemoteUpdate {
             case EditRemoteMsg.AddRequested() ->
                 PopupUpdate.ask(model, new RemoteNamePopup(Option.none(), firstName(setup(model))));
             case EditRemoteMsg.EditRequested(RemoteName remote) ->
-                PopupUpdate.ask(model, new RemoteNamePopup(Option.of(remote), remote.value()));
+                setup(model).configured(remote)
+                        ? PopupUpdate.ask(model, new RemoteNamePopup(Option.of(remote), remote.value()))
+                        : Next.of(model.fail(new RemoteError.NotConfigured(remote)));
             case EditRemoteMsg.NameConfirmed() -> nameConfirmed(model);
             case EditRemoteMsg.UrlConfirmed() -> urlConfirmed(model);
         };

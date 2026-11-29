@@ -102,3 +102,25 @@ def test_f_on_a_remote_fetches_it_alone(repo, tmp_path, env, jazygit):
     assert "origin/main" not in repo.remote_branches()
     ui.branches.open_remote("other")
     ui.app.wait_for("other/main")
+
+
+def test_d_deletes_what_is_left_of_a_remote_whose_configuration_went(repo, tmp_path, env, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    first = bare_with_main(tmp_path, env, "first")
+    repo("remote", "add", "gone", str(first.path))
+    repo("fetch", "gone")
+    repo("config", "--remove-section", "remote.gone")
+    ui = jazygit()
+    ui.branches.select_remote_itself("gone")
+
+    # git knows no such remote: there is nothing to edit.
+    ui.app.press("e")
+    ui.app.wait_for("(enter/esc) close")
+    assert "no name or URL to edit" in ui.app.text()
+    ui.app.press("escape")
+    ui.app.eventually(lambda: "(enter/esc) close" not in ui.app.text(), "the error closed")
+    ui.app.press("d")
+    ui.app.wait_for("No configuration names gone any more")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo.remote_branches() == [], "the branches left of gone deleted")

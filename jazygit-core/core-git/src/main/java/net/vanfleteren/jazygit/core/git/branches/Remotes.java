@@ -68,6 +68,12 @@ public interface Remotes {
      */
     Either<GitFailure, List<ExecutedCommand>> remove(RemoteName name);
 
+    /**
+     * Deletes the remote-tracking branches of {@code name}, a remote no configuration names any more, which
+     * {@link #remove} refuses: what is left of it once its {@code remote.<name>} section went.
+     */
+    Either<GitFailure, List<ExecutedCommand>> removeLeftovers(RemoteName name);
+
     // Pushing branches, as git push does.
 
     /**

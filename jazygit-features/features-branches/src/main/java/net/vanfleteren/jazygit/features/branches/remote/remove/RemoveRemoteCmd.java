@@ -11,9 +11,10 @@ import net.vanfleteren.jazygit.features.branches.remote.RemoteCmd;
 import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 
 /**
- * Removes the remote {@code remote}, with its remote-tracking branches.
+ * Removes the remote {@code remote}, with its remote-tracking branches; one no {@code remote.<name>} section
+ * configures, as {@code configured} says, which git refuses to remove, loses the remote-tracking branches left of it.
  */
-public record RemoveRemoteCmd(RemoteName remote) implements RemoteCmd {
+public record RemoveRemoteCmd(RemoteName remote, boolean configured) implements RemoteCmd {
 
     public static final Operation REMOVE_REMOTE =
             Operation.of("branches.log.title.removeRemote", "branches.error.removeRemote.failed");
@@ -25,7 +26,7 @@ public record RemoveRemoteCmd(RemoteName remote) implements RemoteCmd {
 
     @Override
     public Either<GitFailure, List<ExecutedCommand>> perform(Git git) {
-        return git.remotes().remove(remote);
+        return configured ? git.remotes().remove(remote) : git.remotes().removeLeftovers(remote);
     }
 
     /**

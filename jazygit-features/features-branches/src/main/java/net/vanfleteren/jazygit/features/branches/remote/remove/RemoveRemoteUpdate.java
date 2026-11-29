@@ -19,7 +19,9 @@ public final class RemoveRemoteUpdate {
                 PopupUpdate.ask(model, RemoveRemotePopup.of(model.repo(), remote));
             case RemoveRemoteMsg.Confirmed() ->
                 PopupUpdate.confirm(
-                        model, RemoveRemotePopup.class, popup -> Option.of(new RemoveRemoteCmd(popup.remote())));
+                        model,
+                        RemoveRemotePopup.class,
+                        popup -> Option.of(new RemoveRemoteCmd(popup.remote(), popup.configured())));
         };
     }
 }

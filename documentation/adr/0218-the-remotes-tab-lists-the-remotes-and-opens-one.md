@@ -24,8 +24,10 @@ goes back with Escape: the divergence of a branch, and the commits of a branch (
   when it is removed and follow it when it is renamed. The remotes list stays the pane's own (`RemotesList`), not a
   feature's tab, as the remote branches below it are what the checkout, the upstream and the files pane act on.
 - **The remotes and their URLs are read with the branches**: the one `git config --get-regexp` of ADR 215 reads
-  `remote.<name>.url` and `remote.<name>.pushurl` already; `RemoteSetup.addresses` now keeps them. A remote that only
-  remote-tracking branches name, without configuration, is listed without a URL.
+  `remote.<name>.url` and `remote.<name>.pushurl` already; `RemoteSetup.addresses` now keeps them, the first of
+  each, which git fetches from. A remote that only remote-tracking branches name, without configuration, is listed
+  without a URL: git knows no such remote, so `d` deletes the branches left of it (`Remotes.removeLeftovers`), once
+  confirmed, and `e` and `f` say that there is nothing to edit or fetch rather than run git.
 - **A highlighted remote has no log**, so it is a `NoLog.Remote`, as a detached HEAD is (ADR 72): the content panel
   shows it from `RemoteSource` instead, its URL, its push URL when it has another one, how many branches it has, and
   whether it is the base remote (ADR 215) or the one pushed to by default.

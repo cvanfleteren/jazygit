@@ -65,6 +65,7 @@ public record RemoteSource() implements ContentSource {
                 new RemoteBody(
                         remote,
                         setup.address(remote),
+                        setup.configured(remote),
                         branches,
                         setup.base().contains(remote),
                         setup.pushRemote().contains(remote)));

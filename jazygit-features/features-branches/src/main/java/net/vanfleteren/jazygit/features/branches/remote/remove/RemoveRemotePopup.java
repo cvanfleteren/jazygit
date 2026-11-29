@@ -11,11 +11,14 @@ import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 /**
  * Asking to confirm removing {@code remote}, saying what goes with it.
  *
+ * @param configured whether a {@code remote.<name>} section configures it; without one, only the remote-tracking
+ *                   branches left of it are there to go (ADR 218)
  * @param branches  how many remote-tracking branches it has, which go
  * @param following how many local branches follow one of them, which then follow nothing
  * @param base      whether it is the base remote, which another one then becomes (ADR 215)
  */
-public record RemoveRemotePopup(RemoteName remote, int branches, int following, boolean base) implements Popup {
+public record RemoveRemotePopup(RemoteName remote, boolean configured, int branches, int following, boolean base)
+        implements Popup {
 
     /**
      * Asking to remove {@code remote} of {@code repo}, with what goes with it as far as it was read.
@@ -30,7 +33,11 @@ public record RemoveRemotePopup(RemoteName remote, int branches, int following, 
                 .map(all -> all.count(branch -> follows(branch, remote)))
                 .getOrElse(0);
         return new RemoveRemotePopup(
-                remote, branches, following, repo.remoteSetup().base().contains(remote));
+                remote,
+                repo.remoteSetup().configured(remote),
+                branches,
+                following,
+                repo.remoteSetup().base().contains(remote));
     }
 
     /**

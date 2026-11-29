@@ -87,9 +87,11 @@ class RemotesUpdateTest {
 
     @Test
     void theRemoteOpenClosesOnceRemovedAndStaysWhenAnotherIs() {
-        Model removed = Update.update(opened(ORIGIN), new RemotesMsg.Changed(new RemoveRemoteCmd(ORIGIN), List.empty()))
+        Model removed = Update.update(
+                        opened(ORIGIN), new RemotesMsg.Changed(new RemoveRemoteCmd(ORIGIN, true), List.empty()))
                 .model();
-        Model other = Update.update(opened(ORIGIN), new RemotesMsg.Changed(new RemoveRemoteCmd(UPSTREAM), List.empty()))
+        Model other = Update.update(
+                        opened(ORIGIN), new RemotesMsg.Changed(new RemoveRemoteCmd(UPSTREAM, true), List.empty()))
                 .model();
 
         assertEquals(Option.none(), open(removed));
@@ -99,7 +101,7 @@ class RemotesUpdateTest {
     @Test
     void changingARemoteChangesWhatTheForgesReadButFetchingItDoesNot() {
         assertTrue(new AddRemoteCmd(ORIGIN, new RemoteUrl("https://example.com/a.git")).changesForge());
-        assertTrue(new RemoveRemoteCmd(ORIGIN).changesForge());
+        assertTrue(new RemoveRemoteCmd(ORIGIN, true).changesForge());
         assertFalse(new FetchRemoteCmd(ORIGIN).changesForge());
     }
 }

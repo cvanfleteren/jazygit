@@ -79,6 +79,14 @@ public record RemoteSetup(
     }
 
     /**
+     * Whether a {@code remote.<name>} section configures {@code remote}; one only its remote-tracking branches name
+     * is what is left of a remote whose configuration went, which git does not know as a remote any more.
+     */
+    public boolean configured(RemoteName remote) {
+        return addresses.containsKey(remote);
+    }
+
+    /**
      * Where {@code remote} is, as far as its configuration says.
      */
     public RemoteAddress address(RemoteName remote) {
