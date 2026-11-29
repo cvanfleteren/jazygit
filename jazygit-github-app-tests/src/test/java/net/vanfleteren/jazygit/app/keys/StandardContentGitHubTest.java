@@ -68,6 +68,7 @@ class StandardContentGitHubTest {
                         "PullRequestSource",
                         "BuildsScreenSource",
                         "TagSource",
+                        "RemoteSource",
                         "CommitFilesSource",
                         "UnchangedSource",
                         "FileDiffsSource",

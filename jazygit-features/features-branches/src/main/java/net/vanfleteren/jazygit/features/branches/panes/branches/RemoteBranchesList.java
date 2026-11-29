@@ -24,7 +24,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PaneKeys;
 
 /**
- * The remote-tracking branches. Space checks out the highlighted remote branch, n starts a new branch at it. A remote
+ * The remote-tracking branches of the remote opened in the remotes tab (ADR 218). Space checks out the highlighted remote branch, n starts a new branch at it. A remote
  * branch that a local branch follows is dimmed. A remote branch shows its badges, like a local branch (ADR 167).
  */
 class RemoteBranchesList implements BranchesTabList {
@@ -84,8 +84,7 @@ class RemoteBranchesList implements BranchesTabList {
      * the time.
      */
     static List<ShownTime> shownTimes(Model model, BranchBadges badges) {
-        return model.repo()
-                .remoteBranches()
+        return opened(model)
                 .toOption()
                 .toList()
                 .flatMap(read -> read.map(ref ->
@@ -96,7 +95,7 @@ class RemoteBranchesList implements BranchesTabList {
     public Panel render(Model model, boolean focused, boolean active, Line title) {
         Function<BranchRef, Option<String>> spinnerOf = BranchSegs.spinners(model, clock.instant());
         return list.render(
-                model.repo().remoteBranches(),
+                opened(model),
                 refs -> refs.map(ref -> row(
                         ref,
                         Duration.between(ref.tipTime(), model.now()),
@@ -106,6 +105,16 @@ class RemoteBranchesList implements BranchesTabList {
                 focused,
                 active,
                 title);
+    }
+
+    /**
+     * The remote-tracking branches of the remote {@code model} has open; none while none is.
+     */
+    static Loadable<List<RemoteRef>> opened(Model model) {
+        Option<RemoteName> open = model.repoView().branches().remote();
+        return model.repo()
+                .remoteBranches()
+                .map(refs -> refs.filter(ref -> open.contains(ref.branch().remote())));
     }
 
     @Override

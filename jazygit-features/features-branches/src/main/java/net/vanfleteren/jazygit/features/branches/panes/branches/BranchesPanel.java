@@ -35,14 +35,14 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PaneKeys;
 
 /**
  * Left-side pane with tabs (ADR 185), one shown at a time: its own three lists, the
- * {@link LocalBranchesList local branches}, the {@link RemoteBranchesList remote-tracking ones} and the
- * {@link WorktreesList worktrees}, and after them those the features add ({@link BranchesPane#TABS}). {@code [} and
+ * {@link LocalBranchesList local branches}, the {@link RemotesList remotes} and the {@link WorktreesList worktrees}, and after them those the features add ({@link BranchesPane#TABS}). {@code [} and
  * {@code ]} go through them, in the same pane, so the focus moves through it as one; clicking the name of a tab in the
  * title shows that tab. Which it shows is kept in the model ({@link RepoView#tabs}), as for any pane with tabs.
  * <p>
  * While a divergence is open, it is listed in place of the local branches, by a {@link DivergenceList}; Escape goes
  * back to the branches. So it does from the commits of a branch, which Enter on a branch lists in place of the
- * branches, by a {@link BranchCommitsList}. Showing another tab closes either.
+ * branches, by a {@link BranchCommitsList}. Enter on a remote lists its {@link RemoteBranchesList remote-tracking
+ * branches} in place of the remotes, until Escape (ADR 218). Showing another tab closes them all.
  */
 public class BranchesPanel implements LeftPane {
 
@@ -56,6 +56,7 @@ public class BranchesPanel implements LeftPane {
     private static final List<BranchesTab> OWN = List.of(BranchesTab.values());
 
     private final LocalBranchesList localList;
+    private final RemotesList remotesList;
     private final RemoteBranchesList remoteList;
     private final WorktreesList worktreeList;
     private final DivergenceList divergenceList;
@@ -133,6 +134,7 @@ public class BranchesPanel implements LeftPane {
         // Only the list shown is rendered, that of the tab, or the divergence or the commits of a branch in its place,
         // so only it gets keys: TamboUI routes them to the elements of the last frame.
         localList = new LocalBranchesList(ID, dispatch, clock, highlights, badges, groups, hosted);
+        remotesList = new RemotesList(ID, dispatch, highlights, hosted);
         remoteList = new RemoteBranchesList(ID, dispatch, clock, highlights, badges, hosted);
         worktreeList = new WorktreesList(ID, dispatch, highlights, hosted);
         divergenceList = new DivergenceList(ID, dispatch, highlights, hosted);
@@ -153,7 +155,7 @@ public class BranchesPanel implements LeftPane {
         return Messages.get(
                 switch (tab) {
                     case LOCAL -> "panel.branches.title";
-                    case REMOTE -> "panel.remoteBranches.title";
+                    case REMOTE -> "panel.remotes.title";
                     case WORKTREES -> "panel.worktrees.title";
                 });
     }
@@ -208,7 +210,7 @@ public class BranchesPanel implements LeftPane {
         Line title = TabTitles.line(names, showing.tabs().indexOf(showing.shown()));
         Panel panel = addedShown
                 .map(tab -> addedPanel(tab, focused, active, title))
-                .getOrElse(() -> list(BranchesTab.of(showing.shown()).getOrElse(BranchesTab.LOCAL))
+                .getOrElse(() -> list(model, BranchesTab.of(showing.shown()).getOrElse(BranchesTab.LOCAL))
                         .render(model, focused, active, title));
         return panel.onMouseEvent(event -> TabTitles.clicked(
                 panel.renderedArea(),
@@ -254,17 +256,18 @@ public class BranchesPanel implements LeftPane {
     public Option<Followed> followed(Model model) {
         return model.repoView()
                 .branchesTab()
-                .map(tab -> list(tab).followed(model))
+                .map(tab -> list(model, tab).followed(model))
                 .getOrElse(() -> Option.of(new Followed.WorkingTree()));
     }
 
     /**
-     * The list {@code tab} shows.
+     * The list {@code tab} shows in {@code model}: for the remotes, the branches of the one open, else the remotes
+     * (ADR 218).
      */
-    private BranchesTabList list(BranchesTab tab) {
+    private BranchesTabList list(Model model, BranchesTab tab) {
         return switch (tab) {
             case LOCAL -> localList;
-            case REMOTE -> remoteList;
+            case REMOTE -> model.repoView().branches().remote().isDefined() ? remoteList : remotesList;
             case WORKTREES -> worktreeList;
         };
     }
@@ -306,7 +309,9 @@ public class BranchesPanel implements LeftPane {
                         .keySet()
                         .exists(ref -> tab.contains(BranchesTab.LOCAL)
                                 ? ref instanceof BranchRef.Local
-                                : tab.contains(BranchesTab.REMOTE) && ref instanceof BranchRef.Remote);
+                                : tab.contains(BranchesTab.REMOTE)
+                                        && ref instanceof BranchRef.Remote(var remote)
+                                        && model.repoView().branches().remote().contains(remote.remote()));
     }
 
     /**
@@ -343,7 +348,7 @@ public class BranchesPanel implements LeftPane {
 
     // A row without a log says so, rather than leaving the log of the row highlighted before.
     private Option<Msg> tabSelectionChange(Model model, BranchesTab shown) {
-        BranchesTabList tab = list(shown);
+        BranchesTabList tab = list(model, shown);
         return PaneKeys.selectionChange(
                         tab.selectedRef(), model.repoView().preview().branchLog(), SelectionMsg.BranchSelected::new)
                 .orElse(() -> tab.noLog()

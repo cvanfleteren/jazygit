@@ -43,6 +43,37 @@ public interface Remotes {
      */
     Either<GitError, Map<RemoteName, String>> setting(String key);
 
+    // Changing the remotes, as git remote does (ADR 218).
+
+    /**
+     * Adds the remote {@code name}, fetched from and pushed to at {@code url}, and fetches it, as the user asked for
+     * it ({@link #fetchNow}). A failed fetch leaves the remote added, and fails with the commands run.
+     */
+    Either<GitFailure, List<ExecutedCommand>> add(RemoteName name, RemoteUrl url);
+
+    /**
+     * Renames the remote {@code from} to {@code to}: git moves its remote-tracking branches, and the local branches
+     * that follow one of them follow it under its new name.
+     */
+    Either<GitFailure, List<ExecutedCommand>> rename(RemoteName from, RemoteName to);
+
+    /**
+     * Points the remote {@code name} at {@code url}, which it is then fetched from; a push URL of its own stays.
+     */
+    Either<GitFailure, List<ExecutedCommand>> setUrl(RemoteName name, RemoteUrl url);
+
+    /**
+     * Removes the remote {@code name}: its remote-tracking branches go, and the local branches that followed one of
+     * them follow nothing.
+     */
+    Either<GitFailure, List<ExecutedCommand>> remove(RemoteName name);
+
+    /**
+     * Deletes the remote-tracking branches of {@code name}, a remote no configuration names any more, which
+     * {@link #remove} refuses: what is left of it once its {@code remote.<name>} section went.
+     */
+    Either<GitFailure, List<ExecutedCommand>> removeLeftovers(RemoteName name);
+
     // Pushing branches, as git push does.
 
     /**
@@ -95,6 +126,12 @@ public interface Remotes {
      * It never asks for credentials or passphrases: what would need them fails.
      */
     Either<GitFailure, Boolean> fetch(RemoteName remote);
+
+    /**
+     * Fetches from {@code remote}, pruning as {@link #fetch} does, as the user asked for it: ssh may ask the user for
+     * a passphrase or about an unknown host, as for a push (ADR 218).
+     */
+    Either<GitFailure, List<ExecutedCommand>> fetchNow(RemoteName remote);
 
     /**
      * Fetches only {@code branches} from {@code remote}, each into its remote-tracking branch, whatever the fetch

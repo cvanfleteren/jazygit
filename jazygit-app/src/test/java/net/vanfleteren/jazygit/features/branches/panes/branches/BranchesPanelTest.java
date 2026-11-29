@@ -17,6 +17,10 @@ import net.vanfleteren.jazygit.features.branches.branch.newbranch.NewBranchMsg;
 import net.vanfleteren.jazygit.features.branches.branch.pull.PullCmd;
 import net.vanfleteren.jazygit.features.branches.branch.push.PushCmd;
 import net.vanfleteren.jazygit.features.branches.branch.upstream.UpstreamMsg;
+import net.vanfleteren.jazygit.features.branches.remote.RemotesMsg;
+import net.vanfleteren.jazygit.features.branches.remote.edit.EditRemoteMsg;
+import net.vanfleteren.jazygit.features.branches.remote.fetch.FetchRemoteMsg;
+import net.vanfleteren.jazygit.features.branches.remote.remove.RemoveRemoteMsg;
 import net.vanfleteren.jazygit.features.branches.worktree.WorktreePopup;
 import net.vanfleteren.jazygit.features.branches.worktree.add.AddWorktreeMsg;
 import net.vanfleteren.jazygit.features.branches.worktree.remove.RemoveWorktreeMsg;
@@ -68,8 +72,25 @@ class BranchesPanelTest {
                                 false)))));
     }
 
+    private static final RemoteName ORIGIN = new RemoteName("origin");
+    private static final RemoteName UPSTREAM = new RemoteName("upstream");
+
+    /**
+     * {@code model} with the remotes tab open on {@code remote}, which lists its branches.
+     */
+    private static Model opened(Model model, RemoteName remote) {
+        return model.mapRepoView(repoView -> repoView.mapBranches(branches -> branches.withRemote(Option.of(remote))));
+    }
+
     private static Model withRemotes(Model model) {
         return model.mapRepoView(repoView -> repoView.withBranchesTab(BranchesTab.REMOTE))
+                .mapRepo(repo -> repo.withRemoteSetup(new RemoteSetup(
+                        Option.of(ORIGIN),
+                        Option.none(),
+                        io.vavr.collection.HashMap.empty(),
+                        io.vavr.collection.HashSet.of(ORIGIN, UPSTREAM),
+                        io.vavr.collection.HashMap.of(
+                                ORIGIN, RemoteAddress.of(new RemoteUrl("https://example.com/me/app.git"))))))
                 .mapRepo(repo -> repo.withRemoteBranches(new Loadable.Loaded<>(List.of(
                         new RemoteRef(
                                 new RemoteBranch("origin", new BranchName("feature")),
@@ -483,8 +504,28 @@ class BranchesPanelTest {
     }
 
     @Test
-    void theRemoteTabListsTheRemoteBranchesUnderItsOwnTitle() throws Exception {
-        Model remote = withRemotes(before);
+    void theRemoteTabListsTheRemotesWithTheirUrls() throws Exception {
+        Model remotes = withRemotes(before);
+        try (ToolkitTestRunner testRunner =
+                ToolkitTestRunner.runTest(() -> panel.render(remotes, Scopes.BRANCHES.pane()))) {
+            String screen = RenderedText.ofLarge(testRunner, () -> panel.render(remotes, Scopes.BRANCHES.pane()));
+            SettledPilot.of(testRunner).quit();
+
+            assertTrue(screen.contains("Branches │ Remotes"), screen);
+            assertTrue(screen.contains("origin"), screen);
+            assertTrue(screen.contains("https://example.com/me/app.git"), screen);
+            assertTrue(screen.contains("upstream"), screen);
+            assertTrue(screen.contains("(no URL)"), screen);
+            assertFalse(screen.contains("origin/feature"), screen);
+        }
+        assertEquals(
+                Option.of(new SelectionMsg.NoLogSelected(new NoLog.Remote(ORIGIN))), panel.selectionChange(remotes));
+        assertEquals(List.empty(), BranchesPanel.shownTimes(remotes));
+    }
+
+    @Test
+    void anOpenRemoteListsOnlyItsOwnBranchesUnderTheTabs() throws Exception {
+        Model remote = opened(withRemotes(before), ORIGIN);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(remote, Scopes.BRANCHES.pane()))) {
             String screen = RenderedText.of(testRunner, () -> panel.render(remote, Scopes.BRANCHES.pane()));
@@ -492,7 +533,7 @@ class BranchesPanelTest {
 
             assertTrue(screen.contains("Branches │ Remotes"), screen);
             assertTrue(screen.contains("origin/feature"), screen);
-            assertTrue(screen.contains("upstream/main"), screen);
+            assertFalse(screen.contains("upstream/main"), screen);
             assertFalse(screen.contains(" old"), screen);
         }
         assertEquals(
@@ -502,12 +543,24 @@ class BranchesPanelTest {
     }
 
     @Test
-    void clickingARemoteBranchHighlightsIt() throws Exception {
+    void clickingARemoteHighlightsIt() throws Exception {
         Model remote = withRemotes(before);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(remote, Scopes.BRANCHES.pane()))) {
-            // The title, origin/feature on two lines, then upstream/main.
+            // The title, origin and its URL on two lines, then upstream.
             SettledPilot.of(testRunner).mousePress(MouseButton.LEFT, 5, 3);
+            SettledPilot.of(testRunner).quit();
+        }
+        assertEquals(
+                Option.of(new SelectionMsg.NoLogSelected(new NoLog.Remote(UPSTREAM))), panel.selectionChange(remote));
+    }
+
+    @Test
+    void clickingARemoteBranchHighlightsIt() throws Exception {
+        Model remote = opened(withRemotes(before), UPSTREAM);
+        try (ToolkitTestRunner testRunner =
+                ToolkitTestRunner.runTest(() -> panel.render(remote, Scopes.BRANCHES.pane()))) {
+            SettledPilot.of(testRunner).mousePress(MouseButton.LEFT, 5, 1);
             SettledPilot.of(testRunner).quit();
         }
         assertEquals(
@@ -594,9 +647,25 @@ class BranchesPanelTest {
     }
 
     @Test
-    void theRemoteTabSaysWhenThereAreNoRemoteBranches() throws Exception {
+    void theRemoteTabSaysHowToAddARemoteWhenThereIsNone() throws Exception {
         Model none = before.mapRepoView(repoView -> repoView.withBranchesTab(BranchesTab.REMOTE))
-                .mapRepo(repo -> repo.withRemoteBranches(new Loadable.Loaded<>(List.empty())));
+                .mapRepo(repo ->
+                        repo.withRemoteSetup(RemoteSetup.NONE).withRemoteBranches(new Loadable.Loaded<>(List.empty())));
+        try (ToolkitTestRunner testRunner =
+                ToolkitTestRunner.runTest(() -> panel.render(none, Scopes.BRANCHES.pane()))) {
+            String screen = RenderedText.of(testRunner, () -> panel.render(none, Scopes.BRANCHES.pane()));
+            SettledPilot.of(testRunner).quit();
+
+            assertTrue(screen.contains("No remotes: n adds one"), screen);
+        }
+        assertEquals(Option.none(), panel.selectionChange(none));
+    }
+
+    @Test
+    void anOpenRemoteSaysWhenItHasNoBranches() throws Exception {
+        Model none = opened(
+                withRemotes(before).mapRepo(repo -> repo.withRemoteBranches(new Loadable.Loaded<>(List.empty()))),
+                ORIGIN);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(none, Scopes.BRANCHES.pane()))) {
             String screen = RenderedText.of(testRunner, () -> panel.render(none, Scopes.BRANCHES.pane()));
@@ -608,10 +677,56 @@ class BranchesPanelTest {
     }
 
     @Test
+    void onTheRemotesTheirKeysActOnTheHighlightedOne() throws Exception {
+        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        BranchesPanel panel = new BranchesPanel(dispatched::add);
+        Model remotes = withRemotes(before);
+        try (ToolkitTestRunner testRunner =
+                ToolkitTestRunner.runTest(() -> panel.render(remotes, Scopes.BRANCHES.pane()))) {
+            SettledPilot.focus(testRunner, Scopes.BRANCHES.id());
+            RenderedText.of(testRunner, () -> panel.render(remotes, Scopes.BRANCHES.pane()));
+            SettledPilot.of(testRunner).press(KeyCode.DOWN);
+            SettledPilot.of(testRunner).press(KeyCode.ENTER);
+            SettledPilot.of(testRunner).press('n');
+            SettledPilot.of(testRunner).press('e');
+            SettledPilot.of(testRunner).press('d');
+            SettledPilot.of(testRunner).press('f');
+            SettledPilot.of(testRunner).pause();
+            SettledPilot.of(testRunner).quit();
+        }
+
+        assertEquals(
+                java.util.List.of(
+                        new RemotesMsg.Opened(UPSTREAM),
+                        new EditRemoteMsg.AddRequested(),
+                        new EditRemoteMsg.EditRequested(UPSTREAM),
+                        new RemoveRemoteMsg.Requested(UPSTREAM),
+                        new FetchRemoteMsg.Requested(UPSTREAM)),
+                dispatched);
+    }
+
+    @Test
+    void escapeOnAnOpenRemoteGoesBackToTheRemotes() throws Exception {
+        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        BranchesPanel panel = new BranchesPanel(dispatched::add);
+        Model remote = opened(withRemotes(before), ORIGIN);
+        try (ToolkitTestRunner testRunner =
+                ToolkitTestRunner.runTest(() -> panel.render(remote, Scopes.BRANCHES.pane()))) {
+            SettledPilot.focus(testRunner, Scopes.BRANCHES.id());
+            RenderedText.of(testRunner, () -> panel.render(remote, Scopes.BRANCHES.pane()));
+            SettledPilot.of(testRunner).press(KeyCode.ESCAPE);
+            SettledPilot.of(testRunner).pause();
+            SettledPilot.of(testRunner).quit();
+        }
+
+        assertEquals(java.util.List.of(new RemotesMsg.Closed()), dispatched);
+    }
+
+    @Test
     void onTheRemoteTabSpaceChecksOutTheHighlightedRemoteBranchAndTheBracketsSwitchBack() throws Exception {
         java.util.List<Msg> dispatched = new java.util.ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
-        Model remote = withRemotes(before);
+        Model remote = opened(withRemotes(before), UPSTREAM);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(remote, Scopes.BRANCHES.pane()))) {
             SettledPilot.focus(testRunner, Scopes.BRANCHES.id());
@@ -734,7 +849,7 @@ class BranchesPanelTest {
     void enterOnABranchOpensItsCommitsOnTheLocalAndTheRemoteTab() throws Exception {
         java.util.List<Msg> dispatched = new java.util.ArrayList<>();
         BranchesPanel sending = new BranchesPanel(dispatched::add);
-        Model remotes = withRemotes(before);
+        Model remotes = opened(withRemotes(before), ORIGIN);
         for (Model shown : List.of(before, remotes)) {
             try (ToolkitTestRunner testRunner =
                     ToolkitTestRunner.runTest(() -> sending.render(shown, Scopes.BRANCHES.pane()))) {

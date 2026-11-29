@@ -12,7 +12,12 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 public final class BranchesTabAction {
 
     public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> List.of(
-                    Scopes.BRANCHES, Scopes.REMOTE_BRANCHES, Scopes.DIVERGENCE, Scopes.BRANCH_COMMITS, Scopes.WORKTREES)
+                    Scopes.BRANCHES,
+                    Scopes.REMOTES,
+                    Scopes.REMOTE_BRANCHES,
+                    Scopes.DIVERGENCE,
+                    Scopes.BRANCH_COMMITS,
+                    Scopes.WORKTREES)
             .foldLeft(keys, (added, scope) -> added.host(scope, Scopes.PANE_TABS)));
 
     private BranchesTabAction() {}

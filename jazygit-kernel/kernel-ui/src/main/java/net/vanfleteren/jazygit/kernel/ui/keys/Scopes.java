@@ -36,7 +36,11 @@ public final class Scopes {
      */
     public static final Scope<BranchName> BRANCHES = new Scope<>("branches", "panel.branches.title");
     /**
-     * The selected remote-tracking branch.
+     * The selected remote, in the remotes tab of the branches pane before one is opened (ADR 218).
+     */
+    public static final Scope<RemoteName> REMOTES = new Scope<>("remotes", "panel.remotes.title");
+    /**
+     * The selected remote-tracking branch, of the remote opened in the remotes tab.
      */
     public static final Scope<RemoteBranch> REMOTE_BRANCHES =
             new Scope<>("remoteBranches", "panel.remoteBranches.title");
