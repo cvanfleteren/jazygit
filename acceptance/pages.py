@@ -223,7 +223,7 @@ class Jazygit:
         """Waits for the field with this title, replaces its text with text, and confirms it."""
         self.app.wait_for(title)
         self.app.press("ctrl+e", "ctrl+u")
-        self.app.type(text)
+        self.app.paste(text)
         self.app.press("enter")
 
 
@@ -335,7 +335,7 @@ class FilesPane:
             self.app.press(self.STASH_MODES[mode])
             self.app.wait_for("name (optional)")
             if name is not None:
-                self.app.type(name)
+                self.app.paste(name)
             self.app.press("enter")
 
         self.ui.changing_repo("the changes to be stashed", keys)
@@ -351,12 +351,12 @@ class FilesPane:
             if nothing_staged:
                 self.ui.confirm("Stage all files?")
             self.app.wait_for("Commit summary")
-            self.app.type(summary)
+            self.app.paste(summary)
             if description is None:
                 self.app.press("enter")
             else:
                 self.app.press("tab")
-                self.app.type(description)
+                self.app.paste(description)
                 self.app.press("ctrl+s")
 
         # Staging first changes the repository already, before the commit even starts: it is done once it made one.

@@ -337,6 +337,19 @@ class App:
         self.check_running()
         self.process.send(text)
 
+    # The private mode a terminal brackets pastes in once the app turned it on, as pyte keeps it.
+    BRACKETED_PASTE = 2004 << 5
+
+    def paste(self, text: str):
+        """Pastes text into the field with the focus, as a terminal does: bracketed, as one event, while the app has
+        bracketed paste on, else as keys. The app handles one event for it instead of a key and a frame per letter."""
+        self.pump()
+        if self.BRACKETED_PASTE in self.screen.mode:
+            self.check_running()
+            self.process.send(f"\x1b[200~{text}\x1b[201~")
+        else:
+            self.type(text)
+
     def wait_for(self, text: str, timeout=TIMEOUT):
         """Waits until text shows anywhere on the screen."""
         self.eventually(lambda: text in self.text(), f"{text!r} on screen", timeout)
