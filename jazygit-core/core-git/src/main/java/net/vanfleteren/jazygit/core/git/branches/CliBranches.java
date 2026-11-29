@@ -437,7 +437,8 @@ public final class CliBranches implements Branches {
                             BaseRemote.of(preferred, config.checkoutDefault(), remotes),
                             config.pushDefault(),
                             config.pushRemotes(),
-                            remotes);
+                            remotes,
+                            config.addresses());
                     return new AllBranches(branches(refs, created, inUse, setup).sorted(order), remote, setup);
                 });
     }

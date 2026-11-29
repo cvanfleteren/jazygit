@@ -78,7 +78,7 @@ class BaseRemoteParseTest {
 
     @Test
     void theCheckoutDefaultRemoteIsTheBaseWhenNoForgeSaysOtherwise() {
-        RemoteConfig config = new RemoteConfig(HashSet.empty(), Option.of(UPSTREAM), Option.none(), HashMap.empty());
+        RemoteConfig config = new RemoteConfig(HashMap.empty(), Option.of(UPSTREAM), Option.none(), HashMap.empty());
 
         assertEquals(
                 Option.of(UPSTREAM), read(FORK, config, Option.none()).setup().base());
@@ -102,7 +102,8 @@ class BaseRemoteParseTest {
 
     @Test
     void aConfiguredRemoteWithoutRefsIsStillTheOnlyRemote() {
-        RemoteConfig config = new RemoteConfig(HashSet.of(GITHUB), Option.none(), Option.none(), HashMap.empty());
+        RemoteConfig config = new RemoteConfig(
+                HashMap.of(GITHUB, RemoteAddress.UNKNOWN), Option.none(), Option.none(), HashMap.empty());
 
         Branch feature = read(local("feature"), config, Option.none()).local().head();
 
@@ -112,7 +113,7 @@ class BaseRemoteParseTest {
     @Test
     void aBranchWithoutAnUpstreamIsPushedToItsPushRemoteThenThePushDefaultThenTheBase() {
         RemoteConfig config = new RemoteConfig(
-                HashSet.of(ORIGIN, UPSTREAM),
+                HashMap.of(ORIGIN, RemoteAddress.UNKNOWN, UPSTREAM, RemoteAddress.UNKNOWN),
                 Option.none(),
                 Option.of(UPSTREAM),
                 HashMap.of(new BranchName("mine"), ORIGIN));

@@ -43,6 +43,26 @@ public interface StubRemotes extends Remotes {
     }
 
     @Override
+    default Either<GitFailure, List<ExecutedCommand>> add(RemoteName name, RemoteUrl url) {
+        return ran();
+    }
+
+    @Override
+    default Either<GitFailure, List<ExecutedCommand>> rename(RemoteName from, RemoteName to) {
+        return ran();
+    }
+
+    @Override
+    default Either<GitFailure, List<ExecutedCommand>> setUrl(RemoteName name, RemoteUrl url) {
+        return ran();
+    }
+
+    @Override
+    default Either<GitFailure, List<ExecutedCommand>> remove(RemoteName name) {
+        return ran();
+    }
+
+    @Override
     default Either<GitFailure, List<ExecutedCommand>> push(BranchName branch, RemoteBranch upstream, PushMode mode) {
         return ran();
     }
@@ -76,6 +96,11 @@ public interface StubRemotes extends Remotes {
     // A fetch changes what the stub has, as far as anything can tell.
     default Either<GitFailure, Boolean> fetch(RemoteName remote) {
         return Either.right(true);
+    }
+
+    @Override
+    default Either<GitFailure, List<ExecutedCommand>> fetchNow(RemoteName remote) {
+        return ran();
     }
 
     @Override

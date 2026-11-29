@@ -2,6 +2,7 @@ package net.vanfleteren.jazygit.core.repo;
 
 import io.vavr.collection.HashMap;
 import io.vavr.collection.HashSet;
+import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.collection.Set;
 import io.vavr.control.Option;
@@ -13,12 +14,14 @@ import io.vavr.control.Option;
  * @param pushDefault {@code remote.pushDefault}
  * @param pushRemotes {@code branch.<name>.pushRemote}, by the branch
  * @param remotes     the remotes of the repository
+ * @param addresses   where each remote its configuration names is, by its name (ADR 218)
  */
 public record RemoteSetup(
         Option<RemoteName> base,
         Option<RemoteName> pushDefault,
         Map<BranchName, RemoteName> pushRemotes,
-        Set<RemoteName> remotes) {
+        Set<RemoteName> remotes,
+        Map<RemoteName, RemoteAddress> addresses) {
 
     /**
      * No remote at all, as before the branches are read.
@@ -30,6 +33,17 @@ public record RemoteSetup(
      * A repository whose only configuration is the remote {@code origin}.
      */
     public static final RemoteSetup ORIGIN = of(RemoteBranch.DEFAULT_REMOTE);
+
+    /**
+     * The remotes {@code remotes}, at no address known.
+     */
+    public RemoteSetup(
+            Option<RemoteName> base,
+            Option<RemoteName> pushDefault,
+            Map<BranchName, RemoteName> pushRemotes,
+            Set<RemoteName> remotes) {
+        this(base, pushDefault, pushRemotes, remotes, HashMap.empty());
+    }
 
     /**
      * A repository whose base remote is {@code base} and that sets nothing else.
@@ -55,5 +69,19 @@ public record RemoteSetup(
         return pushDefault
                 .orElse(() -> Option.of(RemoteBranch.DEFAULT_REMOTE).filter(remotes::contains))
                 .orElse(() -> base);
+    }
+
+    /**
+     * The remotes, by name, as git lists them.
+     */
+    public List<RemoteName> listed() {
+        return remotes.toList().sorted();
+    }
+
+    /**
+     * Where {@code remote} is, as far as its configuration says.
+     */
+    public RemoteAddress address(RemoteName remote) {
+        return addresses.get(remote).getOrElse(RemoteAddress.UNKNOWN);
     }
 }

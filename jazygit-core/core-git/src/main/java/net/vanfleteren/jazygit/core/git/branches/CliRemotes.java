@@ -155,6 +155,40 @@ public final class CliRemotes implements Remotes {
     }
 
     /**
+     * Runs {@code git remote add -- <name> <url>}, then fetches it as {@link #fetchNow} does: the {@code --} keeps a
+     * URL that starts with {@code -} from being taken for an option (ADR 40).
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> add(RemoteName name, RemoteUrl url) {
+        return GitProcess.log(worktree, git("remote", "add", "--", GitArgs.remote(name), url.value()))
+                .flatMap(added -> fetchNow(name).map(added::appendAll).mapLeft(failure -> failure.after(added)));
+    }
+
+    /**
+     * Runs {@code git remote rename -- <from> <to>}.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> rename(RemoteName from, RemoteName to) {
+        return GitProcess.log(worktree, git("remote", "rename", "--", GitArgs.remote(from), GitArgs.remote(to)));
+    }
+
+    /**
+     * Runs {@code git remote set-url -- <name> <url>}.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> setUrl(RemoteName name, RemoteUrl url) {
+        return GitProcess.log(worktree, git("remote", "set-url", "--", GitArgs.remote(name), url.value()));
+    }
+
+    /**
+     * Runs {@code git remote remove -- <name>}.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> remove(RemoteName name) {
+        return GitProcess.log(worktree, git("remote", "remove", "--", GitArgs.remote(name)));
+    }
+
+    /**
      * The URL of each remote, by its name. Only looked up, so not logged.
      */
     static Either<GitError, Map<RemoteName, RemoteUrl>> remoteUrls(Path worktree) {
@@ -337,6 +371,16 @@ public final class CliRemotes implements Remotes {
                 .flatMap(fetch -> GitProcess.run(worktree, fetch))
                 .mapLeft(CliRemotes::refusedKey)
                 .map(fetched -> !fetched.stdout().isBlank());
+    }
+
+    /**
+     * Runs the fetch of {@link #fetch(RemoteName)} as one operation the user started, logged, where ssh may ask.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> fetchNow(RemoteName remote) {
+        return prunes(worktree, remote)
+                .mapLeft(error -> new GitFailure(error, List.empty()))
+                .flatMap(prune -> talking(git(fetchArguments(remote, prune))));
     }
 
     static List<String> fetchArguments(RemoteName remote, boolean prune) {

@@ -1,26 +1,27 @@
 package net.vanfleteren.jazygit.core.git.branches;
 
 import io.vavr.collection.HashMap;
-import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.collection.Set;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.process.GitOutput;
 import net.vanfleteren.jazygit.core.repo.BranchName;
+import net.vanfleteren.jazygit.core.repo.RemoteAddress;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
+import net.vanfleteren.jazygit.core.repo.RemoteUrl;
 
 /**
  * What the git configuration says of the remotes of a repository, as far as the base remote and where a branch is
  * pushed go by it (ADR 215).
  *
- * @param remotes         the remotes it configures
+ * @param addresses       where each remote it configures is, by its name (ADR 218)
  * @param checkoutDefault {@code checkout.defaultRemote}
  * @param pushDefault     {@code remote.pushDefault}
  * @param pushRemotes     {@code branch.<name>.pushRemote}, by the branch
  */
 record RemoteConfig(
-        Set<RemoteName> remotes,
+        Map<RemoteName, RemoteAddress> addresses,
         Option<RemoteName> checkoutDefault,
         Option<RemoteName> pushDefault,
         Map<BranchName, RemoteName> pushRemotes) {
@@ -28,7 +29,7 @@ record RemoteConfig(
     /**
      * Nothing configured.
      */
-    static final RemoteConfig NONE = new RemoteConfig(HashSet.empty(), Option.none(), Option.none(), HashMap.empty());
+    static final RemoteConfig NONE = new RemoteConfig(HashMap.empty(), Option.none(), Option.none(), HashMap.empty());
 
     /**
      * The keys it reads, as {@code git config --get-regexp} matches them: git prints the section and the key in lower
@@ -48,10 +49,41 @@ record RemoteConfig(
     static RemoteConfig parse(String raw) {
         List<Line> lines = GitOutput.nonBlankLines(raw).map(Line::of);
         return new RemoteConfig(
-                lines.flatMap(RemoteConfig::remote).toSet(),
+                addresses(lines),
                 value(lines, "checkout.defaultremote"),
                 value(lines, "remote.pushdefault"),
                 lines.flatMap(RemoteConfig::pushRemote).toMap(PushRemote::branch, PushRemote::remote));
+    }
+
+    /**
+     * The remotes it configures.
+     */
+    Set<RemoteName> remotes() {
+        return addresses.keySet();
+    }
+
+    /**
+     * Where each remote is: the last of its URLs and of its push URLs, as git reads them.
+     */
+    private static Map<RemoteName, RemoteAddress> addresses(List<Line> lines) {
+        return lines.foldLeft(
+                HashMap.<RemoteName, RemoteAddress>empty(),
+                (found, line) -> remote(line)
+                        .map(remote ->
+                                found.put(remote, address(found.get(remote).getOrElse(RemoteAddress.UNKNOWN), line)))
+                        .getOrElse(found));
+    }
+
+    /**
+     * {@code address}, with the URL or the push URL {@code line} sets.
+     */
+    private static RemoteAddress address(RemoteAddress address, Line line) {
+        Option<RemoteUrl> url = Option.of(line.value().strip())
+                .filter(value -> !value.isEmpty())
+                .map(RemoteUrl::new);
+        return line.key().endsWith(".pushurl")
+                ? new RemoteAddress(address.url(), url.orElse(address.pushUrl()))
+                : new RemoteAddress(url.orElse(address.url()), address.pushUrl());
     }
 
     /**
