@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 class PullCmdTest {
 
     private static final BranchName MAIN = new BranchName("main");
+    private static final ExecutedCommand CONFIG = ExecutedCommand.of("git", "config", "--local", "pull.rebase", "true");
+    private static final ExecutedCommand PULL = ExecutedCommand.of("git", "pull", "--rebase");
     private static final GitError DIVERGED =
             new GitError.CommandFailed("fatal: Need to specify how to reconcile divergent branches.", 128);
 
@@ -57,6 +59,43 @@ class PullCmdTest {
         new PullCmd.Pull(MAIN, PullMode.MERGE).perform(git);
 
         assertEquals(java.util.List.of("save REBASE", "pull REBASE", "pull MERGE"), calls);
+    }
+
+    @Test
+    void theSaveIsLoggedBeforeThePull() {
+        assertEquals(
+                List.of(CONFIG, PULL),
+                new PullCmd.Pull(MAIN, PullMode.REBASE, true)
+                        .perform(savingThenPulling(Either.right(List.of(PULL))))
+                        .get());
+    }
+
+    @Test
+    void aPullThatFailsAfterTheSaveFailsWithBothCommands() {
+        Git git = savingThenPulling(Either.left(new GitFailure(
+                new GitError.CommandFailed("fatal: could not read from remote repository", 128), List.of(PULL))));
+
+        Msg msg = new PullCmd.Pull(MAIN, PullMode.REBASE, true).run(new Env(git));
+
+        OperationMsg.Failed failed = assertInstanceOf(OperationMsg.Failed.class, msg);
+        assertEquals(List.of(CONFIG, PULL), failed.failure().commands());
+    }
+
+    /**
+     * Remotes whose save runs {@link #CONFIG}, and whose pull then ends as {@code pull} says.
+     */
+    private static Git savingThenPulling(Either<GitFailure, List<ExecutedCommand>> pull) {
+        return StubGit.of().withRemotes(new StubRemotes() {
+            @Override
+            public Either<GitFailure, List<ExecutedCommand>> savePullMode(PullMode mode) {
+                return Either.right(List.of(CONFIG));
+            }
+
+            @Override
+            public Either<GitFailure, List<ExecutedCommand>> pull(PullMode mode) {
+                return pull;
+            }
+        });
     }
 
     @Test
