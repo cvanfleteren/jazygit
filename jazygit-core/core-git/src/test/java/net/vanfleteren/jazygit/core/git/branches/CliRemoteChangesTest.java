@@ -141,10 +141,10 @@ class CliRemoteChangesTest {
         assertTrue(remotes(repo).remove(ORIGIN).isLeft());
         remotes(repo).removeLeftovers(ORIGIN).get();
 
-        // Not those of another remote whose name starts with it.
-        assertEquals(
-                "originals/main",
-                git(repo, "branch", "-r", "--format=%(refname:short)").strip());
+        // Not those of another remote whose name starts with it; a newer git also keeps its HEAD.
+        String left = git(repo, "for-each-ref", "--format=%(refname)", "refs/remotes");
+        assertFalse(left.contains("refs/remotes/origin/"), left);
+        assertTrue(left.contains("refs/remotes/originals/main"), left);
     }
 
     @Test

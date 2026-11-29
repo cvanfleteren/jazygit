@@ -61,7 +61,9 @@ def test_editing_a_remote_renames_it_and_points_it_elsewhere(repo, tmp_path, env
     ui.enter_text("Edit remote origin", "upstream")
     ui.enter_text("URL of remote upstream", str(moved.path))
 
-    ui.app.eventually(lambda: repo("remote").split() == ["upstream"], "origin renamed")
+    # Renamed, then pointed elsewhere: two commands, so it waits for the second.
+    ui.app.eventually(lambda: repo("remote", "-v").split()[:2] == ["upstream", str(moved.path)],
+                      "origin renamed and pointed at moved")
     assert repo("config", "remote.upstream.url") == str(moved.path)
     assert repo.remote_branches() == ["upstream/main"]
     assert repo.upstream("main") == "upstream/main"
@@ -115,9 +117,10 @@ def test_d_deletes_what_is_left_of_a_remote_whose_configuration_went(repo, tmp_p
 
     # git knows no such remote: there is nothing to edit.
     ui.app.press("e")
-    ui.app.wait_for("(enter/esc) close")
-    assert "no name or URL to edit" in ui.app.text()
-    ui.app.press("escape")
+    # Said in the error popup and in the command log; the popup goes with Escape.
+    ui.app.wait_for("no name or URL to edit")
+    if "(enter/esc) close" in ui.app.text():
+        ui.app.press("escape")
     ui.app.eventually(lambda: "(enter/esc) close" not in ui.app.text(), "the error closed")
     ui.app.press("d")
     ui.app.wait_for("No configuration names gone any more")
