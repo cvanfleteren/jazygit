@@ -1,13 +1,12 @@
 package net.vanfleteren.jazygit.features.github.stack;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.State;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestStack;
 import net.vanfleteren.jazygit.core.gh.model.StackId;
+import net.vanfleteren.jazygit.core.git.branches.Remotes;
 import net.vanfleteren.jazygit.core.repo.Branch;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
@@ -26,27 +25,27 @@ import net.vanfleteren.jazygit.kernel.state.Model;
  * @param remote   the remote its branches are all pushed to
  * @param branches its open branches, from the bottom up, each with the head of its pull request
  */
-public record StackPush(StackId stack, RemoteName remote, List<Tuple2<Branch, BranchName>> branches) {
+public record StackPush(StackId stack, RemoteName remote, List<Member> branches) {
 
     /**
      * Its local branches, from the bottom up.
      */
     public List<BranchName> local() {
-        return branches.map(branch -> branch._1().name());
+        return branches.map(branch -> branch.branch().name());
     }
 
     /**
      * Each local branch with the branch on {@link #remote} it is pushed to.
      */
-    public List<Tuple2<BranchName, BranchName>> pushed() {
-        return branches.map(branch -> Tuple.of(branch._1().name(), branch._2()));
+    public List<Remotes.Push> pushed() {
+        return branches.map(branch -> new Remotes.Push(branch.branch().name(), branch.head()));
     }
 
     /**
      * Each local branch with the branch on {@link #remote} it is pushed to, as a remote branch.
      */
-    public List<Tuple2<Branch, RemoteBranch>> targets() {
-        return branches.map(branch -> Tuple.of(branch._1(), new RemoteBranch(remote, branch._2())));
+    public List<Target> targets() {
+        return branches.map(branch -> new Target(branch.branch(), new RemoteBranch(remote, branch.head())));
     }
 
     /**
@@ -68,12 +67,12 @@ public record StackPush(StackId stack, RemoteName remote, List<Tuple2<Branch, Br
             return Either.left(
                     new Refused(new StackSubject.OfPullRequest(unnamed.get().number()), StackRefusal.UNKNOWN_BRANCH));
         }
-        List<Tuple2<Branch, BranchName>> branches = open.map(entry -> Tuple.of(
+        List<Member> branches = open.map(entry -> new Member(
                 checkedOut(model, entry).get(),
                 FromGitHub.branch(entry.headBranch().get())));
         Option<RemoteName> remote =
-                branches.headOption().map(branch -> branch._1().pushTarget().remote());
-        Option<Branch> elsewhere = branches.map(Tuple2::_1)
+                branches.headOption().map(branch -> branch.branch().pushTarget().remote());
+        Option<Branch> elsewhere = branches.map(Member::branch)
                 .find(branch -> !remote.contains(branch.pushTarget().remote()));
         if (elsewhere.isDefined()) {
             return Either.left(
@@ -106,4 +105,14 @@ public record StackPush(StackId stack, RemoteName remote, List<Tuple2<Branch, Br
      * @param why    why
      */
     public record Refused(StackSubject branch, StackRefusal why) {}
+
+    /**
+     * An open branch of the stack, with the head of its pull request: the branch on the remote it is pushed to.
+     */
+    public record Member(Branch branch, BranchName head) {}
+
+    /**
+     * An open branch of the stack, with the branch on the remote it is pushed to.
+     */
+    public record Target(Branch branch, RemoteBranch remote) {}
 }

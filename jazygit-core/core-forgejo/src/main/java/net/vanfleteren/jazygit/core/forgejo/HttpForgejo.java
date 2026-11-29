@@ -121,25 +121,25 @@ public final class HttpForgejo implements Forgejo {
      */
     @Override
     public boolean isForgejo(ForgejoRepository repository) {
-        return tells(repository).getOrElse(false);
+        return tells(repository) == Told.FORGEJO;
     }
 
     /**
      * {@inheritDoc} A host that could not be reached, or whose server failed, cannot tell.
      */
     @Override
-    public Option<Boolean> tells(ForgejoRepository repository) {
+    public Told tells(ForgejoRepository repository) {
         Boolean known = forgejo.get(repository.base());
         if (known != null) {
-            return Option.of(known);
+            return Told.of(known);
         }
         Either<ForgejoError, String> version = get(repository, "/api/forgejo/v1/version")
                 .flatMap(body -> VERSION.parse(body).mapLeft(error -> new ForgejoError.Unreadable(error.toString())));
         if (version.isLeft() && passing(version.getLeft())) {
-            return Option.none();
+            return Told.UNKNOWN;
         }
         forgejo.put(repository.base(), version.isRight());
-        return Option.of(version.isRight());
+        return Told.of(version.isRight());
     }
 
     /**

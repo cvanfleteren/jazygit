@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.core.git.branches;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -53,8 +52,8 @@ final class BranchesInUse {
         return HeadFile.gitDir(worktree)
                 .map(own -> own.toAbsolutePath().normalize())
                 .map(own -> worktrees(common(own))
-                        .filter(other -> !other._1.equals(own))
-                        .flatMap(other -> busyWith(other._1).map(branch -> Tuple.of(branch, other._2))))
+                        .filter(other -> !other.gitDir().equals(own))
+                        .flatMap(other -> busyWith(other.gitDir()).map(branch -> Tuple.of(branch, other.root()))))
                 .map(HashMap::ofEntries)
                 .getOrElse(HashMap.empty());
     }
@@ -73,11 +72,11 @@ final class BranchesInUse {
      * The git directory and the root of each worktree of the repository whose common git directory is {@code common}:
      * the main one, unless the repository is bare, and those in {@code worktrees}.
      */
-    private static List<Tuple2<Path, Path>> worktrees(Path common) {
-        Option<Tuple2<Path, Path>> main = Option.of(common.getFileName())
+    private static List<Worktree> worktrees(Path common) {
+        Option<Worktree> main = Option.of(common.getFileName())
                 .filter(name -> name.toString().equals(DOT_GIT))
                 .flatMap(name -> Option.of(common.getParent()))
-                .map(root -> Tuple.of(common, root));
+                .map(root -> new Worktree(common, root));
         return main.toList().appendAll(linked(common.resolve(WORKTREES)));
     }
 
@@ -85,7 +84,7 @@ final class BranchesInUse {
      * The git directory and the root of each linked worktree whose git directory is in {@code worktrees}: the root is
      * where the {@code .git} file is that {@code gitdir} names.
      */
-    private static List<Tuple2<Path, Path>> linked(Path worktrees) {
+    private static List<Worktree> linked(Path worktrees) {
         return Try.withResources(() -> Files.list(worktrees))
                 .of(Stream::toList)
                 .map(List::ofAll)
@@ -94,7 +93,7 @@ final class BranchesInUse {
                 .flatMap(gitDir -> HeadFile.firstLine(gitDir.resolve(GITDIR))
                         .flatMap(line -> Option.of(
                                 gitDir.resolve(line.strip()).normalize().getParent()))
-                        .map(root -> Tuple.of(gitDir.toAbsolutePath().normalize(), root)));
+                        .map(root -> new Worktree(gitDir.toAbsolutePath().normalize(), root)));
     }
 
     /**
@@ -111,4 +110,9 @@ final class BranchesInUse {
                         .filter(name -> !name.isEmpty())
                         .map(BranchName::new));
     }
+
+    /**
+     * A worktree of a repository: its git directory, and its root.
+     */
+    private record Worktree(Path gitDir, Path root) {}
 }

@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.kernel.settings;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.collection.Set;
@@ -45,12 +43,12 @@ public final class Programs {
      * {@link #LETTERS} that no shortcut takes, in their order. Past those, a program is left out; no user lists that
      * many.
      */
-    public static <P extends Program> List<Tuple2<Character, P>> lettered(List<P> programs) {
+    public static <P extends Program> List<Lettered<P>> lettered(List<P> programs) {
         Set<Character> taken = programs.flatMap(Program::shortcut).toSet();
         return lettered(programs, LETTERS.filter(letter -> !taken.contains(letter)));
     }
 
-    private static <P extends Program> List<Tuple2<Character, P>> lettered(List<P> programs, List<Character> free) {
+    private static <P extends Program> List<Lettered<P>> lettered(List<P> programs, List<Character> free) {
         if (programs.isEmpty()) {
             return List.empty();
         }
@@ -58,7 +56,9 @@ public final class Programs {
         Option<Character> own = program.shortcut();
         Option<Character> letter = own.orElse(free::headOption);
         List<Character> left = own.isDefined() || free.isEmpty() ? free : free.tail();
-        return letter.map(chosen -> Tuple.of(chosen, program)).toList().appendAll(lettered(programs.tail(), left));
+        return letter.map(chosen -> new Lettered<>(chosen, program))
+                .toList()
+                .appendAll(lettered(programs.tail(), left));
     }
 
     /**

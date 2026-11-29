@@ -151,8 +151,10 @@ public final class VerdictUpdate {
                 .popup(VerdictPopup.class)
                 .filter(popup -> popup.sending() && popup.number().equals(cmd.number()))
                 .map(popup -> done.then(changed -> popup.from()
-                        .map(from -> PullRequestUpdate.read(changed, cmd.number())
-                                .apply((given, load) -> Next.of(
+                        .map(from -> PullRequestUpdate.read(
+                                changed,
+                                cmd.number(),
+                                (given, load) -> Next.of(
                                         given.openPopup(from.withPullRequestPopup(from.pullRequestPopup()
                                                 .readingAgain(Reading.BY_ITSELF, model.now(), load.read()))),
                                         load)))

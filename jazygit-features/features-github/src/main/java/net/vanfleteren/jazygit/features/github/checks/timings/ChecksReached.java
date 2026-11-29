@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.features.github.checks.timings;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Set;
 import io.vavr.control.Option;
@@ -15,10 +13,10 @@ import net.vanfleteren.jazygit.features.github.state.CheckTimes;
  * How far the checks of the attempts {@code runs} of workflow runs were shown to be, so a bar of how far they are
  * together does not go back when they are expected later than before (ADR 89).
  *
- * @param runs     the id of each workflow run, and its attempt
+ * @param runs     the attempts of the workflow runs
  * @param progress how far they were shown to be
  */
-public record ChecksReached(Set<Tuple2<Long, Integer>> runs, double progress) implements ChecksPopup.Reached {
+public record ChecksReached(Set<Attempt> runs, double progress) implements ChecksPopup.Reached {
 
     /**
      * How far the checks {@code all} are together at {@code now}: at least as far as they were {@code reached} to be,
@@ -39,16 +37,21 @@ public record ChecksReached(Set<Tuple2<Long, Integer>> runs, double progress) im
      * another commit, and which are counted, so do not go back.
      */
     public static Option<ChecksReached> keeping(List<Check> all, double shown) {
-        Set<Tuple2<Long, Integer>> runs = runs(all);
+        Set<Attempt> runs = runs(all);
         return Option.when(shown < 1 && !runs.isEmpty(), () -> new ChecksReached(runs, shown));
     }
 
     /**
      * The attempts of the workflow runs that the checks {@code all} are of.
      */
-    static Set<Tuple2<Long, Integer>> runs(List<Check> all) {
+    static Set<Attempt> runs(List<Check> all) {
         return all.flatMap(Check::run)
-                .map(run -> Tuple.of(run.runId(), run.runAttempt()))
+                .map(run -> new Attempt(run.runId(), run.runAttempt()))
                 .toSet();
     }
+
+    /**
+     * An attempt of a workflow run: the id of the run, and which attempt it is.
+     */
+    public record Attempt(long runId, int attempt) {}
 }

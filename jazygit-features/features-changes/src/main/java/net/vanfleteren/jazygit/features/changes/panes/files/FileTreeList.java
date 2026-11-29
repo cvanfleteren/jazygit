@@ -12,7 +12,6 @@ import dev.tamboui.tui.event.MouseEventKind;
 import dev.tamboui.widgets.common.ScrollBarPolicy;
 import dev.tamboui.widgets.tree.TreeNode;
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashSet;
 import io.vavr.collection.Iterator;
 import io.vavr.collection.List;
@@ -73,12 +72,12 @@ final class FileTreeList<T extends Pathed> {
     private boolean unread;
     // The path of the file to highlight once the files are read, if it is listed, until it is (ADR 147).
     // What the files are of with it, so the same path among the files of another commit is wanted again.
-    private Option<Tuple2<Object, RepoPath>> wanted = Option.none();
+    private Option<Of> wanted = Option.none();
     private boolean wantedPlaced = true;
     // The path highlighted in the other list of the same files, when the pane switched from it, to highlight once
     // these are read: the changed files and all files keep the highlight on its path. What the files are of with it,
     // so that it goes once the tree lists any others, before they were read.
-    private Option<Tuple2<Object, RepoPath>> carried = Option.none();
+    private Option<Of> carried = Option.none();
     // The nodes drawn for the frame being rendered, with what they were drawn as, to find the one clicked on.
     private List<Drawn<T>> drawn = List.of();
     // The node a step moved the highlight to (ADR 117), until the tree is drawn again: the widget says which node is
@@ -142,7 +141,7 @@ final class FileTreeList<T extends Pathed> {
      * listed, when another file was wanted before: else it stays where {@link #start} put it (ADR 147).
      */
     void wanting(Object of, Option<RepoPath> path) {
-        Option<Tuple2<Object, RepoPath>> want = path.map(file -> Tuple.of(of, file));
+        Option<Of> want = path.map(file -> new Of(of, file));
         if (!wanted.equals(want)) {
             wanted = want;
             wantedPlaced = want.isEmpty();
@@ -156,7 +155,7 @@ final class FileTreeList<T extends Pathed> {
      * directory that holds it.
      */
     void carrying(Object of, RepoPath path) {
-        carried = Option.of(Tuple.of(of, path));
+        carried = Option.of(new Of(of, path));
     }
 
     /**
@@ -230,14 +229,14 @@ final class FileTreeList<T extends Pathed> {
             wantedPlaced = true;
             nodes(roots)
                     .find(node -> node.data() instanceof FileTree.File<T> file
-                            && wanted.exists(want -> want._2().equals(file.path())))
+                            && wanted.exists(want -> want.path().equals(file.path())))
                     .forEach(this::highlight);
         }
-        if (carried.exists(carry -> !carry._1().equals(of))) {
+        if (carried.exists(carry -> !carry.files().equals(of))) {
             carried = Option.none();
         }
         if (carried.isDefined() && files instanceof Loadable.Loaded<List<T>>) {
-            carried.flatMap(carry -> nearest(carry._2())).forEach(this::highlight);
+            carried.flatMap(carry -> nearest(carry.path())).forEach(this::highlight);
             carried = Option.none();
         }
         return new Unguided(tree, () -> drawn.map(d -> d.element().renderedArea()));
@@ -578,4 +577,9 @@ final class FileTreeList<T extends Pathed> {
      * A node, and the element it was drawn as.
      */
     private record Drawn<T extends Pathed>(TreeNode<FileTree<T>> node, StyledElement<?> element) {}
+
+    /**
+     * A path among the files of something, as a commit, which is told apart by being equal.
+     */
+    private record Of(Object files, RepoPath path) {}
 }

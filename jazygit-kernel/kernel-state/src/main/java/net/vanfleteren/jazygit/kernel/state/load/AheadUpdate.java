@@ -103,8 +103,7 @@ public final class AheadUpdate {
      * The load of the commits of {@code branch} that are not on its base.
      */
     public static LoadAhead of(Model model, BranchRef branch) {
-        return load(
-                model, Option.of(branch), LoadUpdate.tipOf(model, branch).flatMap(tip -> tip), Option.of(name(branch)));
+        return load(model, Option.of(branch), LoadUpdate.tipOf(model, branch).commit(), Option.of(name(branch)));
     }
 
     /**
@@ -121,9 +120,7 @@ public final class AheadUpdate {
                                 main(model),
                                 model.repo().baseRemote())
                         .iterator()
-                        .flatMap(base -> LoadUpdate.tipOf(model, base)
-                                .flatMap(found -> found)
-                                .map(at -> new BaseTip(base, at)))
+                        .flatMap(base -> LoadUpdate.tipOf(model, base).commit().map(at -> new BaseTip(base, at)))
                         .headOption());
     }
 

@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.core.git.model;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.util.function.Predicate;
@@ -62,7 +61,7 @@ public final class HiddenHunks {
                 })
                 ._1
                 .reverse();
-        List<Run> runs = runs(owned.zip(hunk.lines()));
+        List<Run> runs = runs(owned.zipWith(hunk.lines(), (owner, line) -> new Run(owner, List.of(line))));
         // The lines before each run, in no order: a piece only counts them.
         List<List<ParsedLine>> befores =
                 runs.scanLeft(List.<ParsedLine>empty(), (before, run) -> before.prependAll(run.lines()));
@@ -71,17 +70,17 @@ public final class HiddenHunks {
     }
 
     /**
-     * {@code lines} cut where who they are of changes, in order.
+     * {@code lines}, a run of one line each, joined into runs where who they are of changes, in order.
      */
-    private static List<Run> runs(List<Tuple2<Option<Hidden>, ParsedLine>> lines) {
+    private static List<Run> runs(List<Run> lines) {
         return lines.foldLeft(
                         List.<Run>empty(),
                         (done, line) -> done.headOption()
-                                .filter(last -> last.hidden().equals(line._1()))
+                                .filter(last -> last.hidden().equals(line.hidden()))
                                 .map(last -> done.tail()
                                         .prepend(new Run(
-                                                last.hidden(), last.lines().prepend(line._2()))))
-                                .getOrElse(() -> done.prepend(new Run(line._1(), List.of(line._2())))))
+                                                last.hidden(), last.lines().prependAll(line.lines()))))
+                                .getOrElse(() -> done.prepend(line)))
                 .map(run -> new Run(run.hidden(), run.lines().reverse()))
                 .reverse();
     }

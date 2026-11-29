@@ -60,7 +60,7 @@ public record AccountBrowsers(Map<String, Map<String, String>> byHost) {
     /**
      * The browser of each login of {@code table}, the blank ones left out; none when one is no text.
      */
-    private static Option<Map<String, String>> logins(Iterable<Tuple2<String, Object>> table) {
+    private static Option<Map<String, String>> logins(Map<String, Object> table) {
         return List.ofAll(table)
                 .map(login -> Option.of(login._2)
                         .filter(String.class::isInstance)
@@ -79,11 +79,11 @@ public record AccountBrowsers(Map<String, Map<String, String>> byHost) {
                 .foldLeft(LinkedHashMap.empty(), (entries, entry) -> entries.put(entry));
     }
 
-    private static Option<Iterable<Tuple2<String, Object>>> table(Object value) {
+    private static Option<Map<String, Object>> table(Object value) {
         return Option.of(value)
                 .filter(java.util.Map.class::isInstance)
-                .map(table -> List.ofAll(((java.util.Map<?, ?>) table).entrySet())
-                        .map(entry -> Tuple.of(String.valueOf(entry.getKey()), (Object) entry.getValue())));
+                .map(table -> LinkedHashMap.ofEntries(List.ofAll(((java.util.Map<?, ?>) table).entrySet())
+                        .map(entry -> Tuple.of(String.valueOf(entry.getKey()), (Object) entry.getValue()))));
     }
 
     private static boolean same(String written, String asked) {

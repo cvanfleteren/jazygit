@@ -2,8 +2,6 @@ package net.vanfleteren.jazygit.core.git.files;
 
 import static net.vanfleteren.jazygit.core.git.StubGit.ran;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import net.vanfleteren.jazygit.core.git.model.ConflictTools;
@@ -26,16 +24,16 @@ public interface StubEditor extends Editor {
      * Saves the message as it is.
      */
     @Override
-    default Either<GitFailure, Tuple2<CommitMessage, List<ExecutedCommand>>> editMessage(CommitMessage message) {
-        return Either.right(Tuple.of(message, List.empty()));
+    default Either<GitFailure, Editor.Edited<CommitMessage>> editMessage(CommitMessage message) {
+        return Either.right(new Editor.Edited<>(message, List.empty()));
     }
 
     /**
      * Saves the text as it is.
      */
     @Override
-    default Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> editText(String fileName, String text) {
-        return Either.right(Tuple.of(text, List.empty()));
+    default Either<GitFailure, Editor.Edited<String>> editText(String fileName, String text) {
+        return Either.right(new Editor.Edited<>(text, List.empty()));
     }
 
     @Override

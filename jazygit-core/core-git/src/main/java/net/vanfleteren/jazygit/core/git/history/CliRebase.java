@@ -2,7 +2,6 @@ package net.vanfleteren.jazygit.core.git.history;
 
 import static net.vanfleteren.jazygit.core.git.process.GitCommand.git;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -51,8 +50,8 @@ public final class CliRebase {
      */
     public static Either<GitFailure, List<ExecutedCommand>> reword(Path worktree, Sha sha, CommitMessage message) {
         // A merge in the todo list is "merge -C <commit>", which has to become "-c" for git to ask for a message.
-        String sequenceEditor =
-                sequenceEditor(sha, List.of(new Tuple2<>("pick", "reword"), new Tuple2<>("merge -C", "merge -c")));
+        String sequenceEditor = sequenceEditor(
+                sha, List.of(new Replacement("pick", "reword"), new Replacement("merge -C", "merge -c")));
         return TempFiles.using(
                 "jazygit-message",
                 file -> Files.writeString(file, message.text()),
@@ -101,7 +100,7 @@ public final class CliRebase {
                         worktree,
                         interactive(
                                 INTERACTIVE.append("--no-autosquash").append(base),
-                                sequenceEditor(sha, List.of(new Tuple2<>("pick", mode.todoCommand()))),
+                                sequenceEditor(sha, List.of(new Replacement("pick", mode.todoCommand()))),
                                 "true")));
     }
 
@@ -140,7 +139,7 @@ public final class CliRebase {
                         worktree,
                         interactive(
                                 INTERACTIVE.append("--no-autosquash").append(base),
-                                sequenceEditor(sha, List.of(new Tuple2<>("pick", "drop"))),
+                                sequenceEditor(sha, List.of(new Replacement("pick", "drop"))),
                                 "true")));
     }
 
@@ -264,15 +263,16 @@ public final class CliRebase {
 
     /**
      * A shell function, run by git on the todo list, that turns the line of {@code sha} that starts with
-     * the command {@code _1} of one of the {@code replacements} into one with its command {@code _2}. When the
+     * the command one of the {@code replacements} replaces into one with the command it replaces it with. When the
      * todo list has no such line, it fails, so git stops the rebase instead of doing it unchanged.
      */
-    private static String sequenceEditor(Sha sha, List<Tuple2<String, String>> replacements) {
+    private static String sequenceEditor(Sha sha, List<Replacement> replacements) {
         // Plain sed and mv, as "sed -i" differs between GNU and BSD.
-        String find =
-                replacements.map(r -> "-e '^" + r._1 + " " + sha.value() + " '").mkString(" ");
+        String find = replacements
+                .map(r -> "-e '^" + r.from() + " " + sha.value() + " '")
+                .mkString(" ");
         String replace = replacements
-                .map(r -> "-e 's/^" + r._1 + " " + sha.value() + " /" + r._2 + " " + sha.value() + " /'")
+                .map(r -> "-e 's/^" + r.from() + " " + sha.value() + " /" + r.to() + " " + sha.value() + " /'")
                 .mkString(" ");
         return "f() { grep -q " + find + " \"$1\" && sed " + replace
                 + " \"$1\" > \"$1.tmp\" && mv \"$1.tmp\" \"$1\"; }; f";
@@ -308,4 +308,9 @@ public final class CliRebase {
         return GitProcess.run(worktree, git("rev-list", "--parents", "-n", "1", commit.value()))
                 .map(output -> output.stdout().strip().contains(" ") ? commit.value() + "^" : "--root");
     }
+
+    /**
+     * A command of a todo list, and the one it is replaced with.
+     */
+    private record Replacement(String from, String to) {}
 }

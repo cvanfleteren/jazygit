@@ -1,6 +1,5 @@
 package net.vanfleteren.jazygit.core.gh.model;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.control.Option;
@@ -12,14 +11,14 @@ import net.vanfleteren.jazygit.core.repo.RepoPath;
  *
  * @param byPath for each path, the threads on it, each with where it is among all the threads
  */
-public record ThreadsByPath(Map<RepoPath, List<Tuple2<ReviewThread, Integer>>> byPath) {
+public record ThreadsByPath(Map<RepoPath, List<Numbered>> byPath) {
 
     /**
      * {@code threads} by the path of their file.
      */
     public static ThreadsByPath of(List<ReviewThread> threads) {
-        return new ThreadsByPath(
-                threads.zipWithIndex().groupBy(thread -> thread._1().path()));
+        return new ThreadsByPath(threads.zipWithIndex(Numbered::new)
+                .groupBy(thread -> thread.thread().path()));
     }
 
     /**
@@ -28,10 +27,15 @@ public record ThreadsByPath(Map<RepoPath, List<Tuple2<ReviewThread, Integer>>> b
      */
     public List<ReviewThread> on(RepoPath path, Option<RepoPath> origin) {
         Option<RepoPath> other = origin.filter(old -> !old.equals(path));
-        List<Tuple2<ReviewThread, Integer>> found = List.of(path)
+        List<Numbered> found = List.of(path)
                 .appendAll(other)
                 .flatMap(each -> byPath.get(each).getOrElse(List.empty()))
-                .filter(thread -> thread._1().isOn(path, origin));
-        return (other.isEmpty() ? found : found.sortBy(Tuple2::_2)).map(Tuple2::_1);
+                .filter(thread -> thread.thread().isOn(path, origin));
+        return (other.isEmpty() ? found : found.sortBy(Numbered::at)).map(Numbered::thread);
     }
+
+    /**
+     * A thread, and where it is among all the threads.
+     */
+    public record Numbered(ReviewThread thread, int at) {}
 }

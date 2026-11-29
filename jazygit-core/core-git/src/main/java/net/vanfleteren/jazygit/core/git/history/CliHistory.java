@@ -13,6 +13,7 @@ import io.vavr.control.Option;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import net.vanfleteren.jazygit.core.git.model.*;
 import net.vanfleteren.jazygit.core.git.process.GitArgs;
 import net.vanfleteren.jazygit.core.git.process.GitCommand;
@@ -122,14 +123,14 @@ public final class CliHistory implements History {
                                 .flatMap(ahead -> selected(
                                                 worktree, List.of(theirs.value(), "^" + ours.value()), MAX_COMMITS)
                                         .map(behind -> new Divergence(
-                                                new Divergence.Side(ahead, counts._1),
-                                                new Divergence.Side(behind, counts._2))))))));
+                                                new Divergence.Side(ahead, counts.ours()),
+                                                new Divergence.Side(behind, counts.theirs()))))))));
     }
 
     /**
      * The commits {@code ours} and {@code theirs} are at, read in one {@code for-each-ref} over their full refs (ADR 49).
      */
-    private static Either<GitError, Tuple2<Sha, Sha>> tips(Path worktree, BranchRef ours, BranchRef theirs) {
+    private static Either<GitError, Tips> tips(Path worktree, BranchRef ours, BranchRef theirs) {
         return Either.<GitError, Map<String, Sha>>narrow(GitProcess.read(
                         worktree,
                         GitCommand.reading(List.of(
@@ -142,7 +143,7 @@ public final class CliHistory implements History {
                         .toEither(() -> (GitError) new UnknownBranch(ours))
                         .flatMap(sha -> found.get(GitArgs.revision(theirs))
                                 .toEither(() -> (GitError) new UnknownBranch(theirs))
-                                .map(other -> Tuple.of(sha, other))));
+                                .map(other -> new Tips(sha, other))));
     }
 
     /**
@@ -327,7 +328,7 @@ public final class CliHistory implements History {
     /**
      * How many commits are only on {@code ours}, and how many only on {@code theirs}.
      */
-    private static Either<GitError, Tuple2<Integer, Integer>> counts(Path worktree, Sha ours, Sha theirs) {
+    private static Either<GitError, Counts> counts(Path worktree, Sha ours, Sha theirs) {
         return GitProcess.read(
                 worktree,
                 GitCommand.reading(
@@ -342,11 +343,11 @@ public final class CliHistory implements History {
     /**
      * The output of {@code rev-list --left-right --count}: the two counts, separated by a tab.
      */
-    static Either<UnexpectedOutput, Tuple2<Integer, Integer>> counts(String raw) {
+    static Either<UnexpectedOutput, Counts> counts(String raw) {
         return GitOutput.fields(raw.strip(), "\t", 2)
                 .flatMap(counts -> GitOutput.number(counts.get(0))
                         .flatMap(left -> GitOutput.number(counts.get(1))
-                                .map(right -> Tuple.of(left.intValue(), right.intValue()))));
+                                .map(right -> new Counts(left.intValue(), right.intValue()))));
     }
 
     /**
@@ -586,10 +587,13 @@ public final class CliHistory implements History {
             return Either.right(Kept.BY_REFS);
         }
         Set<Sha> asked = HashSet.ofAll(commits);
-        return Parallel.both(() -> unreached(asked, List.empty()), () -> unreached(asked, List.of("HEAD")))
+        return Parallel.both(
+                        () -> unreached(asked, List.empty()),
+                        () -> unreached(asked, List.of("HEAD")),
+                        (refs, all) ->
+                                refs.flatMap(byRefs -> all.map(byAll -> new Kept(byAll, byRefs.removeAll(byAll)))))
                 .mapLeft(CliHistory::lookFailed)
-                .flatMap(both ->
-                        both._1().flatMap(byRefs -> both._2().map(byAll -> new Kept(byAll, byRefs.removeAll(byAll)))));
+                .flatMap(kept -> kept);
     }
 
     /**
@@ -695,4 +699,19 @@ public final class CliHistory implements History {
      * @param boundary the commits it stopped at
      */
     record Walk(List<Commit> commits, List<Commit> boundary) {}
+
+    /**
+     * The commits two branches are at.
+     */
+    private record Tips(Sha ours, Sha theirs) {
+
+        <T> T apply(BiFunction<Sha, Sha, T> f) {
+            return f.apply(ours, theirs);
+        }
+    }
+
+    /**
+     * How many commits are only on one side, and how many only on the other.
+     */
+    record Counts(int ours, int theirs) {}
 }

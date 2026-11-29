@@ -1,10 +1,9 @@
 package net.vanfleteren.jazygit.features.github.show;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.vanfleteren.jazygit.core.gh.model.MergeMethod;
@@ -367,10 +366,11 @@ public final class PullRequestUpdate {
     }
 
     /**
-     * {@code model} giving out the next read of the details of pull request {@code number}, and that read (ADR 34).
+     * What {@code then} makes of {@code model} giving out the next read of the details of pull request {@code number},
+     * and of that read (ADR 34).
      */
-    public static Tuple2<Model, LoadPullRequestDetails> read(Model model, PrNumber number) {
-        return Tuple.of(
+    public static <R> R read(Model model, PrNumber number, BiFunction<Model, LoadPullRequestDetails, R> then) {
+        return then.apply(
                 model.mapPart(GitHubState.PART, GitHubState::withReadGivenOut),
                 new LoadPullRequestDetails(number, model.part(GitHubState.PART).nextRead()));
     }
@@ -382,8 +382,10 @@ public final class PullRequestUpdate {
     private static Next readAgain(Model model, Predicate<PullRequestPopup> due, Reading reading) {
         return model.popup(PullRequestPopup.class)
                 .filter(popup -> refreshable(model, popup) && due.test(popup))
-                .map(popup -> read(model, popup.number())
-                        .apply((given, load) ->
+                .map(popup -> read(
+                        model,
+                        popup.number(),
+                        (given, load) ->
                                 Next.of(given.openPopup(popup.readingAgain(reading, model.now(), load.read())), load)))
                 .getOrElse(() -> Next.of(model));
     }
@@ -531,7 +533,7 @@ public final class PullRequestUpdate {
      * about it; then the files it changes in its place when {@code files}.
      */
     private static Next show(Model model, BranchName branch, PullRequest pullRequest, boolean fromFork, boolean files) {
-        return read(model, pullRequest.number()).apply((given, load) -> {
+        return read(model, pullRequest.number(), (given, load) -> {
             PullRequestPopup opened = PullRequestPopup.loading(branch, pullRequest, model.now(), load.read());
             PullRequestPopup loading = fromFork ? opened.ofFork() : opened;
             return Next.of(

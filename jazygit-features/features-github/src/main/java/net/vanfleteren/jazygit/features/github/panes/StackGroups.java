@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.features.github.panes;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.gh.model.PullRequest;
@@ -38,39 +36,38 @@ public final class StackGroups {
      */
     public static List<Group> of(Model model, List<Branch> branches) {
         GitHubState gitHub = model.part(GitHubState.PART);
-        List<Tuple2<Branch, PullRequestStack>> stacked = branches.flatMap(
-                branch -> gitHub.pullRequest(branch).flatMap(PullRequest::stack).map(stack -> Tuple.of(branch, stack)));
-        return stacked.map(member -> member._2().number())
+        List<Stacked> stacked = branches.flatMap(branch ->
+                gitHub.pullRequest(branch).flatMap(PullRequest::stack).map(stack -> new Stacked(branch, stack)));
+        return stacked.map(member -> member.stack().number())
                 .distinct()
                 .map(number -> group(
                         model,
                         gitHub,
                         number,
-                        stacked.filter(member -> member._2().number().equals(number))));
+                        stacked.filter(member -> member.stack().number().equals(number))));
     }
 
     /**
      * The group of stack {@code number}, with {@code members}, its local branches in the order they are listed, each
      * with the stack as it was read with its pull request.
      */
-    private static Group group(
-            Model model, GitHubState gitHub, StackId number, List<Tuple2<Branch, PullRequestStack>> members) {
+    private static Group group(Model model, GitHubState gitHub, StackId number, List<Stacked> members) {
         // The stacks of its pull requests are read with each, and the one that lists the most of them says most.
         PullRequestStack stack =
-                members.map(Tuple2::_2).maxBy(read -> read.entries().size()).get();
+                members.map(Stacked::stack).maxBy(read -> read.entries().size()).get();
         List<Entry> listed = stack.entries()
                 .sortBy(PullRequestStack.Entry::position)
-                .map(entry -> members.find(member -> gitHub.pullRequest(member._1())
+                .map(entry -> members.find(member -> gitHub.pullRequest(member.branch())
                                 .exists(pr -> pr.number().equals(entry.number())))
-                        .<Entry>map(member -> new Entry.Member(member._1().name()))
+                        .<Entry>map(member -> new Entry.Member(member.branch().name()))
                         .getOrElse(() -> elsewhere(model, gitHub, entry)));
         // A branch whose pull request the stack it was read with does not list goes after the ones it does.
         List<Entry> unlisted = members.filter(member ->
                         !listed.exists(entry -> entry instanceof Entry.Member listedMember
-                                && listedMember.branch().equals(member._1().name())))
-                .sortBy(member -> member._2().position())
-                .map(member -> new Entry.Member(member._1().name()));
-        List<LoadableList.Seg> diverged = diverged(model, members.map(Tuple2::_1))
+                                && listedMember.branch().equals(member.branch().name())))
+                .sortBy(member -> member.stack().position())
+                .map(member -> new Entry.Member(member.branch().name()));
+        List<LoadableList.Seg> diverged = diverged(model, members.map(Stacked::branch))
                 ? List.of(LoadableList.Seg.styled(" " + Messages.get("github.stacks.diverged"), Theme.Classes.ERROR))
                 : List.empty();
         return new Group(
@@ -127,4 +124,9 @@ public final class StackGroups {
                 .map(RemoteRef::branch)
                 .find(remote -> remote.branch().equals(FromGitHub.branch(head)) && gitHub.mayBeOnGitHub(remote));
     }
+
+    /**
+     * A local branch of a stack, with the stack as it was read with its pull request.
+     */
+    private record Stacked(Branch branch, PullRequestStack stack) {}
 }

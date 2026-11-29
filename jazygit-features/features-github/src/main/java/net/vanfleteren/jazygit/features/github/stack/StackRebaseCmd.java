@@ -12,7 +12,6 @@ import net.vanfleteren.jazygit.core.git.process.GitFailure;
 import net.vanfleteren.jazygit.core.process.ExecutedCommand;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.BranchRef;
-import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.StackLayer;
 import net.vanfleteren.jazygit.kernel.state.Cmd;
 import net.vanfleteren.jazygit.kernel.state.Env;
@@ -54,7 +53,7 @@ public sealed interface StackRebaseCmd extends Cmd {
             History history = env.git().history();
             return Either.sequenceRight(rebase.elsewhere()
                             .map(remote -> history.everHad(
-                                            remote._1(), remote._2().tracking())
+                                            remote.branch(), remote.remote().tracking())
                                     .map(had -> Tuple.of(remote, had))))
                     .<GitError>mapLeft(error -> error)
                     .map(had -> had.find(branch -> !branch._2()).map(Tuple2::_1))
@@ -63,10 +62,10 @@ public sealed interface StackRebaseCmd extends Cmd {
                     .fold(this::failed, msg -> msg);
         }
 
-        private Either<GitError, Msg> read(History history, Option<Tuple2<BranchName, RemoteBranch>> behind) {
+        private Either<GitError, Msg> read(History history, Option<StackRebase.OnRemote> behind) {
             if (behind.isDefined()) {
                 return Either.right(new StackMsg.StackBehindRemote(
-                        rebase.stack(), behind.get()._1(), behind.get()._2()));
+                        rebase.stack(), behind.get().branch(), behind.get().remote()));
             }
             return history.stackCommits(rebase.layers(), rebase.base())
                     .map(commits -> new StackMsg.StackRead(rebase, commits));

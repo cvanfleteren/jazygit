@@ -2,12 +2,12 @@ package net.vanfleteren.jazygit.core.git.history;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.vavr.Tuple;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.vanfleteren.jazygit.core.git.branches.CliRemotes;
+import net.vanfleteren.jazygit.core.git.branches.Remotes;
 import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
 import net.vanfleteren.jazygit.core.repo.BranchName;
@@ -211,7 +211,7 @@ class CliStackRebaseTest {
         bareOrigin();
 
         new CliRemotes(repo, HashMap::empty)
-                .pushAll(ORIGIN, List.of(Tuple.of(C, C), Tuple.of(D, D)))
+                .pushAll(ORIGIN, List.of(new Remotes.Push(C, C), new Remotes.Push(D, D)))
                 .get();
 
         assertEquals(git("rev-parse", "c"), git("rev-parse", "origin/c"));
@@ -225,7 +225,7 @@ class CliStackRebaseTest {
         BranchName feature = new BranchName("feat/c");
 
         new CliRemotes(repo, HashMap::empty)
-                .pushAll(ORIGIN, List.of(Tuple.of(C, feature)))
+                .pushAll(ORIGIN, List.of(new Remotes.Push(C, feature)))
                 .get();
 
         assertEquals(git("rev-parse", "c"), git("rev-parse", "origin/feat/c"));
@@ -239,7 +239,7 @@ class CliStackRebaseTest {
 
         new CliIntegrate(repo).rebaseStack(BASE, read(layers())).get();
         new CliRemotes(repo, HashMap::empty)
-                .pushAll(ORIGIN, List.of(Tuple.of(C, C), Tuple.of(D, D)))
+                .pushAll(ORIGIN, List.of(new Remotes.Push(C, C), new Remotes.Push(D, D)))
                 .get();
 
         assertEquals(git("rev-parse", "d"), git("rev-parse", "origin/d"));
@@ -254,7 +254,7 @@ class CliStackRebaseTest {
         new CliIntegrate(repo).rebaseStack(BASE, read(layers())).get();
 
         assertTrue(new CliRemotes(repo, HashMap::empty)
-                .pushAll(ORIGIN, List.of(Tuple.of(C, C), Tuple.of(D, D)))
+                .pushAll(ORIGIN, List.of(new Remotes.Push(C, C), new Remotes.Push(D, D)))
                 .isLeft());
         git("fetch", "-q", "origin");
         assertEquals(agent, git("rev-parse", "origin/c"));

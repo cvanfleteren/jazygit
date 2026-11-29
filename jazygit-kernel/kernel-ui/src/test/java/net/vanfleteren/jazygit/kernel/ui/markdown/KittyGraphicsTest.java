@@ -8,7 +8,6 @@ import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
@@ -39,17 +38,17 @@ class KittyGraphicsTest {
         Picture picture = picture(3, 4);
         int id = KittyGraphics.id(picture.sharp().get(), 3, 2);
 
-        Tuple2<Style, String> first = KittyGraphics.cell(picture, 0);
-        Tuple2<Style, String> last = KittyGraphics.cell(picture, 5);
+        Glyph first = KittyGraphics.cell(picture, 0);
+        Glyph last = KittyGraphics.cell(picture, 5);
 
-        assertEquals(KittyGraphics.placeholder(0, 0, id), first._2());
-        assertTrue(first._2().startsWith(PLACEHOLDER + "̅̅"));
-        assertTrue(last._2().startsWith(PLACEHOLDER + "̍̎"));
+        assertEquals(KittyGraphics.placeholder(0, 0, id), first.symbol());
+        assertTrue(first.symbol().startsWith(PLACEHOLDER + "̅̅"));
+        assertTrue(last.symbol().startsWith(PLACEHOLDER + "̍̎"));
         assertEquals(
                 Color.rgb(id >> 16 & 0xff, id >> 8 & 0xff, id & 0xff),
-                first._1().fg().orElseThrow());
-        assertEquals(first._1(), last._1());
-        assertEquals(" ", KittyGraphics.cell(picture, 6)._2());
+                first.style().fg().orElseThrow());
+        assertEquals(first.style(), last.style());
+        assertEquals(" ", KittyGraphics.cell(picture, 6).symbol());
     }
 
     @Test
@@ -79,14 +78,15 @@ class KittyGraphicsTest {
     @Test
     void aRunOfPlaceholdersIsACellEach() {
         Picture picture = picture(3, 2);
-        Style style = KittyGraphics.cell(picture, 0)._1();
-        String run =
-                List.range(0, 3).map(n -> KittyGraphics.cell(picture, n)._2()).mkString();
+        Style style = KittyGraphics.cell(picture, 0).style();
+        String run = List.range(0, 3)
+                .map(n -> KittyGraphics.cell(picture, n).symbol())
+                .mkString();
         Buffer buffer = Buffer.empty(AREA);
 
         buffer.setLine(0, 0, Line.from(Span.styled(run, style)));
 
-        assertEquals(List.range(0, 3).map(n -> KittyGraphics.cell(picture, n)._2()), cells(buffer, 0, 3));
+        assertEquals(List.range(0, 3).map(n -> KittyGraphics.cell(picture, n).symbol()), cells(buffer, 0, 3));
         assertTrue(KittyGraphics.isPlaceholder(buffer.get(2, 0)));
         assertFalse(KittyGraphics.isPlaceholder(buffer.get(3, 0)));
     }
@@ -96,8 +96,8 @@ class KittyGraphicsTest {
         Picture picture = picture(2, 2);
         Sharp sharp = picture.sharp().get();
         Buffer buffer = Buffer.empty(AREA);
-        Tuple2<Style, String> cell = KittyGraphics.cell(picture, 1);
-        buffer.setString(4, 2, cell._2(), cell._1());
+        Glyph cell = KittyGraphics.cell(picture, 1);
+        buffer.setString(4, 2, cell.symbol(), cell.style());
         KittyGraphics graphics = new KittyGraphics();
         java.util.List<String> sent = new ArrayList<>();
         List<Sharp> shown = List.of(picture(5, 1).sharp().get(), sharp);
@@ -117,8 +117,8 @@ class KittyGraphicsTest {
     void aCellOfAnImageNotShownIsNotSent() {
         Picture picture = picture(2, 2);
         Buffer buffer = Buffer.empty(AREA);
-        Tuple2<Style, String> cell = KittyGraphics.cell(picture, 0);
-        buffer.setString(0, 0, cell._2(), cell._1());
+        Glyph cell = KittyGraphics.cell(picture, 0);
+        buffer.setString(0, 0, cell.symbol(), cell.style());
         java.util.List<String> sent = new ArrayList<>();
 
         new KittyGraphics().sendFor(buffer, List.of(picture(5, 1).sharp().get()), sent::add);
@@ -159,7 +159,7 @@ class KittyGraphicsTest {
                 Vector.fill(Picture.MAX_COLUMNS * Picture.MAX_ROWS * 2, 0xff000000),
                 sharp);
         String last = KittyGraphics.cell(picture, Picture.MAX_COLUMNS * Picture.MAX_ROWS - 1)
-                ._2();
+                .symbol();
         Buffer buffer = Buffer.empty(AREA);
 
         buffer.setString(0, 0, last + last, Style.EMPTY);

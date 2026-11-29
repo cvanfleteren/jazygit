@@ -3,8 +3,8 @@ package net.vanfleteren.jazygit.core.git.branches;
 import static net.vanfleteren.jazygit.core.repo.BranchRef.HEADS;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
+import io.vavr.collection.LinkedHashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.control.Either;
@@ -48,9 +48,8 @@ final class CliBaseDistance {
             Map<BranchName, BranchName> parents,
             Option<BranchName> main,
             Option<RemoteName> base) {
-        List<Tuple2<BranchName, Base>> bases = bases(tips.mapKeys(GitArgs::revision), parents, main, base);
-        Map<BranchName, Base> branches = HashMap.ofEntries(bases);
-        List<Sha> commits = bases.map(branch -> branch._2.commit()).distinct();
+        Map<BranchName, Base> branches = bases(tips.mapKeys(GitArgs::revision), parents, main, base);
+        List<Sha> commits = branches.values().map(Base::commit).toList().distinct();
         return distances(worktree, commits, branches)
                 .getOrElse(() -> commits.size() < 2
                         ? HashMap.empty()
@@ -62,16 +61,16 @@ final class CliBaseDistance {
     /**
      * Each local branch among {@code refs} that has a base there, with the commit that base is at: the commit, not
      * its name, is what it is compared with, as a name can hold a {@code )}, which ends the {@code %(ahead-behind:)}
-     * of {@code for-each-ref}, and the ref can be gone by then.
+     * of {@code for-each-ref}, and the ref can be gone by then. The branches are in the order of their names.
      *
      * @param refs the commit of each ref, by its full name
      */
-    static List<Tuple2<BranchName, Base>> bases(
+    static LinkedHashMap<BranchName, Base> bases(
             Map<String, Sha> refs,
             Map<BranchName, BranchName> parents,
             Option<BranchName> main,
             Option<RemoteName> remote) {
-        return refs.keySet()
+        return LinkedHashMap.ofEntries(refs.keySet()
                 .toList()
                 .sorted()
                 .flatMap(ref -> GitOutput.after(ref, HEADS))
@@ -80,7 +79,7 @@ final class CliBaseDistance {
                         .iterator()
                         .flatMap(base -> refs.get(GitArgs.revision(base)).map(sha -> new Base(base, sha)))
                         .headOption()
-                        .map(base -> Tuple.of(branch, base)));
+                        .map(base -> Tuple.of(branch, base))));
     }
 
     /**
@@ -114,14 +113,14 @@ final class CliBaseDistance {
     static Either<UnexpectedOutput, Map<BranchName, BaseDistance>> parseCounts(
             String raw, List<Sha> commits, Map<BranchName, Base> branches) {
         return Either.sequenceRight(GitOutput.nonBlankLines(raw).map(line -> parseLine(line, commits, branches)))
-                .map(found -> HashMap.ofEntries(found.flatMap(entry -> entry)));
+                .map(found -> found.flatMap(entry -> entry).toMap(Measured::branch, Measured::distance));
     }
 
     /**
      * The branch on {@code line} and how far it is from its base, or none when the branch is not among
      * {@code branches} or its base is at none of {@code commits}.
      */
-    private static Either<UnexpectedOutput, Option<Tuple2<BranchName, BaseDistance>>> parseLine(
+    private static Either<UnexpectedOutput, Option<Measured>> parseLine(
             String line, List<Sha> commits, Map<BranchName, Base> branches) {
         return GitOutput.fields(line, 2 + commits.size())
                 .flatMap(fields -> GitOutput.after(fields.get(0), HEADS)
@@ -134,7 +133,7 @@ final class CliBaseDistance {
                                                 fields.get(1),
                                                 fields.get(2 + commits.indexOf(base.commit())),
                                                 base.ref())
-                                        .map(distance -> Option.of(Tuple.of(name, distance))))
+                                        .map(distance -> Option.of(new Measured(name, distance))))
                                 .getOrElse(() -> Either.right(Option.none()))));
     }
 
@@ -158,4 +157,9 @@ final class CliBaseDistance {
      * The base of a branch, and the commit it is at.
      */
     record Base(BranchRef ref, Sha commit) {}
+
+    /**
+     * A branch, and how far it is from its base.
+     */
+    private record Measured(BranchName branch, BaseDistance distance) {}
 }

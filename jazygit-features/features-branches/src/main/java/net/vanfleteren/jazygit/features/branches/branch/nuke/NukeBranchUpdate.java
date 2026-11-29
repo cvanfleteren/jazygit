@@ -65,8 +65,7 @@ public final class NukeBranchUpdate {
                 .orElse(() -> Option.when(branch.current(), () -> model.repo().currentWorktree())
                         .flatMap(shown -> shown)
                         .map(shown -> new WorktreeError.ShownWorktreeNotRemovable(shown.name())))
-                .orElse(() -> worktree(model, branch)
-                        .flatMap(other -> other)
+                .orElse(() -> otherWorktree(model, branch)
                         .filter(Worktree::main)
                         .map(main -> new WorktreeError.MainWorktreeNotRemovable(main.name())));
     }
@@ -81,19 +80,23 @@ public final class NukeBranchUpdate {
                 .filter(branch -> !branch.current() && refused(model, branch).isEmpty())
                 .filter(branch -> remote(model, branch)
                         .forAll(target -> !model.jobs().busy().containsKey(new BranchRef.Remote(target))))
-                .flatMap(branch -> worktree(model, branch)
-                        .map(worktree -> new NukeBranchPopup(name, remote(model, branch), worktree)));
+                .filter(branch -> otherWorktreeKnown(model, branch))
+                .map(branch -> new NukeBranchPopup(name, remote(model, branch), otherWorktree(model, branch)));
     }
 
     /**
-     * The other worktree that has {@code branch} checked out: none when that is not known, and else none inside when
-     * no other worktree has it.
+     * The other worktree that has {@code branch} checked out, if one does and it is known.
      */
-    private static Option<Option<Worktree>> worktree(Model model, Branch branch) {
+    private static Option<Worktree> otherWorktree(Model model, Branch branch) {
+        return branch.worktreeLocation().flatMap(location -> model.repo().worktree(location));
+    }
+
+    /**
+     * Whether the other worktree that has {@code branch} checked out, if one does, is known.
+     */
+    private static boolean otherWorktreeKnown(Model model, Branch branch) {
         return branch.worktreeLocation()
-                .fold(
-                        () -> Option.of(Option.none()),
-                        location -> model.repo().worktree(location).map(Option::of));
+                .forAll(location -> model.repo().worktree(location).isDefined());
     }
 
     /**

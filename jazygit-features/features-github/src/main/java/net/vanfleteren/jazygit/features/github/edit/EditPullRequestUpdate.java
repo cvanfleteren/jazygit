@@ -247,8 +247,10 @@ public final class EditPullRequestUpdate {
      * {@code model} back on the pull request dialog {@code from}, which reads its details again, quietly.
      */
     private static Next readAgain(Model model, PullRequestPopup from) {
-        return PullRequestUpdate.read(model, from.number())
-                .apply((given, load) ->
+        return PullRequestUpdate.read(
+                model,
+                from.number(),
+                (given, load) ->
                         Next.of(given.openPopup(from.readingAgain(Reading.BY_ITSELF, model.now(), load.read())), load));
     }
 
@@ -259,8 +261,10 @@ public final class EditPullRequestUpdate {
     private static Next readUnder(Model model, PrNumber number) {
         return model.popup(EditPullRequestPopup.class)
                 .filter(popup -> popup.number().equals(number))
-                .map(popup -> PullRequestUpdate.read(model, number)
-                        .apply((given, load) -> Next.of(
+                .map(popup -> PullRequestUpdate.read(
+                        model,
+                        number,
+                        (given, load) -> Next.of(
                                 given.openPopup(popup.withFrom(
                                         popup.from().readingAgain(Reading.BY_ITSELF, model.now(), load.read()))),
                                 load)))

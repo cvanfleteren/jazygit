@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.core.repo;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.*;
 import io.vavr.control.Option;
 import java.util.Arrays;
@@ -212,7 +211,7 @@ public final class CommitGraph {
     private static Stream<Node> laidOut(Laid laid, List<Commit> rest, Set<Sha> listed) {
         return rest.headOption()
                 .map(commit -> laid.next(commit, commit.parents().filter(listed::contains)))
-                .map(next -> Stream.cons(next._1, () -> laidOut(next._2, rest.tail(), listed)))
+                .map(row -> Stream.cons(row.node(), () -> laidOut(row.below(), rest.tail(), listed)))
                 .getOrElse(Stream::empty);
     }
 
@@ -252,7 +251,7 @@ public final class CommitGraph {
          *
          * @param parents the parents of {@code commit} that get a rail
          */
-        Tuple2<Node, Laid> next(Commit commit, List<Sha> parents) {
+        Row next(Commit commit, List<Sha> parents) {
             Option<Sha> sha = Option.of(commit.sha());
             String own = commit.sha().value();
             int waiting = rails.indexOf(sha);
@@ -298,7 +297,7 @@ public final class CommitGraph {
                     .filter(at -> leftBelow[at] < at && !metAbove.test(at))
                     .mapToObj(at -> new Meet(at, leftBelow[at]))
                     .toList());
-            return Tuple.of(
+            return new Row(
                     new Node(
                             commit,
                             column,
@@ -346,4 +345,9 @@ public final class CommitGraph {
                     .toArray();
         }
     }
+
+    /**
+     * The node of a commit, and the rails below it.
+     */
+    private record Row(Node node, Laid below) {}
 }

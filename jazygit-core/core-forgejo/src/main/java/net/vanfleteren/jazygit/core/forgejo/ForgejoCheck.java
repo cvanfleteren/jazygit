@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.core.forgejo;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Seq;
 import io.vavr.control.Option;
@@ -52,12 +50,12 @@ public record ForgejoCheck(
                 .values()
                 .map(ForgejoCheck::folded)
                 .toList()
-                .sortBy(check -> check._1)
-                .map(check -> check._2)
+                .sortBy(Folded::first)
+                .map(Folded::check)
                 .filter(check -> check.state() != CommitStatus.State.NONE);
     }
 
-    private static Tuple2<Long, ForgejoCheck> folded(Seq<Posted> posted) {
+    private static Folded folded(Seq<Posted> posted) {
         List<Posted> all = List.ofAll(posted).sortBy(Posted::id);
         Posted last = all.last();
         // This attempt: after the last status that ended an earlier one.
@@ -71,7 +69,7 @@ public record ForgejoCheck(
                         .map(Posted::createdAt)
                         .orElse(() -> Option.when(done, first::createdAt))
                 : Option.of(first.createdAt());
-        return Tuple.of(
+        return new Folded(
                 all.head().id(),
                 new ForgejoCheck(
                         last.context(),
@@ -145,4 +143,9 @@ public record ForgejoCheck(
             return state == CommitStatus.State.PASSED || state == CommitStatus.State.FAILED;
         }
     }
+
+    /**
+     * The check of a context, and the id of the first status posted for it.
+     */
+    private record Folded(long first, ForgejoCheck check) {}
 }

@@ -1,7 +1,6 @@
 package net.vanfleteren.jazygit.kernel.settings;
 
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.LinkedHashMap;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
@@ -26,9 +25,9 @@ record TablesCodec<E>(TableCodec<E> entry) implements Codec<Entries<E>> {
                 || !array.stream().allMatch(item -> item instanceof java.util.Map<?, ?>)) {
             return new Decoded<>(Option.none(), List.of(key));
         }
-        List<Tuple2<Entries.Entry<E>, List<String>>> read =
+        List<Item<E>> read =
                 List.ofAll(array).zipWithIndex().map(item -> read(key + "[" + (item._2 + 1) + "]", item._1));
-        return new Decoded<>(Option.some(new Entries<>(read.map(Tuple2::_1))), read.flatMap(Tuple2::_2));
+        return new Decoded<>(Option.some(new Entries<>(read.map(Item::read))), read.flatMap(Item::invalid));
     }
 
     @Override
@@ -40,7 +39,7 @@ record TablesCodec<E>(TableCodec<E> entry) implements Codec<Entries<E>> {
      * The entry of {@code table}, the item at {@code at} of the array, with the keys of what is wrong in it: one the
      * app reads, keeping what it does not read and what is wrong, else one it cannot read, kept as written.
      */
-    private Tuple2<Entries.Entry<E>, List<String>> read(String at, Object table) {
+    private Item<E> read(String at, Object table) {
         LinkedHashMap<String, Object> fields = LinkedHashMap.ofAll(
                 ((java.util.Map<?, ?>) table).entrySet().stream(),
                 field -> Tuple.<String, Object>of(String.valueOf(field.getKey()), field.getValue()));
@@ -52,7 +51,7 @@ record TablesCodec<E>(TableCodec<E> entry) implements Codec<Entries<E>> {
                         fields.filterKeys(field -> entry.fields().contains(field)
                                 && decoded.invalid().contains(at + "." + field))))
                 .getOrElse(() -> new Entries.Entry.Invalid<>(fields, decoded.invalid()));
-        return Tuple.of(read, decoded.invalid());
+        return new Item<>(read, decoded.invalid());
     }
 
     /**
@@ -73,4 +72,9 @@ record TablesCodec<E>(TableCodec<E> entry) implements Codec<Entries<E>> {
     private static Object plain(LinkedHashMap<String, Object> table) {
         return table.toJavaMap(java.util.LinkedHashMap::new, field -> field);
     }
+
+    /**
+     * An entry read from an item of the array, with the keys of what is wrong in it.
+     */
+    private record Item<E>(Entries.Entry<E> read, List<String> invalid) {}
 }

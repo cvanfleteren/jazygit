@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.features.branches.branch;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.model.RepoStatus;
 import net.vanfleteren.jazygit.core.repo.Branch;
@@ -25,12 +23,12 @@ public final class Branches {
      * The checked out branch and {@code other}, if {@code other} is a known branch, local or remote-tracking, other
      * than the checked out one: what merging and rebasing work with.
      */
-    public static Option<Tuple2<BranchName, BranchRef>> checkedOutAnd(Model model, BranchRef other) {
+    public static Option<CheckedOutAnd> checkedOutAnd(Model model, BranchRef other) {
         return model.repo()
                 .currentBranch()
                 .filter(current -> !other.equals(new BranchRef.Local(current.name())))
                 .flatMap(current -> model.idleBranch(current.name()))
-                .flatMap(current -> idle(model, other).map(found -> Tuple.of(current.name(), found)));
+                .flatMap(current -> idle(model, other).map(found -> new CheckedOutAnd(current.name(), found)));
     }
 
     /**
@@ -101,4 +99,9 @@ public final class Branches {
                         ? model.repo().status().toOption().flatMap(RepoStatus::midway)
                         : Option.none());
     }
+
+    /**
+     * The checked out branch, and another one, which merging and rebasing work with.
+     */
+    public record CheckedOutAnd(BranchName checkedOut, BranchRef other) {}
 }

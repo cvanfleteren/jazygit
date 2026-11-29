@@ -9,8 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -33,6 +31,7 @@ import net.vanfleteren.jazygit.core.gh.process.GhFailure;
 import net.vanfleteren.jazygit.core.gh.pullrequests.StubPullRequests;
 import net.vanfleteren.jazygit.core.git.Git;
 import net.vanfleteren.jazygit.core.git.StubGit;
+import net.vanfleteren.jazygit.core.git.files.Editor;
 import net.vanfleteren.jazygit.core.git.files.StubEditor;
 import net.vanfleteren.jazygit.core.git.model.Fixtures;
 import net.vanfleteren.jazygit.core.git.process.GitError;
@@ -509,9 +508,9 @@ class EditPullRequestUpdateTest {
         };
         Git git = StubGit.of().withEditor(new StubEditor() {
             @Override
-            public Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> editText(String fileName, String text) {
+            public Either<GitFailure, Editor.Edited<String>> editText(String fileName, String text) {
                 events.add("edit " + fileName + " " + text);
-                return Either.right(Tuple.of("Because", List.of(NVIM)));
+                return Either.right(new Editor.Edited<>("Because", List.of(NVIM)));
             }
         });
 
@@ -538,7 +537,7 @@ class EditPullRequestUpdateTest {
     void anEditorThatFailsKeepsTheBodyAndShowsWhy() {
         Git git = StubGit.of().withEditor(new StubEditor() {
             @Override
-            public Either<GitFailure, Tuple2<String, List<ExecutedCommand>>> editText(String fileName, String text) {
+            public Either<GitFailure, Editor.Edited<String>> editText(String fileName, String text) {
                 return Either.left(new GitFailure(new GitError.EditorFailed("nvim", 1), List.of()));
             }
         });

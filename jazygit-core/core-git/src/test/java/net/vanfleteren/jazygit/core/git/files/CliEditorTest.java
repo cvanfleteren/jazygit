@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -86,15 +85,15 @@ class CliEditorTest {
 
     @Test
     void aMessageIsEditedInTheEditor() {
-        Tuple2<CommitMessage, List<ExecutedCommand>> edited = CliEditor.editMessageWith(
+        Editor.Edited<CommitMessage> edited = CliEditor.editMessageWith(
                         repo,
                         "sh -c 'test \"$(basename \"$1\")\" = COMMIT_EDITMSG && "
                                 + "printf \"%s\\n\\nbody of %s\\n\" \"$(head -n 1 \"$1\")!\" \"$(tail -n 1 \"$1\")\" > \"$1\"' -",
                         new CommitMessage("summary", "details"))
                 .get();
 
-        assertEquals(new CommitMessage("summary!", "body of details"), edited._1);
-        assertEquals(1, edited._2.size());
+        assertEquals(new CommitMessage("summary!", "body of details"), edited.saved());
+        assertEquals(1, edited.commands().size());
     }
 
     @Test
@@ -108,15 +107,15 @@ class CliEditorTest {
 
     @Test
     void aTextIsEditedInAFileOfTheGivenName() {
-        Tuple2<String, List<ExecutedCommand>> edited = CliEditor.editTextWith(
+        Editor.Edited<String> edited = CliEditor.editTextWith(
                         repo,
                         "sh -c 'test \"$(basename \"$1\")\" = PR_COMMENT.md && printf \"%s!\" \"$(cat \"$1\")\" > \"$1\"' -",
                         "PR_COMMENT.md",
                         "looks good")
                 .get();
 
-        assertEquals("looks good!", edited._1);
-        assertEquals(1, edited._2.size());
+        assertEquals("looks good!", edited.saved());
+        assertEquals(1, edited.commands().size());
     }
 
     @Test

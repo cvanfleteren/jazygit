@@ -8,7 +8,6 @@ import dev.tamboui.buffer.DiffResult;
 import dev.tamboui.layout.Rect;
 import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.lib.image.Picture;
@@ -283,9 +282,9 @@ class SixelImagesTest {
     private static void put(Buffer frame, Picture picture, int x, int y, int from, int to) {
         for (int row = from; row < to; row++) {
             for (int column = 0; column < picture.width(); column++) {
-                Tuple2<Style, String> cell = KittyGraphics.cell(picture, row * picture.width() + column);
+                Glyph cell = KittyGraphics.cell(picture, row * picture.width() + column);
                 if (y + row >= 0) {
-                    frame.set(x + column, y + row, new Cell(cell._2(), cell._1()));
+                    frame.set(x + column, y + row, new Cell(cell.symbol(), cell.style()));
                 }
             }
         }

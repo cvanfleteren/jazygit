@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.kernel.state;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.control.Option;
 import io.vavr.control.Try;
 import java.time.Clock;
@@ -50,7 +48,7 @@ public final class Program {
     private final Consumer<ViewIntent> asked;
     private final Clock clock;
     // The command started last for each slot, to cancel when a newer one comes.
-    private final Map<Cmd.Slot, Tuple2<Launch, Future<Void>>> latest = new EnumMap<>(Cmd.Slot.class);
+    private final Map<Cmd.Slot, Launched> latest = new EnumMap<>(Cmd.Slot.class);
     // What a command that names a guard holds while it runs, so another one that names it waits.
     private final Map<Cmd.Guard, Lock> guards = new EnumMap<>(Cmd.Guard.class);
     // Set from the ui thread, read by the commands waiting for a guard.
@@ -217,9 +215,9 @@ public final class Program {
         Option<Lock> guard = cmd.guard().map(guards::get);
         FutureTask<Void> task = new FutureTask<>(() -> run(launch, guard), null);
         cmd.slot()
-                .flatMap(slot -> Option.of(latest.put(slot, Tuple.of(launch, task))))
-                .filter(older -> older._2().cancel(false))
-                .map(Tuple2::_1)
+                .flatMap(slot -> Option.of(latest.put(slot, new Launched(launch, task))))
+                .filter(older -> older.task().cancel(false))
+                .map(Launched::launch)
                 .forEach(older -> done(older, Option.none()));
         // Once the app stops, the executors take nothing anymore, and what is left is dropped.
         Try.run(() -> (cmd.background() ? background : io).execute(task));
@@ -266,4 +264,9 @@ public final class Program {
             guard.forEach(Lock::unlock);
         }
     }
+
+    /**
+     * A command launched, and the task that runs it.
+     */
+    private record Launched(Launch launch, Future<Void> task) {}
 }

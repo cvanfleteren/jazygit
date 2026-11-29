@@ -71,10 +71,10 @@ public record PlacedRemarks(List<FileRemarks> files) {
                 .groupBy(Tuple2::_1)
                 .mapValues(placed -> placed.map(Tuple2::_2));
         // Where the threads on several lines that are placed start, and end: only those cover lines.
-        List<Tuple2<Integer, Integer>> spans = found.flatMap(placed -> placed._2()
+        List<Span> spans = found.flatMap(placed -> placed._2()
                 .flatMap(last -> placed._1()
                         .startLine()
-                        .map(start -> Tuple.of(
+                        .map(start -> new Span(
                                 at(lines, Option.of(start), placed._1().firstSide())
                                         .getOrElse(() -> firstAfter(
                                                 file, starts, start, placed._1().firstSide(), last)),
@@ -123,9 +123,9 @@ public record PlacedRemarks(List<FileRemarks> files) {
      * in the order of the diff: a removed line among added ones too, as GitHub highlights it. Each span opens where it
      * starts and closes where it ends, so a line is covered while more are open than closed.
      */
-    private static Vector<Boolean> covered(List<Tuple2<Integer, Integer>> spans, int count) {
-        Map<Integer, Integer> edges = spans.filter(span -> span._1() < span._2())
-                .flatMap(span -> List.of(Tuple.of(span._1(), 1), Tuple.of(span._2(), -1)))
+    private static Vector<Boolean> covered(List<Span> spans, int count) {
+        Map<Integer, Integer> edges = spans.filter(span -> span.first() < span.last())
+                .flatMap(span -> List.of(Tuple.of(span.first(), 1), Tuple.of(span.last(), -1)))
                 .groupBy(Tuple2::_1)
                 .mapValues(at -> at.map(Tuple2::_2).sum().intValue());
         return Vector.range(0, count)
@@ -171,4 +171,9 @@ public record PlacedRemarks(List<FileRemarks> files) {
      * @param covered whether a thread on several lines that is placed covers it, before its last
      */
     public record LineRemarks(List<RemarkThread> threads, boolean covered) {}
+
+    /**
+     * Where among the lines of a file a thread on several lines starts, and where it ends.
+     */
+    private record Span(int first, int last) {}
 }

@@ -3,7 +3,6 @@ package net.vanfleteren.jazygit.features.changes.edit;
 import static net.vanfleteren.jazygit.kernel.state.TestModels.loaded;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.vavr.Tuple;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -22,6 +21,7 @@ import net.vanfleteren.jazygit.core.repo.RepoPath;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.kernel.settings.EditorProgram;
 import net.vanfleteren.jazygit.kernel.settings.Editors;
+import net.vanfleteren.jazygit.kernel.settings.Lettered;
 import net.vanfleteren.jazygit.kernel.settings.Settings;
 import net.vanfleteren.jazygit.kernel.state.AreaId;
 import net.vanfleteren.jazygit.kernel.state.Env;
@@ -125,7 +125,7 @@ class OpenFileUpdateTest {
                 Option.of(new EditPopup(
                         EditedFile.of(new RepoPath("src/A.java")),
                         1,
-                        List.of(Tuple.of('c', CODE), Tuple.of('1', NVIM)))),
+                        List.of(new Lettered<>('c', CODE), new Lettered<>('1', NVIM)))),
                 next.model().popup());
     }
 
@@ -211,7 +211,7 @@ class OpenFileUpdateTest {
                 Option.of(new EditPopup(
                         EditedFile.of(new RepoPath("a.txt")),
                         9,
-                        List.of(Tuple.of('c', CODE), Tuple.of('1', NVIM)),
+                        List.of(new Lettered<>('c', CODE), new Lettered<>('1', NVIM)),
                         Option.of(Phrase.verbatim("the log")),
                         Option.of(new Shown(true)),
                         ListCursor.START.at(4))),

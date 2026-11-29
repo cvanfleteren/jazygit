@@ -12,18 +12,18 @@ import net.vanfleteren.jazygit.core.repo.RepoPath;
  *
  * @param byPath for each path, the threads on it, each with where it is among all the threads
  */
-public record RemarksByPath(Map<RepoPath, List<Tuple2<RemarkThread, Integer>>> byPath) {
+public record RemarksByPath(Map<RepoPath, List<Numbered>> byPath) {
 
     /**
      * {@code threads} by the path of their file, and by the path it had before.
      */
     public static RemarksByPath of(List<RemarkThread> threads) {
-        return new RemarksByPath(threads.zipWithIndex()
-                .flatMap(thread -> thread._1()
+        return new RemarksByPath(threads.zipWithIndex(Numbered::new)
+                .flatMap(thread -> thread.thread()
                         .origin()
-                        .filter(origin -> !origin.equals(thread._1().path()))
+                        .filter(origin -> !origin.equals(thread.thread().path()))
                         .toList()
-                        .prepend(thread._1().path())
+                        .prepend(thread.thread().path())
                         .map(path -> new Tuple2<>(path, thread)))
                 .groupBy(Tuple2::_1)
                 .mapValues(found -> found.map(Tuple2::_2)));
@@ -37,9 +37,14 @@ public record RemarksByPath(Map<RepoPath, List<Tuple2<RemarkThread, Integer>>> b
         return List.of(path)
                 .appendAll(origin.filter(old -> !old.equals(path)))
                 .flatMap(each -> byPath.get(each).getOrElse(List.empty()))
-                .filter(thread -> thread._1().isOn(path, origin))
-                .distinctBy(Tuple2::_2)
-                .sortBy(Tuple2::_2)
-                .map(Tuple2::_1);
+                .filter(thread -> thread.thread().isOn(path, origin))
+                .distinctBy(Numbered::at)
+                .sortBy(Numbered::at)
+                .map(Numbered::thread);
     }
+
+    /**
+     * A thread, and where it is among all the threads.
+     */
+    public record Numbered(RemarkThread thread, int at) {}
 }

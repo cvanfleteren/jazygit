@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.features.github.stack;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -35,11 +33,7 @@ import net.vanfleteren.jazygit.kernel.state.Model;
  *                  ever had what is there is asked of git before the rebase, as one that never had it would lose it
  */
 public record StackRebase(
-        Revision base,
-        List<StackLayer> layers,
-        StackPush push,
-        Option<BranchName> back,
-        List<Tuple2<BranchName, RemoteBranch>> elsewhere) {
+        Revision base, List<StackLayer> layers, StackPush push, Option<BranchName> back, List<OnRemote> elsewhere) {
 
     /**
      * The number of the stack.
@@ -80,7 +74,7 @@ public record StackRebase(
         StackPush push = planned.get();
         Option<StackPush.Refused> unmovable = push.branches()
                 .iterator()
-                .map(Tuple2::_1)
+                .map(StackPush.Member::branch)
                 .zip(entries.filter(StackRebase::open))
                 .flatMap(branch -> unmovable(branch._1(), branch._2()))
                 .headOption();
@@ -105,10 +99,11 @@ public record StackRebase(
                     new StackPush.Refused(
                             new StackSubject.OfPullRequest(merged.get().number()), StackRefusal.MERGED_UNKNOWN));
         }
-        List<Tuple2<Branch, RemoteBranch>> targets = push.targets();
+        List<StackPush.Target> targets = push.targets();
         List<StackLayer> layers = targets.zipWithIndex()
                 .map(at -> new StackLayer(
-                        at._1()._1().name(), at._2() == 0 ? belowBottom : positions(model, targets.get(at._2() - 1))));
+                        at._1().branch().name(),
+                        at._2() == 0 ? belowBottom : positions(model, targets.get(at._2() - 1))));
         BranchName top = push.local().last();
         return Either.right(new StackRebase(
                 base.tracking(),
@@ -116,10 +111,10 @@ public record StackRebase(
                 push,
                 model.repo().currentBranch().map(Branch::name).filter(current -> !current.equals(top)),
                 targets.filter(target -> model.repo()
-                                .remoteBranch(target._2())
+                                .remoteBranch(target.remote())
                                 .exists(remote ->
-                                        !remote.tip().equals(target._1().tip())))
-                        .map(target -> Tuple.of(target._1().name(), target._2()))));
+                                        !remote.tip().equals(target.branch().tip())))
+                        .map(target -> new OnRemote(target.branch().name(), target.remote()))));
     }
 
     private static boolean open(PullRequestStack.Entry entry) {
@@ -142,10 +137,10 @@ public record StackRebase(
      * Where the branch below, {@code below} with what it is pushed to, is: the local branch, and the branch on the
      * remote when that was fetched.
      */
-    private static List<Revision> positions(Model model, Tuple2<Branch, RemoteBranch> below) {
-        return List.<Revision>of(new BranchRef.Local(below._1().name()))
+    private static List<Revision> positions(Model model, StackPush.Target below) {
+        return List.<Revision>of(new BranchRef.Local(below.branch().name()))
                 .appendAll(model.repo()
-                        .remoteBranch(below._2())
+                        .remoteBranch(below.remote())
                         .map(found -> found.branch().tracking()));
     }
 
@@ -168,4 +163,9 @@ public record StackRebase(
     private static <T> Either<AppError, T> refused(PullRequestStack stack, StackPush.Refused why) {
         return Either.left(new GitHubError.StackNotRebased(stack.number(), why.branch(), why.why()));
     }
+
+    /**
+     * A branch of the stack, and its branch on the remote, which is at another commit.
+     */
+    public record OnRemote(BranchName branch, RemoteBranch remote) {}
 }

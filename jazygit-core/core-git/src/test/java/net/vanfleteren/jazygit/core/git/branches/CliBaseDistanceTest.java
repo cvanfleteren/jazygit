@@ -191,10 +191,11 @@ class CliBaseDistanceTest {
     @Test
     void eachBranchTakesTheCommitOfTheFirstBaseThatIsThere() {
         assertEquals(
-                List.of(
-                        io.vavr.Tuple.of(FEATURE, new CliBaseDistance.Base(ORIGIN_MAIN, new Sha("2222"))),
-                        io.vavr.Tuple.of(
-                                STACKED, new CliBaseDistance.Base(new BranchRef.Local(FEATURE), new Sha("1111")))),
+                io.vavr.collection.LinkedHashMap.of(
+                        FEATURE,
+                        new CliBaseDistance.Base(ORIGIN_MAIN, new Sha("2222")),
+                        STACKED,
+                        new CliBaseDistance.Base(new BranchRef.Local(FEATURE), new Sha("1111"))),
                 CliBaseDistance.bases(
                         HashMap.of(
                                 "refs/heads/feature", new Sha("1111"),

@@ -14,7 +14,9 @@ names and Javadoc are the exact rules. Write to them from the start:
   defaults or randomness is IO, for a command; the model is told the time.
 - **Values all the way down**: fields, static ones too, are final and hold immutable values. Collections are Vavr's and
   a missing value is `Option`; java.util appears only where a library's interface demands it (TamboUI, picocli).
-  Classes are built of records and interfaces; none extends another.
+  Classes are built of records and interfaces; none extends another. What a value holds is named: no Vavr tuple and
+  no `Option<Option<…>>` in a field, record component, parameter or return type, but a record or a sealed type; a
+  tuple within a method, as a fold's accumulator, is fine.
 - **Elm loop**: messages, commands and popups are records or enums. A feature's `XxxMsg` and its errors
   (`XxxError extends AppError`) are sealed, so its update switches without a `default`. An `XxxUpdate` is a final class
   of static functions. Updates make commands and only `Program` (and `StartApp`) runs them; views, keys and dialogs

@@ -9,7 +9,6 @@ import dev.tamboui.terminal.AnsiCellWriter;
 import dev.tamboui.widget.RawOutputCapable;
 import dev.tamboui.widget.Widget;
 import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashSet;
 import io.vavr.collection.LinkedHashMap;
 import io.vavr.collection.List;
@@ -59,8 +58,8 @@ public final class SixelImages {
     private Option<Buffer> buffer = Option.none();
     private boolean dirty;
     // The images at the size of their cells, and the parts of them as Sixel, the last used last.
-    private LinkedHashMap<Tuple2<Integer, CellPixels>, int[]> scaled = LinkedHashMap.empty();
-    private LinkedHashMap<Tuple2<Cut, CellPixels>, String> encoded = LinkedHashMap.empty();
+    private LinkedHashMap<Scaled, int[]> scaled = LinkedHashMap.empty();
+    private LinkedHashMap<Encoded, String> encoded = LinkedHashMap.empty();
     // The half blocks of the images drawn so where the size of a cell is not known, the last used last.
     private LinkedHashMap<Integer, Picture> halves = LinkedHashMap.empty();
 
@@ -85,16 +84,15 @@ public final class SixelImages {
      * instead (ADR 84).
      */
     public void plan(Buffer frame, Traversable<Sharp> shown, Option<CellPixels> cell) {
-        List<Tuple2<Rect, KittyGraphics.Spot>> spots = List.range(
-                        frame.area().top(), frame.area().bottom())
+        List<OnScreen> spots = List.range(frame.area().top(), frame.area().bottom())
                 .flatMap(y -> List.range(frame.area().left(), frame.area().right())
                         .flatMap(x -> KittyGraphics.spotOf(frame.get(x, y))
-                                .map(spot -> Tuple.of(new Rect(x, y, 1, 1), spot))));
+                                .map(spot -> new OnScreen(new Rect(x, y, 1, 1), spot))));
         // Each copy of an image apart: its cells are of one image, and say the same first cell of it.
         List<Placed> placed = spots.groupBy(spot -> Tuple.of(
-                        spot._2().id(),
-                        spot._1().x() - spot._2().column(),
-                        spot._1().y() - spot._2().row()))
+                        spot.spot().id(),
+                        spot.at().x() - spot.spot().column(),
+                        spot.at().y() - spot.spot().row()))
                 .toList()
                 .flatMap(image -> place(frame, image._1()._1(), image._2(), shown, cell));
         buffer = Option.of(frame);
@@ -136,7 +134,7 @@ public final class SixelImages {
                         .append(';')
                         .append(now.screen().x() + 1)
                         .append('H');
-                Tuple2<Cut, CellPixels> key = Tuple.of(now.cut(), plan.cell());
+                Encoded key = new Encoded(now.cut(), plan.cell());
                 String sixel = encoded.get(key).getOrElse(() -> sixel(now, plan.cell()));
                 encoded = kept(encoded.remove(key).put(key, sixel));
                 out.append(sixel);
@@ -163,46 +161,42 @@ public final class SixelImages {
      * blocks in {@code frame} when it cannot be.
      */
     private Option<Placed> place(
-            Buffer frame,
-            int id,
-            List<Tuple2<Rect, KittyGraphics.Spot>> spots,
-            Traversable<Sharp> shown,
-            Option<CellPixels> cell) {
+            Buffer frame, int id, List<OnScreen> spots, Traversable<Sharp> shown, Option<CellPixels> cell) {
         Option<Sharp> image = KittyGraphics.imageOf(id, shown);
         if (image.isEmpty() || cell.isEmpty()) {
             Option<Picture> half = image.map(sharp -> halves.get(id).getOrElse(() -> halfBlocks(id, sharp)));
             half.forEach(picture -> halves = kept(halves.remove(id).put(id, picture)));
             spots.forEach(spot -> frame.set(
-                    spot._1().x(),
-                    spot._1().y(),
+                    spot.at().x(),
+                    spot.at().y(),
                     half.map(picture -> {
-                                Tuple2<Style, String> drawn = HalfBlocks.cell(
+                                Glyph drawn = HalfBlocks.cell(
                                         picture,
-                                        spot._2().row() * picture.width()
-                                                + spot._2().column());
-                                return new Cell(drawn._2(), drawn._1());
+                                        spot.spot().row() * picture.width()
+                                                + spot.spot().column());
+                                return new Cell(drawn.symbol(), drawn.style());
                             })
                             .getOrElse(Cell.EMPTY)));
             return Option.none();
         }
-        int top = spots.map(spot -> spot._2().row()).min().get();
-        int bottom = spots.map(spot -> spot._2().row()).max().get();
-        int left = spots.map(spot -> spot._2().column()).min().get();
-        int right = spots.map(spot -> spot._2().column()).max().get();
-        Tuple2<Rect, KittyGraphics.Spot> any = spots.head();
-        int x = any._1().x() - any._2().column() + left;
-        int y = any._1().y() - any._2().row() + top;
+        int top = spots.map(spot -> spot.spot().row()).min().get();
+        int bottom = spots.map(spot -> spot.spot().row()).max().get();
+        int left = spots.map(spot -> spot.spot().column()).min().get();
+        int right = spots.map(spot -> spot.spot().column()).max().get();
+        OnScreen any = spots.head();
+        int x = any.at().x() - any.spot().column() + left;
+        int y = any.at().y() - any.spot().row() + top;
         Rect screen = new Rect(x, y, right - left + 1, bottom - top + 1);
         Set<Integer> cells = spots.map(
-                        spot -> spot._1().y() * frame.area().width() + spot._1().x())
+                        spot -> spot.at().y() * frame.area().width() + spot.at().x())
                 .toSet();
         // Blank in the background they had, which shows where the image leaves its cells undrawn.
         spots.forEach(spot -> frame.set(
-                spot._1().x(),
-                spot._1().y(),
+                spot.at().x(),
+                spot.at().y(),
                 new Cell(
                         " ",
-                        Option.ofOptional(frame.get(spot._1().x(), spot._1().y())
+                        Option.ofOptional(frame.get(spot.at().x(), spot.at().y())
                                         .style()
                                         .bg())
                                 .map(Style.EMPTY::bg)
@@ -229,7 +223,7 @@ public final class SixelImages {
         int rows = KittyGraphics.rowsOf(placed.id());
         int width = columns * cell.width();
         int height = rows * cell.height();
-        Tuple2<Integer, CellPixels> key = Tuple.of(placed.id(), cell);
+        Scaled key = new Scaled(placed.id(), cell);
         int[] whole = scaled.get(key).getOrElse(() -> fitted(placed.sharp(), width, height));
         scaled = kept(scaled.remove(key).put(key, whole));
         int cutLeft = placed.column() * cell.width();
@@ -358,4 +352,19 @@ public final class SixelImages {
         @Override
         public void render(Rect area, Buffer buffer, OutputStream rawOutput) {}
     }
+
+    /**
+     * A cell of an image, and where on the screen it is.
+     */
+    private record OnScreen(Rect at, KittyGraphics.Spot spot) {}
+
+    /**
+     * An image scaled to cells of a size: the key of what it is scaled to.
+     */
+    private record Scaled(int id, CellPixels cell) {}
+
+    /**
+     * The part of an image that shows, at cells of a size: the key of its Sixel.
+     */
+    private record Encoded(Cut cut, CellPixels cell) {}
 }

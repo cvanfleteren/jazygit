@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.kernel.state.load;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.collection.Set;
@@ -84,7 +82,7 @@ public final class LoadUpdate {
             // Only the diff that is still shown, with the options now chosen, is read again.
             case FileDiffChecked(var load, var stamp) ->
                 shownDiff(done).contains(load)
-                        ? metadataChecked(done, List.of(Tuple.of((Load) load, stamp)))
+                        ? metadataChecked(done, List.of(new CheckMetadata.Stamped(load, stamp)))
                         : Next.of(done);
             // The cursor goes from the diff, which showed while the file was read, to the version asked for (ADR 102).
             // A version shown blamed is blamed once it is read, and again once it is read again changed (ADR 147).
@@ -95,7 +93,8 @@ public final class LoadUpdate {
             case Read<?> read -> Next.of(read.kept(done));
             // Without the files to tell, the loads they guard run, as they would without them.
             case LoadMsg.Failed(CheckMetadata cmd, var failure) ->
-                metadataChecked(done, CheckMetadata.GUARDED.map(load -> Tuple.of(load, Option.none())));
+                metadataChecked(
+                        done, CheckMetadata.GUARDED.map(load -> new CheckMetadata.Stamped(load, Option.none())));
             case LoadMsg.Failed(Load cmd, Failure failure) ->
                 Next.of(failed(
                         done.mapJobs(jobs ->
@@ -185,27 +184,27 @@ public final class LoadUpdate {
      * keeps what their files look like now. One that still runs is left alone, with what it was started with: it may
      * have read before the change, so the next tick looks again.
      */
-    private static Next metadataChecked(Model model, List<Tuple2<Load, Option<MetadataStamp>>> listed) {
+    private static Next metadataChecked(Model model, List<CheckMetadata.Stamped> listed) {
         // The branches are read as GitHub now says they are built on: when that changed, they are read again, and
         // what the files looked like for the load told something else is of no use anymore.
-        List<Tuple2<Load, Option<MetadataStamp>>> stamps =
-                listed.map(stamp -> stamp.map1(load -> LoadBranches.current(model, load)));
+        List<CheckMetadata.Stamped> stamps = listed.map(
+                stamp -> new CheckMetadata.Stamped(LoadBranches.current(model, stamp.load()), stamp.stamp()));
         Load branches = LoadBranches.current(model, LoadBranches.LISTED);
         Model current = model.mapJobs(jobs -> jobs.withReadAt(
                 jobs.readAt().filterKeys(load -> !(load instanceof LoadBranches) || load.equals(branches))));
         return started(current, stamps);
     }
 
-    private static Next started(Model model, List<Tuple2<Load, Option<MetadataStamp>>> stamps) {
-        List<Tuple2<Load, Option<MetadataStamp>>> changed = stamps.filter(
-                        stamp -> !model.jobs().runs(stamp._1()))
-                .filter(stamp -> stamp._2().isEmpty()
-                        || !model.jobs().readAt().get(stamp._1()).equals(stamp._2()));
-        List<Load> loads = changed.map(Tuple2::_1);
+    private static Next started(Model model, List<CheckMetadata.Stamped> stamps) {
+        List<CheckMetadata.Stamped> changed = stamps.filter(
+                        stamp -> !model.jobs().runs(stamp.load()))
+                .filter(stamp -> stamp.stamp().isEmpty()
+                        || !model.jobs().readAt().get(stamp.load()).equals(stamp.stamp()));
+        List<Load> loads = changed.map(CheckMetadata.Stamped::load);
         return Next.of(model.mapJobs(jobs -> jobs.withReadAt(changed.foldLeft(
                         jobs.readAt(),
-                        (readAt, stamp) ->
-                                stamp._2().fold(() -> readAt.remove(stamp._1()), now -> readAt.put(stamp._1(), now))))))
+                        (readAt, stamp) -> stamp.stamp()
+                                .fold(() -> readAt.remove(stamp.load()), now -> readAt.put(stamp.load(), now))))))
                 .and(List.narrow(loads));
     }
 
@@ -308,7 +307,7 @@ public final class LoadUpdate {
         return model.repoView()
                 .branches()
                 .branchCommits()
-                .filter(view -> tipOf(model, view.branch()).contains(Option.none()))
+                .filter(view -> tipOf(model, view.branch()) instanceof Tip.Gone)
                 .map(gone -> model.mapRepoView(
                         repoView -> repoView.mapBranches(branches -> branches.withBranchCommits(Option.none()))))
                 .getOrElse(model);
@@ -322,12 +321,11 @@ public final class LoadUpdate {
      * Whether {@code view} can still be shown, and if not, whether there is an error to tell.
      */
     private static Validity validity(Model model, DivergenceView view) {
-        Option<Option<Branch>> branch =
-                model.repo().branches().toOption().map(loaded -> model.repo().branch(view.branch()));
-        if (branch.contains(Option.none())) {
+        boolean loaded = model.repo().branches().toOption().isDefined();
+        Option<Branch> known = model.repo().branch(view.branch()).filter(found -> loaded);
+        if (loaded && known.isEmpty()) {
             return new Validity.Close();
         }
-        Option<Branch> known = branch.flatMap(b -> b);
         return switch (view.against()) {
             case UPSTREAM ->
                 known.filter(b -> !b.upstream().map(Upstream::branch).contains(view.other()))
@@ -336,28 +334,25 @@ public final class LoadUpdate {
                                 : new Validity.CloseWith(UpstreamError.of(b)))
                         .getOrElse(new Validity.Keep());
             case BASE ->
-                tipOf(model, view.other())
-                        .filter(Option::isEmpty)
-                        .<Validity>map(gone -> new Validity.CloseWith(new BaseBranchError.None(view.branch())))
-                        .getOrElse(new Validity.Keep());
+                tipOf(model, view.other()) instanceof Tip.Gone
+                        ? new Validity.CloseWith(new BaseBranchError.None(view.branch()))
+                        : new Validity.Keep();
         };
     }
 
     /**
-     * The tip of {@code branch}, once the branches it is among are loaded: none when it is not one of them.
+     * The tip of {@code branch}, once the branches it is among are loaded.
      */
-    static Option<Option<Sha>> tipOf(Model model, BranchRef branch) {
+    static Tip tipOf(Model model, BranchRef branch) {
         return switch (branch) {
             case BranchRef.Local(BranchName name) ->
-                model.repo()
-                        .branches()
-                        .toOption()
-                        .map(loaded -> model.repo().branch(name).map(Branch::tip));
+                Tip.of(
+                        model.repo().branches().toOption().isDefined(),
+                        model.repo().branch(name).map(Branch::tip));
             case BranchRef.Remote(RemoteBranch remote) ->
-                model.repo()
-                        .remoteBranches()
-                        .toOption()
-                        .map(loaded -> model.repo().remoteBranch(remote).map(RemoteRef::tip));
+                Tip.of(
+                        model.repo().remoteBranches().toOption().isDefined(),
+                        model.repo().remoteBranch(remote).map(RemoteRef::tip));
         };
     }
 
@@ -416,5 +411,40 @@ public final class LoadUpdate {
          * It cannot, and closes telling {@code error}.
          */
         record CloseWith(AppError error) implements Validity {}
+    }
+
+    /**
+     * Where a branch is, as the branches read last tell it.
+     */
+    sealed interface Tip {
+
+        /**
+         * Where a branch is that {@code found} is the tip of, among the branches when they are {@code loaded}.
+         */
+        static Tip of(boolean loaded, Option<Sha> found) {
+            return !loaded ? new Unread() : found.<Tip>map(At::new).getOrElse(new Gone());
+        }
+
+        /**
+         * The commit the branch is at; none when it is not known to be anywhere.
+         */
+        default Option<Sha> commit() {
+            return this instanceof At(Sha at) ? Option.of(at) : Option.none();
+        }
+
+        /**
+         * The branches it is among are not read yet.
+         */
+        record Unread() implements Tip {}
+
+        /**
+         * It is not among the branches read.
+         */
+        record Gone() implements Tip {}
+
+        /**
+         * It is at {@code sha}.
+         */
+        record At(Sha sha) implements Tip {}
     }
 }

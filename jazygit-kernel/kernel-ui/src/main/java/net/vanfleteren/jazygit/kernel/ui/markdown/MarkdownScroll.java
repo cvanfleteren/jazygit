@@ -162,12 +162,12 @@ public final class MarkdownScroll {
         cells.zip(numbered).forEach(cell -> {
             Spot at = cell._1()._1();
             Cell was = buffer.get(at.x(), at.y());
-            Tuple2<Style, String> pixel =
+            Glyph pixel =
                     KittyGraphics.drawn(pictures.get(cell._1()._2()), cell._2()._2());
-            Style style = pixel._1().bg().isPresent()
-                    ? pixel._1()
-                    : was.style().bg().map(pixel._1()::bg).orElse(pixel._1());
-            buffer.set(at.x(), at.y(), new Cell(pixel._2(), style));
+            Style style = pixel.style().bg().isPresent()
+                    ? pixel.style()
+                    : was.style().bg().map(pixel.style()::bg).orElse(pixel.style());
+            buffer.set(at.x(), at.y(), new Cell(pixel.symbol(), style));
         });
     }
 

@@ -4,8 +4,6 @@ import dev.tamboui.toolkit.app.ToolkitRunner;
 import dev.tamboui.toolkit.focus.FocusManager;
 import dev.tamboui.tui.event.MouseEvent;
 import dev.tamboui.tui.event.MouseEventKind;
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.Map;
 import io.vavr.control.Option;
@@ -187,8 +185,8 @@ final class FocusKeeper {
      * Whose files {@code view} lists, and whether they follow the highlight: {@code F} on the commit whose files follow
      * it still moves the focus into them.
      */
-    private static Tuple2<Changes, Boolean> opened(CommitFilesView view) {
-        return Tuple.of(view.of(), view.followed());
+    private static Opened opened(CommitFilesView view) {
+        return new Opened(view.of(), view.followed());
     }
 
     /**
@@ -324,4 +322,9 @@ final class FocusKeeper {
     private FocusManager manager() {
         return runner.get().focusManager();
     }
+
+    /**
+     * Whose files a view lists, and whether they follow the highlight.
+     */
+    private record Opened(Changes of, boolean followed) {}
 }

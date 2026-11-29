@@ -1,6 +1,5 @@
 package net.vanfleteren.jazygit.features.agent.settings;
 
-import io.vavr.Tuple2;
 import io.vavr.collection.HashSet;
 import io.vavr.collection.LinkedHashMap;
 import io.vavr.collection.List;
@@ -10,6 +9,7 @@ import io.vavr.control.Option;
 import net.vanfleteren.jazygit.kernel.settings.Codec;
 import net.vanfleteren.jazygit.kernel.settings.Decoded;
 import net.vanfleteren.jazygit.kernel.settings.Entries;
+import net.vanfleteren.jazygit.kernel.settings.Lettered;
 import net.vanfleteren.jazygit.kernel.settings.Programs;
 import net.vanfleteren.jazygit.kernel.settings.SettingKey;
 import net.vanfleteren.jazygit.kernel.settings.Settings;
@@ -129,7 +129,7 @@ public record Agents(List<AgentProgram> all) {
      * Each agent with the letter that chooses it in the menu: its shortcut, or else the first free one, in the order
      * of the file.
      */
-    public List<Tuple2<Character, AgentProgram>> lettered() {
+    public List<Lettered<AgentProgram>> lettered() {
         return Programs.lettered(all);
     }
 

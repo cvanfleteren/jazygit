@@ -1,7 +1,5 @@
 package net.vanfleteren.jazygit.core.git.branches;
 
-import io.vavr.Tuple;
-import io.vavr.Tuple2;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
@@ -53,7 +51,7 @@ record RemoteConfig(
                 lines.flatMap(RemoteConfig::remote).toSet(),
                 value(lines, "checkout.defaultremote"),
                 value(lines, "remote.pushdefault"),
-                HashMap.ofEntries(lines.flatMap(RemoteConfig::pushRemote)));
+                lines.flatMap(RemoteConfig::pushRemote).toMap(PushRemote::branch, PushRemote::remote));
     }
 
     /**
@@ -72,14 +70,14 @@ record RemoteConfig(
                 .map(RemoteName::new);
     }
 
-    private static Option<Tuple2<BranchName, RemoteName>> pushRemote(Line line) {
+    private static Option<PushRemote> pushRemote(Line line) {
         return Option.when(
                         line.key().startsWith(BRANCH)
                                 && line.key().endsWith(PUSH_REMOTE)
                                 && line.key().length() > BRANCH.length() + PUSH_REMOTE.length(),
                         () -> line.key().substring(BRANCH.length(), line.key().length() - PUSH_REMOTE.length()))
                 .flatMap(branch ->
-                        RemoteName.parse(line.value()).map(remote -> Tuple.of(new BranchName(branch), remote)));
+                        RemoteName.parse(line.value()).map(remote -> new PushRemote(new BranchName(branch), remote)));
     }
 
     /**
@@ -92,4 +90,9 @@ record RemoteConfig(
             return space < 0 ? new Line(line, "") : new Line(line.substring(0, space), line.substring(space + 1));
         }
     }
+
+    /**
+     * A {@code branch.<name>.pushRemote}: the branch, and the remote it is pushed to.
+     */
+    private record PushRemote(BranchName branch, RemoteName remote) {}
 }

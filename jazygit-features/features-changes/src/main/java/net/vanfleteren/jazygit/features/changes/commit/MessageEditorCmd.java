@@ -20,7 +20,7 @@ public record MessageEditorCmd(CommitMessage message) implements Cmd {
         return env.terminal()
                 .handOver(() -> env.git().editor().editMessage(message))
                 .mapLeft(Failure::of)
-                .fold(this::failed, edited -> new MessageEditorMsg.Edited(edited._1, edited._2));
+                .fold(this::failed, edited -> new MessageEditorMsg.Edited(edited.saved(), edited.commands()));
     }
 
     @Override

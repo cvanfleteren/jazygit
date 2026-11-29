@@ -51,8 +51,8 @@ record FakeForgejo(Set<String> hosts, Map<Sha, CommitStatus.State> states) imple
     }
 
     @Override
-    public Option<Boolean> tells(ForgejoRepository repository) {
-        return repository.host().equals(DOWN) ? Option.none() : Option.of(isForgejo(repository));
+    public Told tells(ForgejoRepository repository) {
+        return repository.host().equals(DOWN) ? Told.UNKNOWN : Told.of(isForgejo(repository));
     }
 
     @Override

@@ -22,8 +22,10 @@ public final class EditDialog {
                     .getOrElse(() -> Messages.get(
                             "changes.dialog.edit.title", popup.file().name())),
             popup -> popup.editors()
-                    .map(lettered -> new PickDialog.Row<>(lettered._2, List.of(Cell.of(lettered._2.name())))
-                            .withKey(lettered._1)),
+                    .map(lettered -> new PickDialog.Row<>(
+                                    lettered.program(),
+                                    List.of(Cell.of(lettered.program().name())))
+                            .withKey(lettered.letter())),
             EditMsg.Chosen::new,
             EditMsg.Cancelled::new,
             Option.none());
