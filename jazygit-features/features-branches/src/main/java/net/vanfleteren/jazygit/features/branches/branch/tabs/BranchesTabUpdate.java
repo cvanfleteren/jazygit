@@ -9,8 +9,8 @@ import net.vanfleteren.jazygit.kernel.state.Update.Next;
 
 /**
  * What the branches pane does once another of its tabs is shown (ADR 185): it closes the divergence listed in place of
- * the local branches and the commits of a branch listed in place of the branches, and, for the worktrees, reads which
- * have changes right away rather than at the next tick.
+ * the local branches, the commits of a branch listed in place of the branches and the remote open in place of the
+ * remotes (ADR 218), and, for the worktrees, reads which have changes right away rather than at the next tick.
  */
 public final class BranchesTabUpdate {
 
@@ -33,7 +33,9 @@ public final class BranchesTabUpdate {
     }
 
     private static Next shown(Model model) {
-        return RereadUpdate.readWorktreeChanges(model.mapRepoView(repoView -> repoView.mapBranches(
-                branches -> branches.withDivergence(Option.none()).withBranchCommits(Option.none()))));
+        return RereadUpdate.readWorktreeChanges(
+                model.mapRepoView(repoView -> repoView.mapBranches(branches -> branches.withDivergence(Option.none())
+                        .withBranchCommits(Option.none())
+                        .withRemote(Option.none()))));
     }
 }

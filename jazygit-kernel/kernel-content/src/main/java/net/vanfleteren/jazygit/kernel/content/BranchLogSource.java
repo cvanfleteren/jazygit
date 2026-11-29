@@ -73,6 +73,7 @@ record BranchLogSource() implements ContentSource {
         return switch (noLog) {
             case NoLog.Unfetched(var what) -> Messages.get("content.unfetched", what);
             case NoLog.Detached(var at) -> Messages.get("content.detached", at.shortSha());
+            case NoLog.Remote(var name) -> Messages.get("content.remote", name.value());
         };
     }
 

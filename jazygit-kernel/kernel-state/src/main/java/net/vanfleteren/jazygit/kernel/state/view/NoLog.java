@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.kernel.state.view;
 
+import net.vanfleteren.jazygit.core.repo.RemoteName;
 import net.vanfleteren.jazygit.core.repo.Sha;
 
 /**
@@ -18,4 +19,9 @@ public sealed interface NoLog {
      * HEAD, detached at {@code at}, listed first in the local branches: its log is the one the commits pane shows.
      */
     record Detached(Sha at) implements NoLog {}
+
+    /**
+     * A remote, listed in the remotes tab of the branches pane before it is opened (ADR 218).
+     */
+    record Remote(RemoteName name) implements NoLog {}
 }

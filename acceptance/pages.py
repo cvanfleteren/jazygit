@@ -390,8 +390,13 @@ class BranchesPane:
     def shows_branches(self) -> bool:
         tab = self.tab()
         if tab == "Remotes":
+            # The remotes, or the branches of the one open in their place (ADR 218).
             shown = self.app.pane_text("Branches").split()
-            return all(branch in shown for branch in self.repo.remote_branches())
+            opened = self.open_remote_shown()
+            if opened is None:
+                return all(remote in shown for remote in self.repo("remote").split())
+            return all(branch in shown for branch in self.repo.remote_branches()
+                       if branch.split("/")[0] == opened)
         if tab == "Worktrees":
             return self.ui.worktrees.shows_worktrees()
         if tab == "Tags":
@@ -472,13 +477,41 @@ class BranchesPane:
         self.app.press("e")
 
     def select_remote(self, branch: str):
-        """Focuses the pane and moves to the remote branch, such as "origin/main", on the list of remote ones."""
+        """Focuses the pane and moves to the remote branch, such as "origin/main", in the branches of its remote,
+        which it opens in the remotes tab (ADR 218)."""
         self.ui.caught_up()
-        self.app.focus("Branches")
-        self.show_tab("Remotes")
+        self.open_remote(branch.split("/")[0])
         # Not caught_up, which wants the local branches shown.
         self.app.move_cursor("Branches", branch)
         self.wait_for_log(branch)
+
+    def open_remote_shown(self):
+        """The remote whose branches the remotes tab lists, such as "origin"; None while it lists the remotes."""
+        remotes = self.repo("remote").split()
+        words = self.app.pane_text("Branches").split()
+        return next((remote for remote in remotes for word in words if word.startswith(remote + "/")), None)
+
+    def select_remote_itself(self, remote: str):
+        """Focuses the pane and moves to the remote, such as "origin", in the remotes tab, going back from the
+        branches of one open there."""
+        self.app.focus("Branches")
+        self.show_tab("Remotes")
+        if self.open_remote_shown() is not None:
+            self.app.press("escape")
+            self.app.eventually(lambda: self.open_remote_shown() is None, "the remotes listed again")
+        self.app.move_cursor("Branches", remote)
+        self.app.wait_for(f"Remote {remote}")
+
+    def open_remote(self, remote: str):
+        """Lists the branches of the remote in place of the remotes, with Enter on it (ADR 218)."""
+        self.app.focus("Branches")
+        self.show_tab("Remotes")
+        if self.open_remote_shown() == remote:
+            return
+        self.select_remote_itself(remote)
+        self.app.press("enter")
+        self.app.eventually(lambda: self.open_remote_shown() == remote or "No remote branches" in self.app.text(),
+                            f"the branches of {remote}")
 
     def wait_for_log(self, branch: str):
         """Waits until the log of {branch} shows. Right after the name comes the border, or how many of its commits
