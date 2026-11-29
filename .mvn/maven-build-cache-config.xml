@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A module whose sources, poms and dependencies are what an earlier build saw is taken from that build instead of
      built again: its classes, jars and the outcome of its tests and checks.
-     Off unless -Dmaven.build.cache.enabled=true, which CI passes; locally Spotless rewrites the sources the cache
-     hashes. CI keeps the cache in ~/.m2/build-cache between runs, and starts a new one when what the modules don't
+     Off unless -Dmaven.build.cache.enabled=true, which CI passes, and a local build may (CONTRIBUTING.md): Spotless
+     formats even a restored module. CI keeps the cache in ~/.m2/build-cache between runs, and starts a new one when what the modules don't
      hash changes: flake.lock for the tests, which brings another git, and the ErrorProne exceptions for the
      checks job's compile. The jar job, which checks nothing, keeps a cache of its own. -->
 <cache xmlns="http://maven.apache.org/BUILD-CACHE-CONFIG/1.4.0"
@@ -25,6 +25,13 @@
                 <goalsList artifactId="maven-shade-plugin">
                     <goals>
                         <goal>shade</goal>
+                    </goals>
+                </goalsList>
+                <!-- The cache hashes the sources before Spotless formats them: a module restored from the hash of
+                     unformatted sources, which a build formatted, is formatted again. -->
+                <goalsList artifactId="spotless-maven-plugin">
+                    <goals>
+                        <goal>apply</goal>
                     </goals>
                 </goalsList>
             </goalsLists>

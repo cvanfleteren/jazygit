@@ -118,7 +118,10 @@ def java() -> str:
 
 
 # The app reads the status again every 100ms instead of every second, so that it sees sooner what a test wrote.
-JVM_OPTIONS = ["--enable-native-access=ALL-UNNAMED", "-Dtamboui.backend=panama", "-Djazygit.refreshInterval=100"]
+# An app lives seconds: C1 alone and the serial collector spend a quarter of the CPU the JVM's defaults spend on a
+# machine of many cores (C2's and G1's threads), so that more apps run side by side.
+JVM_OPTIONS = ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "--enable-native-access=ALL-UNNAMED",
+               "-Dtamboui.backend=panama", "-Djazygit.refreshInterval=100"]
 
 
 @pytest.fixture(scope="session")
@@ -130,7 +133,8 @@ def class_archive(java, jar, tmp_path_factory) -> list:
     ever read a whole archive, since a JVM that writes one while others map it can crash them. One that could not be
     made is not tried again by the others, for this jar: on a runner too busy for it, each try waits a whole timeout."""
     java_path = os.path.realpath(shutil.which(java))
-    key = hashlib.sha256(f"{java_path} {jar.stat().st_mtime_ns} {jar.stat().st_size}".encode())
+    # The options too: a JVM may refuse, or half use, an archive written under another collector.
+    key = hashlib.sha256(f"{java_path} {jar.stat().st_mtime_ns} {jar.stat().st_size} {JVM_OPTIONS}".encode())
     archive = jar.with_name(f"{jar.stem}-{key.hexdigest()[:12]}.jsa")
     failed = archive.with_suffix(".none")
     with open(jar.with_name(f"{jar.stem}.jsa.lock"), "w") as lock:

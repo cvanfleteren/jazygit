@@ -218,6 +218,8 @@ def test_files_with_quotes_or_a_leading_dash_in_their_name(repo, jazygit):
     assert repo.status() == {'say "hi".txt': "A ", "-new.txt": "??"}
 
 
+# Slow, so that it starts first: the xfail fails only once its wait for the committed screen times out.
+@pytest.mark.slow
 @pytest.mark.xfail(strict=True, reason="the files pane shows 'two\\nlines.txt' cut short, as 'two line', and the "
                                        "rows after it go missing: the newline in the name reaches the screen as it is")
 def test_a_file_with_a_newline_in_its_name_is_staged_and_committed(repo, jazygit):

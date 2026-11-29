@@ -19,6 +19,7 @@ import io.vavr.control.Try;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -290,18 +291,31 @@ class ForgesDeletableTest {
      * Every file of the repository but the forge's modules, what the build makes and what is hidden.
      */
     private static List<Path> walk(Forge forge) {
-        Set<Path> skipped = HashSet.ofAll(forge.locations().map(ROOT::resolve));
-        try (Stream<Path> files = Files.walk(ROOT)) {
-            return List.ofAll(files.filter(Files::isRegularFile).filter(file -> {
-                Path relative = ROOT.relativize(file);
-                return skipped.forAll(module -> !file.startsWith(module))
-                        && List.ofAll(relative).dropRight(1).forAll(part -> {
-                            String name = part.toString();
-                            return !name.startsWith(".") && !name.equals("target") && !name.equals("node_modules");
-                        });
-            }));
+        return walk(ROOT, HashSet.ofAll(forge.locations().map(ROOT::resolve)));
+    }
+
+    /**
+     * The files under {@code directory}, but in the directories skipped, made or hidden, which it does not enter: the
+     * checkout's {@code .git} and the worktrees under {@code .claude} hold fifty times the files of the sources.
+     */
+    private static List<Path> walk(Path directory, Set<Path> skipped) {
+        try (Stream<Path> children = Files.list(directory)) {
+            return List.ofAll(children).flatMap(child -> {
+                if (Files.isDirectory(child, LinkOption.NOFOLLOW_LINKS)) {
+                    return entered(child, skipped) ? walk(child, skipped) : List.empty();
+                }
+                return Files.isRegularFile(child) ? List.of(child) : List.empty();
+            });
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private static boolean entered(Path directory, Set<Path> skipped) {
+        String name = directory.getFileName().toString();
+        return !skipped.contains(directory)
+                && !name.startsWith(".")
+                && !name.equals("target")
+                && !name.equals("node_modules");
     }
 }

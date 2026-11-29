@@ -18,6 +18,12 @@ To build from source:
   now, are no part of the build either: `./mvnw -Pbench -pl jazygit-benchmarks -am package -DskipTests` builds them,
   and `java -jar jazygit-benchmarks/target/benchmarks.jar` runs them (`-p shape=CODE` for one kind of diff,
   `-prof gc` for what they allocate).
+
+  The build cache CI uses can serve local builds too: `export MAVEN_ARGS="-Dmaven.build.cache.enabled=true"`, for
+  instance in a `.envrc.local` at the root, restores each module whose sources and dependencies an earlier build saw,
+  in this checkout or another worktree, its tests included. A verify of unchanged code then takes seconds; a change
+  still builds and tests every module above the one it touches. Nothing in it knows the git the tests run, so after
+  `nix flake update` empty it with `rm -rf ~/.m2/build-cache`.
 - **Python 3.12 or newer**, for the acceptance tests that drive the built jar in a terminal; see
   [acceptance/README.md](acceptance/README.md).
 - **GraalVM 25**, for the native image, plus a C compiler and the static zlib it links against. The Nix dev shell
