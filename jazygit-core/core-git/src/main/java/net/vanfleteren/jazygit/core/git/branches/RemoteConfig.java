@@ -63,7 +63,8 @@ record RemoteConfig(
     }
 
     /**
-     * Where each remote is: the last of its URLs and of its push URLs, as git reads them.
+     * Where each remote is: the first of its URLs, which git fetches from, and the first of its push URLs. Either can
+     * have several values, which a push goes to all of, unlike the settings that hold their last value.
      */
     private static Map<RemoteName, RemoteAddress> addresses(List<Line> lines) {
         return lines.foldLeft(
@@ -75,15 +76,15 @@ record RemoteConfig(
     }
 
     /**
-     * {@code address}, with the URL or the push URL {@code line} sets.
+     * {@code address}, with the URL or the push URL {@code line} sets, unless an earlier line set it.
      */
     private static RemoteAddress address(RemoteAddress address, Line line) {
         Option<RemoteUrl> url = Option.of(line.value().strip())
                 .filter(value -> !value.isEmpty())
                 .map(RemoteUrl::new);
         return line.key().endsWith(".pushurl")
-                ? new RemoteAddress(address.url(), url.orElse(address.pushUrl()))
-                : new RemoteAddress(url.orElse(address.url()), address.pushUrl());
+                ? new RemoteAddress(address.url(), address.pushUrl().orElse(url))
+                : new RemoteAddress(address.url().orElse(url), address.pushUrl());
     }
 
     /**

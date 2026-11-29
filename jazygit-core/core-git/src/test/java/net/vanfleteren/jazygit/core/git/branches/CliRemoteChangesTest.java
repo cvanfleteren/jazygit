@@ -141,12 +141,13 @@ class CliRemoteChangesTest {
     }
 
     @Test
-    void theAddressesAreReadWithTheBranches() {
+    void theAddressesAreReadWithTheBranchesTheFirstOfSeveralUrlsAsGitFetchesFromIt() {
         RemoteConfig config = RemoteConfig.parse("""
                 remote.origin.url git@example.com:me/repo.git
                 remote.origin.pushurl git@example.com:me/push.git
+                remote.origin.pushurl git@example.com:me/mirror.git
                 remote.upstream.url https://example.com/them/repo.git
-                remote.upstream.url https://example.com/them/moved.git
+                remote.upstream.url https://example.com/them/mirror.git
                 """);
 
         assertEquals(
@@ -155,7 +156,7 @@ class CliRemoteChangesTest {
                         Option.of(new RemoteUrl("git@example.com:me/push.git"))),
                 config.addresses().get(ORIGIN).get());
         assertEquals(
-                RemoteAddress.of(new RemoteUrl("https://example.com/them/moved.git")),
+                RemoteAddress.of(new RemoteUrl("https://example.com/them/repo.git")),
                 config.addresses().get(UPSTREAM).get());
     }
 }
