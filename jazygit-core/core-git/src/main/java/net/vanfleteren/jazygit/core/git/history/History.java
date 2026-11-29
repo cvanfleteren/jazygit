@@ -68,6 +68,12 @@ public interface History {
     Either<GitError, Divergence> divergence(BranchRef branch, BranchRef other);
 
     /**
+     * The commits only on {@code ours} and the ones only on {@code theirs}, as {@code git log ours...theirs} shows
+     * them: the newest {@code max} of each, and how many there are.
+     */
+    Either<GitError, Divergence> divergence(Sha ours, Sha theirs, int max);
+
+    /**
      * The subject of the oldest commit on {@code branch} that is not on {@code base}; none when there is none.
      */
     Either<GitError, Option<String>> firstSubject(BranchRef branch, BranchRef base);

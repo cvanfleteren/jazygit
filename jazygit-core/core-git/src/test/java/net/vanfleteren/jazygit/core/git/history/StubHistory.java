@@ -56,6 +56,11 @@ public interface StubHistory extends History {
     }
 
     @Override
+    default Either<GitError, Divergence> divergence(Sha ours, Sha theirs, int max) {
+        return Either.right(new Divergence(new Divergence.Side(List.empty(), 0), new Divergence.Side(List.empty(), 0)));
+    }
+
+    @Override
     default Either<GitError, Option<String>> firstSubject(BranchRef branch, BranchRef base) {
         return Either.right(Option.none());
     }

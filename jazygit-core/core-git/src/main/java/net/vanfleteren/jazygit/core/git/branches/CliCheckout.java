@@ -62,7 +62,10 @@ public final class CliCheckout implements Checkout {
                 .mapLeft(failure -> failure.map(CliCheckout::classify));
     }
 
-    private static GitError classify(GitError error) {
+    /**
+     * {@code error}, or {@link LocalChanges} when git says the uncommitted changes are in the way of a checkout.
+     */
+    public static GitError classify(GitError error) {
         return error instanceof CommandFailed failed && failed.says(LOCAL_CHANGES)
                 ? new LocalChanges(failed.explanation().getOrElse(""))
                 : error;

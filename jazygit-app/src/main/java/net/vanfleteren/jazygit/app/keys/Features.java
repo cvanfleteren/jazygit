@@ -24,6 +24,7 @@ import net.vanfleteren.jazygit.features.changes.panes.ChangesPanesFeature;
 import net.vanfleteren.jazygit.features.changes.reflog.ReflogFeature;
 import net.vanfleteren.jazygit.features.changes.stage.StageFeature;
 import net.vanfleteren.jazygit.features.changes.stash.StashFeature;
+import net.vanfleteren.jazygit.features.changes.undo.UndoFeature;
 import net.vanfleteren.jazygit.features.chrome.error.ErrorFeature;
 import net.vanfleteren.jazygit.features.chrome.help.HelpFeature;
 import net.vanfleteren.jazygit.features.chrome.settings.SettingsFeature;
@@ -62,6 +63,7 @@ public final class Features {
                     CommitFeature.FEATURE,
                     ReflogFeature.FEATURE,
                     CherryPickFeature.FEATURE,
+                    UndoFeature.FEATURE,
                     DiscardFeature.FEATURE,
                     ResolveFeature.FEATURE,
                     EditFeature.FEATURE,

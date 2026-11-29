@@ -22,6 +22,7 @@ Features to consider, roughly most valuable first.
    The single-commit versions exist; the next step is a batch "edit todo" view.
 5. **Undo with the reflog.** A reflog view with "reset to here", plus an `undo` key that reverts the last operation
    the app ran, building on the command log.
+   - [x] `z` undoes the last move of HEAD, read from the reflog: commit, amend, rebase, reset, checkout… (ADR 219).
 
 ## Medium
 

@@ -118,13 +118,17 @@ public final class CliHistory implements History {
     @Override
     public Either<GitError, Divergence> divergence(BranchRef branch, BranchRef other) {
         return tips(worktree, branch, other)
-                .flatMap(tips -> tips.apply((ours, theirs) -> Either.narrow(counts(worktree, ours, theirs)
-                        .flatMap(counts -> selected(worktree, List.of(ours.value(), "^" + theirs.value()), MAX_COMMITS)
-                                .flatMap(ahead -> selected(
-                                                worktree, List.of(theirs.value(), "^" + ours.value()), MAX_COMMITS)
-                                        .map(behind -> new Divergence(
-                                                new Divergence.Side(ahead, counts.ours()),
-                                                new Divergence.Side(behind, counts.theirs()))))))));
+                .flatMap(tips -> tips.apply((ours, theirs) -> divergence(ours, theirs, MAX_COMMITS)));
+    }
+
+    @Override
+    public Either<GitError, Divergence> divergence(Sha ours, Sha theirs, int max) {
+        return Either.narrow(counts(worktree, ours, theirs)
+                .flatMap(counts -> selected(worktree, List.of(ours.value(), "^" + theirs.value()), max)
+                        .flatMap(ahead -> selected(worktree, List.of(theirs.value(), "^" + ours.value()), max)
+                                .map(behind -> new Divergence(
+                                        new Divergence.Side(ahead, counts.ours()),
+                                        new Divergence.Side(behind, counts.theirs()))))));
     }
 
     /**

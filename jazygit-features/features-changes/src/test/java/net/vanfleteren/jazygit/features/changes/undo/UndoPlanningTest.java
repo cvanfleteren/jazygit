@@ -1,0 +1,256 @@
+package net.vanfleteren.jazygit.features.changes.undo;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.vavr.collection.HashSet;
+import io.vavr.collection.List;
+import io.vavr.collection.Set;
+import io.vavr.control.Option;
+import java.time.Instant;
+import net.vanfleteren.jazygit.core.git.model.Fixtures;
+import net.vanfleteren.jazygit.core.git.model.HeadMove;
+import net.vanfleteren.jazygit.core.git.model.ResetMode;
+import net.vanfleteren.jazygit.core.repo.BranchName;
+import net.vanfleteren.jazygit.core.repo.ReflogEntry;
+import net.vanfleteren.jazygit.core.repo.ReflogEntry.Action;
+import net.vanfleteren.jazygit.core.repo.ReflogEntry.CommitKind;
+import net.vanfleteren.jazygit.core.repo.Sha;
+import net.vanfleteren.jazygit.features.changes.undo.UndoPlan.Way;
+import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Planning;
+import org.junit.jupiter.api.Test;
+
+/**
+ * What undo reads from the reflog of HEAD that it is to do (ADR 219).
+ */
+class UndoPlanningTest {
+
+    private static final Set<BranchName> BRANCHES = HashSet.of(new BranchName("main"), new BranchName("feature"));
+
+    @Test
+    void aCommitOrAnAmendGoesBackSoftlySoItsChangesStayStaged() {
+        assertEquals(new HeadMove.Reset(sha(1), ResetMode.SOFT), move(plan(commit("Fix"), commit("Before"))));
+        assertEquals(
+                new HeadMove.Reset(sha(1), ResetMode.SOFT),
+                move(plan(committed(CommitKind.AMEND, "Fix"), commit("Before"))));
+    }
+
+    @Test
+    void whatRewroteTheBranchGoesBackKeepingTheUncommittedChanges() {
+        List.of(
+                        merge(),
+                        cherryPick(),
+                        revert(),
+                        pull(Option.none()),
+                        committed(CommitKind.MERGE, "Merge branch 'f'"),
+                        committed(CommitKind.CHERRY_PICK, "Add c"))
+                .forEach(undone ->
+                        assertEquals(new HeadMove.Reset(sha(1), ResetMode.KEEP), move(plan(undone, commit("Before")))));
+    }
+
+    @Test
+    void aRebaseIsUndoneWholeBackToBeforeItStarted() {
+        UndoPlan plan = planned(plan(
+                rebase("finish"), rebase("pick"), rebase("pick"), rebase("start"), commit("Before"), commit("Older")));
+
+        assertEquals(new HeadMove.Reset(sha(4), ResetMode.KEEP), move(plan));
+        assertEquals(0, plan.undone().place());
+        assertEquals(0, plan.top().place());
+    }
+
+    @Test
+    void aPullThatRebasedIsUndoneWholeToo() {
+        assertEquals(
+                new HeadMove.Reset(sha(3), ResetMode.KEEP),
+                move(plan(
+                        pull(Option.of("finish")),
+                        pull(Option.of("pick")),
+                        pull(Option.of("start")),
+                        commit("Before"))));
+    }
+
+    @Test
+    void anAbortedRebaseChangedNothingAndIsPassedOver() {
+        assertEquals(
+                new HeadMove.Reset(sha(4), ResetMode.SOFT),
+                move(plan(rebase("abort"), rebase("pick"), rebase("start"), commit("Fix"), commit("Before"))));
+    }
+
+    @Test
+    void anUnfinishedRebaseIsRefused() {
+        assertEquals(
+                new Planning.Refused(new UndoRefusal.Unfinished()),
+                plan(rebase("pick"), rebase("start"), commit("Before")));
+    }
+
+    @Test
+    void aResetIsUndoneTheWayTheUserChooses() {
+        UndoPlan plan = planned(plan(reset(), commit("Before")));
+
+        assertEquals(new Way.ChoosingReset(), plan.way());
+        assertEquals(new HeadMove.Reset(sha(1), ResetMode.MIXED), plan.move(ResetMode.MIXED));
+    }
+
+    @Test
+    void aCheckoutChecksOutAgainWhatItLeft() {
+        assertEquals(
+                new HeadMove.ToBranch(new BranchName("feature")),
+                move(plan(checkout("feature", "main"), commit("Before"))));
+        assertEquals(new HeadMove.Detached(sha(1)), move(plan(checkout(sha(1).value(), "main"), commit("Before"))));
+        assertEquals(
+                new Planning.Refused(new UndoRefusal.BranchGone("gone")),
+                plan(checkout("gone", "main"), commit("Before")));
+    }
+
+    @Test
+    void eachUndoOnTopPassesOverOneMoreOperation() {
+        // The commit and then the rebase were undone, so HEAD is where the rebase started: the commit before is next.
+        assertEquals(
+                new HeadMove.Reset(sha(7), ResetMode.SOFT),
+                move(plan(
+                        undo(),
+                        undo(),
+                        commit("Fix"),
+                        rebase("finish"),
+                        rebase("pick"),
+                        rebase("start"),
+                        commit("Before"),
+                        commit("Older"))));
+    }
+
+    @Test
+    void aNewOperationAfterAnUndoIsWhatIsUndoneNext() {
+        // The new commit goes back to where the undo before it left HEAD; once it is undone too, the commit before
+        // the one undone first is next.
+        assertEquals(
+                new HeadMove.Reset(sha(1), ResetMode.SOFT),
+                move(plan(commit("New"), undo(), commit("Undone"), commit("Before"))));
+        assertEquals(
+                new HeadMove.Reset(sha(5), ResetMode.SOFT),
+                move(plan(undo(), commit("New"), undo(), commit("Undone"), commit("Before"), commit("Older"))));
+    }
+
+    @Test
+    void theFirstCommitHasNothingBeforeIt() {
+        assertEquals(
+                new Planning.Refused(new UndoRefusal.FirstCommit()), plan(committed(CommitKind.INITIAL, "Initial")));
+    }
+
+    @Test
+    void aMoveTheReflogDoesNotSayEnoughOfIsRefusedRatherThanReachedPast() {
+        assertEquals(
+                new Planning.Refused(new UndoRefusal.Unknown("am: Patch")),
+                plan(entry("am: Patch", new Action.Other("am: Patch")), commit("Before")));
+    }
+
+    @Test
+    void anEmptyReflogOrOneOfOnlyUndosHasNothingToUndo() {
+        assertEquals(new Planning.Refused(new UndoRefusal.NothingToUndo()), plan());
+        assertEquals(new Planning.Refused(new UndoRefusal.NothingToUndo()), plan(undo(), commit("Undone")));
+    }
+
+    @Test
+    void aReflogThatEndsBeforeTheOperationDoesSaysSo() {
+        assertEquals(new Planning.Refused(new UndoRefusal.NothingBefore("commit: Fix")), plan(commit("Fix")));
+        assertEquals(
+                new Planning.Refused(new UndoRefusal.NothingBefore("rebase (finish): x")),
+                plan(rebase("finish"), rebase("pick")));
+    }
+
+    @Test
+    void entriesThatEndBeforeTheOperationDoesAskForMore() {
+        List<ReflogEntry> read = entries(rebase("finish"), rebase("pick"));
+
+        assertEquals(new Planning.NeedsMore(), UndoPlanning.plan(read, false, BRANCHES));
+        assertEquals(new Planning.NeedsMore(), UndoPlanning.plan(entries(commit("Fix")), false, BRANCHES));
+        assertEquals(new Planning.NeedsMore(), UndoPlanning.plan(entries(undo()), false, BRANCHES));
+    }
+
+    private static Planning plan(Shape... shapes) {
+        return UndoPlanning.plan(entries(shapes), true, BRANCHES);
+    }
+
+    private static UndoPlan planned(Planning planning) {
+        return switch (planning) {
+            case Planning.Planned(UndoPlan plan) -> plan;
+            default -> throw new AssertionError("Not planned: " + planning);
+        };
+    }
+
+    private static HeadMove move(Planning planning) {
+        return move(planned(planning));
+    }
+
+    private static HeadMove move(UndoPlan plan) {
+        return switch (plan.way()) {
+            case Way.Moving(HeadMove move) -> move;
+            case Way.ChoosingReset _ -> throw new AssertionError("A reset is chosen");
+        };
+    }
+
+    private static List<ReflogEntry> entries(Shape... shapes) {
+        return List.of(shapes).zipWithIndex().map(shape -> shape._1().at(shape._2()));
+    }
+
+    private static Sha sha(int place) {
+        return new Sha("%040x".formatted(place + 1));
+    }
+
+    private static Shape commit(String message) {
+        return committed(CommitKind.PLAIN, message);
+    }
+
+    private static Shape committed(CommitKind kind, String message) {
+        return entry("commit: " + message, new Action.Committed(kind, message));
+    }
+
+    private static Shape rebase(String phase) {
+        return entry("rebase (" + phase + "): x", new Action.Rebase(phase, "x"));
+    }
+
+    private static Shape pull(Option<String> phase) {
+        return entry("pull: x", new Action.Pull(phase, "x"));
+    }
+
+    private static Shape merge() {
+        return entry("merge f: Fast-forward", new Action.Merge("f", "Fast-forward"));
+    }
+
+    private static Shape cherryPick() {
+        return entry("cherry-pick: Add c", new Action.CherryPick("Add c"));
+    }
+
+    private static Shape revert() {
+        return entry("revert: Revert \"c\"", new Action.Revert("Revert \"c\""));
+    }
+
+    private static Shape reset() {
+        return entry("reset: moving to HEAD~1", new Action.Reset("HEAD~1"));
+    }
+
+    private static Shape checkout(String from, String to) {
+        return entry("checkout: moving from " + from + " to " + to, new Action.Checkout(from, to));
+    }
+
+    private static Shape undo() {
+        return entry(ReflogEntry.UNDO_ACTION + ": updating HEAD", new Action.Undo());
+    }
+
+    private static Shape entry(String subject, Action action) {
+        return new Shape(subject, action);
+    }
+
+    /**
+     * An entry, before it has its place in the reflog.
+     */
+    private record Shape(String subject, Action action) {
+
+        ReflogEntry at(int place) {
+            return new ReflogEntry(
+                    place,
+                    Instant.ofEpochSecond(1_000 - place),
+                    subject,
+                    action,
+                    Fixtures.commit(sha(place), "Ada", "ada@example.com", Instant.EPOCH, "c", "", List.empty()));
+        }
+    }
+}

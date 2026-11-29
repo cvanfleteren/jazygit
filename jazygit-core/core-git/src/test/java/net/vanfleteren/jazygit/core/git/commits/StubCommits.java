@@ -5,6 +5,7 @@ import static net.vanfleteren.jazygit.core.git.StubGit.ran;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import net.vanfleteren.jazygit.core.git.model.HeadMove;
 import net.vanfleteren.jazygit.core.git.model.ResetMode;
 import net.vanfleteren.jazygit.core.git.model.ResetTarget;
 import net.vanfleteren.jazygit.core.git.model.SquashMode;
@@ -64,6 +65,11 @@ public interface StubCommits extends Commits {
 
     @Override
     default Either<GitFailure, List<ExecutedCommand>> reset(ResetTarget target, ResetMode mode) {
+        return ran();
+    }
+
+    @Override
+    default Either<GitFailure, List<ExecutedCommand>> moveHead(HeadMove move, String reflogAction) {
         return ran();
     }
 }

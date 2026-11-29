@@ -104,7 +104,7 @@ public final class ReflogShown {
     /**
      * What was done, as a word or two.
      */
-    static String action(Action action) {
+    public static String action(Action action) {
         return switch (action) {
             case Action.Checkout _ -> Messages.get("changes.reflog.action.checkout");
             case Action.Committed(var kind, var message) ->
@@ -125,6 +125,8 @@ public final class ReflogShown {
                 phase.map(step -> Messages.get("changes.reflog.action.pullStep", step))
                         .getOrElse(() -> Messages.get("changes.reflog.action.pull"));
             case Action.CherryPick _ -> Messages.get("changes.reflog.action.cherryPick");
+            case Action.Revert _ -> Messages.get("changes.reflog.action.revert");
+            case Action.Undo _ -> Messages.get("changes.reflog.action.undo");
             case Action.Other _ -> "";
         };
     }
@@ -132,7 +134,7 @@ public final class ReflogShown {
     /**
      * The subject of an entry made short: where HEAD went from and to, the message of a commit, what was merged.
      */
-    static String subject(Action action) {
+    public static String subject(Action action) {
         return switch (action) {
             case Action.Checkout(var from, var to) -> branch(from) + " → " + branch(to);
             case Action.Committed(var kind, var message) -> message;
@@ -141,6 +143,8 @@ public final class ReflogShown {
             case Action.Merge(var merged, var detail) -> merged;
             case Action.Pull(var phase, var detail) -> shortRefs(detail);
             case Action.CherryPick(var message) -> message;
+            case Action.Revert(var message) -> message;
+            case Action.Undo _ -> "";
             case Action.Other(var subject) -> subject;
         };
     }

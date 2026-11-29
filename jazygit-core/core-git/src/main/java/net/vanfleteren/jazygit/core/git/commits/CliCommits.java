@@ -2,6 +2,7 @@ package net.vanfleteren.jazygit.core.git.commits;
 
 import static net.vanfleteren.jazygit.core.git.process.GitCommand.git;
 
+import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
@@ -12,6 +13,7 @@ import net.vanfleteren.jazygit.core.git.history.CliHistory;
 import net.vanfleteren.jazygit.core.git.history.CliInProgress;
 import net.vanfleteren.jazygit.core.git.history.CliRebase;
 import net.vanfleteren.jazygit.core.git.history.Unfinished;
+import net.vanfleteren.jazygit.core.git.model.HeadMove;
 import net.vanfleteren.jazygit.core.git.model.ResetMode;
 import net.vanfleteren.jazygit.core.git.model.ResetTarget;
 import net.vanfleteren.jazygit.core.git.model.SquashMode;
@@ -252,5 +254,22 @@ public final class CliCommits implements Commits {
     @Override
     public Either<GitFailure, List<ExecutedCommand>> reset(ResetTarget target, ResetMode mode) {
         return GitProcess.log(worktree, git("reset", "--quiet", mode.option(), GitArgs.revision(target.revision())));
+    }
+
+    /**
+     * {@code git reset --quiet <mode> <sha>}, {@code git checkout --quiet <branch> --} or
+     * {@code git checkout --quiet --detach <sha> --}, with {@code GIT_REFLOG_ACTION} set to {@code reflogAction}.
+     */
+    @Override
+    public Either<GitFailure, List<ExecutedCommand>> moveHead(HeadMove move, String reflogAction) {
+        GitCommand command = switch (move) {
+            case HeadMove.Reset(Sha target, ResetMode mode) ->
+                git("reset", "--quiet", mode.option(), GitArgs.revision(new Revision.Commit(target)));
+            case HeadMove.ToBranch(BranchName branch) -> git("checkout", "--quiet", GitArgs.name(branch), "--");
+            case HeadMove.Detached(Sha sha) ->
+                git("checkout", "--quiet", "--detach", GitArgs.revision(new Revision.Commit(sha)), "--");
+        };
+        return GitProcess.log(worktree, command.withEnvironment(HashMap.of("GIT_REFLOG_ACTION", reflogAction)))
+                .mapLeft(failure -> failure.map(CliCheckout::classify));
     }
 }
