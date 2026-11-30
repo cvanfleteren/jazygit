@@ -296,7 +296,7 @@
                                 <buildArg>-march=compatibility</buildArg>
                                 <!-- The Panama backend calls into the native terminal library; without this it warns on every start. -->
                                 <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
-                                <!-- TamboUI's Panama backend opens shared arenas (Arena.ofShared), which native image refuses by default. -->
+                                <!-- TamboUI's Panama backend opens shared arenas (Arena.ofShared), which native image refuses by default; seen under WSL. -->
                                 <buildArg>-H:+SharedArenaSupport</buildArg>
                             </buildArgs>
                         </configuration>
