@@ -18,6 +18,7 @@ import net.vanfleteren.jazygit.core.repo.CommitRange;
 import net.vanfleteren.jazygit.core.repo.Divergence;
 import net.vanfleteren.jazygit.core.repo.Kept;
 import net.vanfleteren.jazygit.core.repo.Reflog;
+import net.vanfleteren.jazygit.core.repo.ReflogEntry;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.Revision;
 import net.vanfleteren.jazygit.core.repo.Sha;
@@ -68,6 +69,12 @@ public interface History {
     Either<GitError, Divergence> divergence(BranchRef branch, BranchRef other);
 
     /**
+     * The commits only on {@code ours} and the ones only on {@code theirs}, as {@code git log ours...theirs} shows
+     * them: the newest {@code max} of each, and how many there are.
+     */
+    Either<GitError, Divergence> divergence(Sha ours, Sha theirs, int max);
+
+    /**
      * The subject of the oldest commit on {@code branch} that is not on {@code base}; none when there is none.
      */
     Either<GitError, Option<String>> firstSubject(BranchRef branch, BranchRef base);
@@ -112,6 +119,13 @@ public interface History {
      * out. Read from the top, a reflog without entries says why: HEAD has no commit yet, or git keeps no reflogs.
      */
     Either<GitError, Reflog> reflog(int skip, int max);
+
+    /**
+     * The newest entries of the reflog of the local branch {@code branch}, at most {@code max}, newest first, each with
+     * its whole commit; none when the branch is not there or has no reflog. A rebase writes its {@code (finish)} there,
+     * after where the branch was before it (ADR 219).
+     */
+    Either<GitError, List<ReflogEntry>> reflog(BranchName branch, int max);
 
     /**
      * What keeps those of {@code commits} no branch, tag or remote-tracking branch reaches: only the reflog, until its

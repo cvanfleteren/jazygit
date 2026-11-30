@@ -18,6 +18,7 @@ import net.vanfleteren.jazygit.features.changes.copy.CopyMsg;
 import net.vanfleteren.jazygit.features.changes.diff.CommitFilesMsg;
 import net.vanfleteren.jazygit.features.changes.reflog.ReflogView;
 import net.vanfleteren.jazygit.features.changes.reflog.content.ReflogShown;
+import net.vanfleteren.jazygit.features.changes.undo.UndoMsg;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
@@ -32,7 +33,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The keys of the reflog's tab of the commits pane, with the app's keymap (ADR 186, 194): Enter opens the files of the
  * entry's commit, {@code y} copies its sha, {@code n}, {@code g} and space make a branch at it, reset to it and check
- * it out, as they do on the log, and the brackets go back to the log.
+ * it out, as they do on the log, {@code z} undoes as it does there (ADR 219), and the brackets go back to the log.
  */
 class CommitsPaneReflogKeysTest {
 
@@ -72,6 +73,12 @@ class CommitsPaneReflogKeysTest {
         assertEquals(List.of(new ResetMsg.Requested(SHA)), pressed(REFLOG, 'g', ResetMsg.Requested.class));
         assertEquals(
                 List.of(new CheckoutMsg.CommitRequested(SHA)), pressed(REFLOG, ' ', CheckoutMsg.CommitRequested.class));
+    }
+
+    @Test
+    void zUndoesTheLastMoveOfHeadFromTheLogAndTheReflogAlike() throws Exception {
+        assertEquals(List.of(new UndoMsg.Requested()), pressed(REFLOG, 'z', UndoMsg.Requested.class));
+        assertEquals(List.of(new UndoMsg.Requested()), pressed(LOG, 'z', UndoMsg.Requested.class));
     }
 
     @Test

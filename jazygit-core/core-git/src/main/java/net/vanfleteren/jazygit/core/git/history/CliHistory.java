@@ -118,13 +118,17 @@ public final class CliHistory implements History {
     @Override
     public Either<GitError, Divergence> divergence(BranchRef branch, BranchRef other) {
         return tips(worktree, branch, other)
-                .flatMap(tips -> tips.apply((ours, theirs) -> Either.narrow(counts(worktree, ours, theirs)
-                        .flatMap(counts -> selected(worktree, List.of(ours.value(), "^" + theirs.value()), MAX_COMMITS)
-                                .flatMap(ahead -> selected(
-                                                worktree, List.of(theirs.value(), "^" + ours.value()), MAX_COMMITS)
-                                        .map(behind -> new Divergence(
-                                                new Divergence.Side(ahead, counts.ours()),
-                                                new Divergence.Side(behind, counts.theirs()))))))));
+                .flatMap(tips -> tips.apply((ours, theirs) -> divergence(ours, theirs, MAX_COMMITS)));
+    }
+
+    @Override
+    public Either<GitError, Divergence> divergence(Sha ours, Sha theirs, int max) {
+        return Either.narrow(counts(worktree, ours, theirs)
+                .flatMap(counts -> selected(worktree, List.of(ours.value(), "^" + theirs.value()), max)
+                        .flatMap(ahead -> selected(worktree, List.of(theirs.value(), "^" + ours.value()), max)
+                                .map(behind -> new Divergence(
+                                        new Divergence.Side(ahead, counts.ours()),
+                                        new Divergence.Side(behind, counts.theirs()))))));
     }
 
     /**
@@ -573,6 +577,32 @@ public final class CliHistory implements History {
                         entries -> entries.isEmpty()
                                 ? reflogsOff(worktree).map(off -> off ? Reflog.Empty.OFF : new Reflog.Entries(entries))
                                 : Either.right(new Reflog.Entries(entries)));
+    }
+
+    /**
+     * {@code git log --walk-reflogs refs/heads/<branch>}, once git says the branch is there: a branch that is not has
+     * no reflog either.
+     */
+    @Override
+    public Either<GitError, List<ReflogEntry>> reflog(BranchName branch, int max) {
+        String ref = GitArgs.revision(new BranchRef.Local(branch));
+        return Either.<GitError, Option<Sha>>narrow(resolve(worktree, ref).mapLeft(GitFailure::error))
+                .flatMap(tip -> tip.isEmpty()
+                        ? Either.right(List.empty())
+                        : GitProcess.read(
+                                worktree,
+                                GitCommand.reading(
+                                        "log",
+                                        "--walk-reflogs",
+                                        "--no-color",
+                                        "--no-show-signature",
+                                        "-z",
+                                        "--date=unix",
+                                        "--max-count=" + max,
+                                        "--format=" + REFLOG_FORMAT,
+                                        ref,
+                                        "--"),
+                                raw -> parseReflog(raw, 0)));
     }
 
     /**
