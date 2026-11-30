@@ -1,7 +1,9 @@
 package net.vanfleteren.jazygit.features.changes.undo;
 
+import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
 import io.vavr.collection.Seq;
+import io.vavr.collection.Set;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.history.History;
@@ -35,10 +37,21 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     @Override
     public Msg run(Env env) {
         History history = env.git().history();
-        return read(history, List.empty())
-                .flatMap(planning -> onItsBranch(history, planning))
+        return planned(history, HashSet.empty())
                 .flatMap(planning -> said(history, planning))
                 .fold(error -> failed(Failure.of(error)), msg -> msg);
+    }
+
+    /**
+     * What undo is to do, passing over the rebases at {@code passedOver}; planning again, passing over one more, when
+     * the rebase planned turns out to have changed nothing. Each time passes over one more, so it ends.
+     */
+    private Either<GitError, Planning> planned(History history, Set<Integer> passedOver) {
+        return read(history, List.empty(), passedOver)
+                .flatMap(planning -> onItsBranch(history, planning))
+                .flatMap(planning -> planning instanceof Planning.PassedOver(int place)
+                        ? planned(history, passedOver.add(place))
+                        : Either.right(planning));
     }
 
     /**
@@ -62,8 +75,9 @@ public record ReadUndo(UndoTarget target) implements Cmd {
             case Planning.Planned(UndoPlan plan) ->
                 summary(history, plan).map(summary -> new UndoMsg.Planned(plan, summary));
             case Planning.Refused(UndoRefusal refusal) -> Either.right(new UndoMsg.Refused(refusal));
-            // Reading stops only once it is known.
-            case Planning.NeedsMore _ -> Either.right(new UndoMsg.Refused(new UndoRefusal.NothingToUndo()));
+            // Reading stops only once it is known, and planning again once nothing is passed over.
+            case Planning.NeedsMore _, Planning.PassedOver _ ->
+                Either.right(new UndoMsg.Refused(new UndoRefusal.NothingToUndo()));
         };
     }
 
@@ -73,9 +87,10 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     }
 
     /**
-     * What undo is to do, given the entries {@code read} so far, reading the next page when they do not tell.
+     * What undo is to do, given the entries {@code read} so far, reading the next page when they do not tell, passing
+     * over the rebases at {@code passedOver}.
      */
-    private Either<GitError, Planning> read(History history, Seq<ReflogEntry> read) {
+    private Either<GitError, Planning> read(History history, Seq<ReflogEntry> read, Set<Integer> passedOver) {
         int skip = read.lastOption().map(entry -> entry.place() + 1).getOrElse(0);
         return history.reflog(skip, History.REFLOG_PAGE).flatMap(reflog -> {
             Seq<ReflogEntry> page = switch (reflog) {
@@ -83,12 +98,13 @@ public record ReadUndo(UndoTarget target) implements Cmd {
                 case Reflog.Empty _ -> List.empty();
             };
             Seq<ReflogEntry> all = read.appendAll(page);
-            Planning planning = UndoPlanning.plan(all, page.size() < History.REFLOG_PAGE, target.branches());
+            Planning planning =
+                    UndoPlanning.plan(all, page.size() < History.REFLOG_PAGE, target.branches(), passedOver);
             if (!(planning instanceof Planning.NeedsMore)) {
                 return Either.right(planning);
             }
             return all.size() < UndoPlanning.MAX_ENTRIES
-                    ? read(history, all)
+                    ? read(history, all, passedOver)
                     : Either.right(new Planning.Refused(new UndoRefusal.TooLong(all.size())));
         });
     }

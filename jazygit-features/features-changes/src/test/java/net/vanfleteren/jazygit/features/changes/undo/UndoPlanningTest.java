@@ -285,22 +285,57 @@ class UndoPlanningTest {
     }
 
     @Test
-    void aRebaseThatChangedNothingIsPassedOverWithoutUsingUpAStep() {
-        // A rebase -i saved as it is ends at the commit it started from, and moves no branch.
+    void aRebaseThatChangedNothingIsPassedOverOnceItsBranchsReflogSaysSoWithoutUsingUpAStep() {
+        // A rebase -i saved as it is ends at the commit it started from, and writes no (finish) to its branch's reflog.
         Shape finish = entry(
                 "rebase -i (finish): returning to refs/heads/feature",
                 new Action.Rebase("finish", "returning to refs/heads/feature"));
+        List<ReflogEntry> entries = List.of(
+                finish.at(0, sha(3)),
+                rebase("pick").at(1, sha(3)),
+                rebase("start").at(2),
+                commit("Fix").at(3),
+                commit("Before").at(4));
+        // HEAD's reflog alone cannot tell it from a rebase run from another branch that ends at that branch's commit.
+        UndoPlan plan = planned(UndoPlanning.plan(entries, true, BRANCHES));
+        assertEquals(0, plan.undone().place());
+
+        assertEquals(
+                new Planning.PassedOver(0),
+                UndoPlanning.onBranch(plan, List.of(commit("Fix").at(0, sha(3)))));
         assertEquals(
                 new HeadMove.Reset(sha(4), ResetMode.SOFT),
-                move(UndoPlanning.plan(
-                        List.of(
-                                finish.at(0, sha(3)),
-                                rebase("pick").at(1, sha(3)),
-                                rebase("start").at(2),
-                                commit("Fix").at(3),
-                                commit("Before").at(4)),
-                        true,
-                        BRANCHES)));
+                move(UndoPlanning.plan(entries, true, BRANCHES, HashSet.of(0))));
+    }
+
+    @Test
+    void aFastForwardRunFromAnotherBranchIsUndoneNotPassedOver() {
+        // On develop, git rebase develop feature: feature moves to develop's commit, where HEAD already was.
+        Shape finish = entry(
+                "rebase (finish): returning to refs/heads/feature",
+                new Action.Rebase("finish", "returning to refs/heads/feature"));
+        UndoPlan plan = planned(UndoPlanning.plan(
+                List.of(
+                        finish.at(0, sha(2)),
+                        rebase("start").at(1, sha(2)),
+                        commit("On develop").at(2),
+                        commit("Before").at(3)),
+                true,
+                BRANCHES));
+        ReflogEntry featureBefore = entry("branch: Created from main", new Action.Other("branch: Created from main"))
+                .at(1, sha(9));
+        assertEquals(0, plan.undone().place());
+
+        UndoPlan corrected = planned(UndoPlanning.onBranch(
+                plan,
+                List.of(
+                        entry(
+                                        "rebase (finish): refs/heads/feature onto x",
+                                        new Action.Rebase("finish", "refs/heads/feature onto x"))
+                                .at(0, plan.undone().sha(), plan.undone().time()),
+                        featureBefore)));
+
+        assertEquals(new HeadMove.Reset(sha(9), ResetMode.KEEP), move(corrected));
     }
 
     @Test

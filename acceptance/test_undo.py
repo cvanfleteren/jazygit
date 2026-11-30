@@ -96,6 +96,24 @@ def test_a_rebase_run_from_another_branch_goes_back_to_where_its_own_branch_was(
     assert repo.subjects() == ["Add feature", "Add one"]
 
 
+def test_a_fast_forward_run_from_another_branch_is_undone(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    one = repo("rev-parse", "HEAD")
+    repo("branch", "feature")
+    repo("checkout", "-q", "-b", "develop")
+    repo.commit("Add develop", **{"develop.txt": "develop\n"})
+    # feature moves to develop's commit, where HEAD already was: only feature's reflog shows the move.
+    repo("rebase", "-q", "develop", "feature")
+    ui = jazygit()
+    ui.app.wait_for("Add develop")
+
+    undo(ui, "Undo rebase")
+    ui.app.wait_for(f"feature: {repo.short('HEAD')} → {repo.short(one)}")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo("rev-parse", "feature") == one, "feature back where it was")
+
+
 def test_a_stash_on_top_is_passed_over(repo, jazygit):
     repo.commit("Add one", **{"one.txt": "one\n"})
     repo.commit("Add two", **{"two.txt": "two\n"})

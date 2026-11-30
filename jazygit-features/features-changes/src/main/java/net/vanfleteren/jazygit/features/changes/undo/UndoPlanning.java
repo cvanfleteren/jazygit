@@ -1,5 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.undo;
 
+import io.vavr.collection.HashSet;
 import io.vavr.collection.IndexedSeq;
 import io.vavr.collection.Seq;
 import io.vavr.collection.Set;
@@ -46,7 +47,16 @@ public final class UndoPlanning {
      * @param complete whether {@code entries} are all the reflog has: when they are not, reading more may tell
      */
     public static Planning plan(Seq<ReflogEntry> entries, boolean complete, Set<BranchName> branches) {
-        return walk(entries.toVector(), complete, branches, 0, 0);
+        return plan(entries, complete, branches, HashSet.empty());
+    }
+
+    /**
+     * What undo is to do, as {@link #plan(Seq, boolean, Set)} says, passing over the rebases whose newest entries are
+     * at {@code passedOver}.
+     */
+    public static Planning plan(
+            Seq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Set<Integer> passedOver) {
+        return walk(new Walk(entries.toVector(), complete, branches, passedOver), 0, 0);
     }
 
     /**
@@ -68,20 +78,22 @@ public final class UndoPlanning {
      * branch was when the rebase was run from another branch, as {@code git rebase main feature} does: it checks out
      * where it rebases onto straight away.
      *
-     * <p>Without that {@code (finish)}, where the branch was is not known, and nothing is undone: a rebase that
-     * changed nothing writes none, but one that ended where it started is passed over before it gets here (ADR 220).
+     * <p>Without that {@code (finish)}, the rebase moved no branch. When it also ended at the commit HEAD was at before
+     * it, as a {@code rebase -i} saved as it is does, it changed nothing, and undo is to pass over it. Otherwise where
+     * the branch was is not known, and nothing is undone (ADR 220). HEAD's reflog alone cannot tell a rebase that
+     * changed nothing from one run from another branch that ended at that branch's commit, as a fast-forward does.
      */
     public static Planning onBranch(UndoPlan plan, Seq<ReflogEntry> branchEntries) {
         ReflogEntry undone = plan.undone();
         int finish = branchEntries.indexWhere(entry -> entry.sha().equals(undone.sha())
                 && entry.time().equals(undone.time())
                 && finished(entry.action()).isDefined());
-        return finish >= 0 && finish + 1 < branchEntries.size()
-                ? new Planning.Planned(new UndoPlan(
-                        plan.top(),
-                        undone,
-                        branchEntries.get(finish + 1),
-                        reset(branchEntries.get(finish + 1), ResetMode.KEEP)))
+        if (finish >= 0 && finish + 1 < branchEntries.size()) {
+            ReflogEntry before = branchEntries.get(finish + 1);
+            return new Planning.Planned(new UndoPlan(plan.top(), undone, before, reset(before, ResetMode.KEEP)));
+        }
+        return finish < 0 && plan.before().sha().equals(undone.sha())
+                ? new Planning.PassedOver(undone.place())
                 : new Planning.Refused(new UndoRefusal.RebaseStartUnknown(
                         rebased(plan).map(BranchName::value).getOrElse("")));
     }
@@ -100,23 +112,24 @@ public final class UndoPlanning {
     /**
      * What undo is to do from the entry {@code at}, passing over {@code skip} operations first.
      */
-    private static Planning walk(
-            IndexedSeq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, int at, int skip) {
+    private static Planning walk(Walk walk, int at, int skip) {
+        IndexedSeq<ReflogEntry> entries = walk.entries();
         if (at >= entries.size()) {
-            return complete ? new Planning.Refused(new UndoRefusal.NothingToUndo()) : new Planning.NeedsMore();
+            return walk.complete() ? new Planning.Refused(new UndoRefusal.NothingToUndo()) : new Planning.NeedsMore();
         }
         ReflogEntry entry = entries.get(at);
         if (entry.action() instanceof Action.Undo) {
-            return walk(entries, complete, branches, at + 1, skip + 1);
+            return walk(walk, at + 1, skip + 1);
         }
         return switch (span(entries, at)) {
             case Span.Ends(int end, boolean aborted)
-            when aborted || stayed(entries, at, end) -> walk(entries, complete, branches, end, skip);
-            case Span.Ends(int end, boolean _) when skip > 0 -> walk(entries, complete, branches, end, skip - 1);
-            case Span.Ends(int end, boolean _) -> planned(entries, complete, branches, entry, end);
+            when aborted || stayed(entries, at, end) || walk.passedOver().contains(entry.place()) ->
+                walk(walk, end, skip);
+            case Span.Ends(int end, boolean _) when skip > 0 -> walk(walk, end, skip - 1);
+            case Span.Ends(int end, boolean _) -> planned(walk, entry, end);
             case Span.Unfinished _ -> new Planning.Refused(new UndoRefusal.Unfinished());
             case Span.Open _ ->
-                complete
+                walk.complete()
                         ? new Planning.Refused(new UndoRefusal.NothingBefore(entry.subject()))
                         : new Planning.NeedsMore();
         };
@@ -124,9 +137,9 @@ public final class UndoPlanning {
 
     /**
      * Whether the operation from the entry {@code at} to {@code end} left HEAD where it was: a reset to the commit HEAD
-     * was at, as {@code git stash} and {@code reset --hard} write; a checkout of the branch checked out; or a rebase
-     * that ended at the commit it started from. A checkout of another branch at the same
-     * commit did change something.
+     * was at, as {@code git stash} and {@code reset --hard} write, or a checkout of the branch checked out. A checkout
+     * of another branch at the same commit did change something. Whether a rebase changed nothing only its branch's
+     * reflog tells (see {@link #onBranch}).
      */
     private static boolean stayed(IndexedSeq<ReflogEntry> entries, int at, int end) {
         ReflogEntry entry = entries.get(at);
@@ -134,11 +147,6 @@ public final class UndoPlanning {
             case Action.Reset _ ->
                 end < entries.size() && entries.get(end).sha().equals(entry.sha());
             case Action.Checkout(String from, String to) -> from.equals(to);
-            // A rebase -i saved as it is: it ends at the commit it started from.
-            case Action.Rebase _, Action.Pull _ ->
-                finished(entry.action()).isDefined()
-                        && end < entries.size()
-                        && entries.get(end).sha().equals(entry.sha());
             default -> false;
         };
     }
@@ -173,18 +181,18 @@ public final class UndoPlanning {
     /**
      * Undoing the operation whose newest entry is {@code undone}, going back to the entry {@code end}.
      */
-    private static Planning planned(
-            IndexedSeq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, ReflogEntry undone, int end) {
+    private static Planning planned(Walk walk, ReflogEntry undone, int end) {
+        IndexedSeq<ReflogEntry> entries = walk.entries();
         if (undone.action() instanceof Action.Committed(var kind, String _) && kind == ReflogEntry.CommitKind.INITIAL) {
             return new Planning.Refused(new UndoRefusal.FirstCommit());
         }
         if (end >= entries.size()) {
-            return complete
+            return walk.complete()
                     ? new Planning.Refused(new UndoRefusal.NothingBefore(undone.subject()))
                     : new Planning.NeedsMore();
         }
         ReflogEntry before = entries.get(end);
-        return way(undone, before, branches)
+        return way(undone, before, walk.branches())
                 .fold(
                         Planning.Refused::new,
                         way -> new Planning.Planned(new UndoPlan(entries.head(), undone, before, way)));
@@ -252,7 +260,19 @@ public final class UndoPlanning {
          * The entries read end before the operation does: more are to be read.
          */
         record NeedsMore() implements Planning {}
+
+        /**
+         * The rebase whose newest entry is at {@code place} changed nothing: undo is to pass over it.
+         */
+        record PassedOver(int place) implements Planning {}
     }
+
+    /**
+     * What a walk over the reflog goes by: its {@code entries}, newest first, whether they are all it has, the local
+     * branches there are, and the places of the rebases to pass over.
+     */
+    private record Walk(
+            IndexedSeq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Set<Integer> passedOver) {}
 
     /**
      * Where an operation ends in the reflog.

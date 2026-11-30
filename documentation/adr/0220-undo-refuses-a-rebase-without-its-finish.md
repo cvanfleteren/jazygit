@@ -16,10 +16,13 @@ commits put on X by other means, such as another worktree, are taken off with th
 
 ## Decision
 
-- **A rebase that ended at the commit it started from is passed over**, as a reset to the commit HEAD was at is,
-  without using up a step of the walk back.
-- **Without a `(finish)` in X's reflog matching the rebase's commit and time, undo refuses**: "Undo cannot find where
-  X was before the rebase". It no longer falls back to HEAD's entry before the rebase.
+- **Only X's reflog tells whether a rebase changed nothing.** HEAD's reflog cannot: a fast-forward of X run from
+  another branch (`git rebase develop feature` on `develop`) also ends at the commit HEAD was at before it, yet X
+  moved, and its reflog has the `(finish)`.
+- **Without a `(finish)` in X's reflog matching the rebase's commit and time**, the rebase moved no branch. When it
+  also ended at the commit HEAD was at before it, it changed nothing: undo passes over it, without using up a step of
+  the walk back, and reads what to undo again. Otherwise undo refuses: "Undo cannot find where X was before the
+  rebase". It no longer falls back to HEAD's entry before the rebase.
 - **Commits above the `(finish)` in X's reflog are taken off with the rebase**, which the dialog lists before Enter.
 
 ## Consequences
