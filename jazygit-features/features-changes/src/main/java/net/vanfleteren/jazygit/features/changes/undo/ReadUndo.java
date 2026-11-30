@@ -17,7 +17,7 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 
 /**
  * Reads the reflog of HEAD, a page at a time, until it tells what undo is to do, at most
- * {@link UndoPlanning#MAX_ENTRIES} entries; then the commits undoing that takes off the branch and brings back, and
+ * {@link UndoPlanning#MAX_ENTRIES} entries, and for a rebase that of the branch it rebased; then the commits undoing that takes off the branch and brings back, and
  * how many of the first its upstream has (ADR 219).
  */
 public record ReadUndo(UndoTarget target) implements Cmd {
@@ -36,8 +36,21 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     public Msg run(Env env) {
         History history = env.git().history();
         return read(history, List.empty())
+                .flatMap(planning -> onItsBranch(history, planning))
                 .flatMap(planning -> said(history, planning))
                 .fold(error -> failed(Failure.of(error)), msg -> msg);
+    }
+
+    /**
+     * {@code planning}, going back to where the branch a rebase undone returned to was before it, as the branch's own
+     * reflog says: HEAD's need not, when the rebase was run from another branch (ADR 219).
+     */
+    private static Either<GitError, Planning> onItsBranch(History history, Planning planning) {
+        return planning instanceof Planning.Planned(UndoPlan plan)
+                ? UndoPlanning.rebased(plan)
+                        .map(branch -> history.reflog(branch, 2).map(entries -> UndoPlanning.onBranch(plan, entries)))
+                        .getOrElse(Either.right(planning))
+                : Either.right(planning);
     }
 
     /**

@@ -54,6 +54,43 @@ def test_undoing_a_drop_brings_the_commit_back(repo, jazygit):
     assert repo.status() == {}
 
 
+def test_a_rebase_run_from_another_branch_goes_back_to_where_its_own_branch_was(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo("checkout", "-q", "-b", "feature")
+    repo.commit("Add feature", **{"feature.txt": "feature\n"})
+    feature = repo("rev-parse", "HEAD")
+    repo("checkout", "-q", "main")
+    repo.commit("Add two", **{"two.txt": "two\n"})
+    repo("checkout", "-q", "-b", "develop")
+    repo.commit("Add develop", **{"develop.txt": "develop\n"})
+    # It checks out main straight away: before its start in HEAD's reflog is develop's commit.
+    repo("rebase", "-q", "main", "feature")
+    ui = jazygit()
+    ui.app.wait_for("Add feature")
+
+    undo(ui, "Undo rebase")
+    ui.app.wait_for(f"feature: {repo.short('HEAD')} → {repo.short(feature)}")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo("rev-parse", "feature") == feature, "feature back where it was")
+    assert repo.subjects() == ["Add feature", "Add one"]
+
+
+def test_a_stash_on_top_is_passed_over(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo.commit("Add two", **{"two.txt": "two\n"})
+    repo.write("one.txt", "changed\n")
+    # git stash writes "reset: moving to HEAD", which left HEAD where it was.
+    repo("stash", "-q")
+    ui = jazygit()
+    ui.app.wait_for("Add two")
+
+    undo(ui, "Undo commit: Add two")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo.subjects() == ["Add one"], "Add two undone")
+
+
 def test_undoing_a_checkout_checks_out_again_the_branch_it_left(repo, jazygit):
     repo.commit("Add one", **{"one.txt": "one\n"})
     repo("checkout", "-q", "-b", "feature")

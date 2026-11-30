@@ -18,11 +18,19 @@ before it. This was settled in a grilling.
 - **`z` undoes the last move of HEAD**, bound in `Scopes.COMMITS` and `Scopes.REFLOG`. In the reflog it undoes the
   last move too, not the highlighted entry: `g` resets to that.
 - **The reflog of HEAD alone tells what to undo.** No command, no `Operation` and nothing in the kernel changes; the
-  feature is `features-changes`' `undo`. It undoes any move the reflog shows, the app's or a terminal's.
+  feature is `features-changes`' `undo`; a rebase also reads its branch's reflog. It undoes any move the reflog
+  shows, the app's or a terminal's.
 - **An operation** is one entry, or, for a rebase and a pull that rebases, the run from its `(finish)` or `(abort)`
   down to its `(start)`. jazygit's drop, squash, fixup, reword and amend of an older commit are rebases, so they are
   undone whole. An aborted rebase changed nothing and is passed over. Several cherry-picks or reverts are undone one
   at a time: the reflog does not group them.
+- **A rebase goes back to where its branch was**, as the branch's own reflog says: the entry before its
+  `rebase (finish): refs/heads/X onto …`, X being the branch its `(finish): returning to refs/heads/X` names. HEAD's
+  entry just older than the rebase is not that when it was run from another branch: `git rebase main feature` checks
+  out `main` straight away. When X moved since, undo refuses. A bare `rebase: checkout X`, which git writes for a
+  branch already up to date, does not say what HEAD left, and is refused.
+- **Moves that left HEAD where it was are passed over**, as an aborted rebase is: a reset to the commit HEAD was at,
+  which `git stash` and `reset --hard` write, and a checkout of the branch checked out.
 - **How HEAD goes back**, to the entry just older than the operation:
   - `commit` and `commit (amend)`: `reset --soft`, so their changes stay staged.
   - Rebase, merge, pull, cherry-pick, revert, `commit (merge)` and `commit (cherry-pick)`: `reset --keep`, which keeps
@@ -43,7 +51,8 @@ before it. This was settled in a grilling.
 - **Checked again on Enter**: when the newest entry of the reflog is no longer the one the dialog was read at, HEAD
   moved meanwhile and nothing is done.
 - **In core**: `ReflogEntry.Action` reads `revert:` and the undo marker; `ResetMode.KEEP`; `Commits.moveHead`, a
-  reset or checkout with a `GIT_REFLOG_ACTION`; and `History.divergence` between two commits.
+  reset or checkout with a `GIT_REFLOG_ACTION`; `History.divergence` between two commits; and `History.reflog` of a
+  branch.
 
 ## Consequences
 

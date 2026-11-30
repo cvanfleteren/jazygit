@@ -5,6 +5,8 @@ import io.vavr.collection.Seq;
 import io.vavr.collection.Set;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.vanfleteren.jazygit.core.git.model.HeadMove;
 import net.vanfleteren.jazygit.core.git.model.ResetMode;
 import net.vanfleteren.jazygit.core.repo.BranchName;
@@ -28,6 +30,7 @@ public final class UndoPlanning {
     private static final String START = "start";
     private static final String FINISH = "finish";
     private static final String ABORT = "abort";
+    private static final Pattern RETURNED = Pattern.compile("returning to refs/heads/(\\S+)");
 
     private UndoPlanning() {}
 
@@ -39,6 +42,47 @@ public final class UndoPlanning {
      */
     public static Planning plan(Seq<ReflogEntry> entries, boolean complete, Set<BranchName> branches) {
         return walk(entries.toVector(), complete, branches, 0, 0);
+    }
+
+    /**
+     * The branch the rebase {@code plan} undoes returned to, as its {@code (finish)} says: {@code returning to
+     * refs/heads/feature}. None when it undoes no rebase, or one of a detached HEAD.
+     */
+    public static Option<BranchName> rebased(UndoPlan plan) {
+        return finished(plan.undone().action())
+                .map(RETURNED::matcher)
+                .filter(Matcher::matches)
+                .flatMap(matcher -> BranchName.parse(matcher.group(1)));
+    }
+
+    /**
+     * {@code plan}, which undoes a rebase of a branch, going back to where the branch was before it, as
+     * {@code branchEntries}, the newest entries of the branch's own reflog, say: the one before its {@code (finish)}.
+     * The entry just older than the rebase in the reflog of HEAD is not that when the rebase was run from another
+     * branch, as {@code git rebase main feature} does: it checks out where it rebases onto straight away. When the
+     * branch moved since the rebase, nothing is undone.
+     */
+    public static Planning onBranch(UndoPlan plan, Seq<ReflogEntry> branchEntries) {
+        boolean finishedHere = branchEntries
+                .headOption()
+                .exists(newest -> newest.sha().equals(plan.undone().sha())
+                        && finished(newest.action()).isDefined());
+        return finishedHere && branchEntries.size() > 1
+                ? new Planning.Planned(new UndoPlan(
+                        plan.top(), plan.undone(), branchEntries.get(1), reset(branchEntries.get(1), ResetMode.KEEP)))
+                : new Planning.Refused(new UndoRefusal.BranchMoved(
+                        rebased(plan).map(BranchName::value).getOrElse("")));
+    }
+
+    /**
+     * What the {@code (finish)} of a rebase, or of a pull that rebases, {@code action} is says after its step.
+     */
+    private static Option<String> finished(Action action) {
+        return switch (action) {
+            case Action.Rebase(String phase, String detail) when phase.equals(FINISH) -> Option.of(detail);
+            case Action.Pull(Option<String> phase, String detail) when phase.contains(FINISH) -> Option.of(detail);
+            default -> Option.none();
+        };
     }
 
     /**
@@ -54,7 +98,8 @@ public final class UndoPlanning {
             return walk(entries, complete, branches, at + 1, skip + 1);
         }
         return switch (span(entries, at)) {
-            case Span.Ends(int end, boolean aborted) when aborted -> walk(entries, complete, branches, end, skip);
+            case Span.Ends(int end, boolean aborted)
+            when aborted || stayed(entries, at, end) -> walk(entries, complete, branches, end, skip);
             case Span.Ends(int end, boolean _) when skip > 0 -> walk(entries, complete, branches, end, skip - 1);
             case Span.Ends(int end, boolean _) -> planned(entries, complete, branches, entry, end);
             case Span.Unfinished _ -> new Planning.Refused(new UndoRefusal.Unfinished());
@@ -62,6 +107,21 @@ public final class UndoPlanning {
                 complete
                         ? new Planning.Refused(new UndoRefusal.NothingBefore(entry.subject()))
                         : new Planning.NeedsMore();
+        };
+    }
+
+    /**
+     * Whether the entry {@code at} left HEAD where it was: a reset to the commit HEAD was at, as {@code git stash} and
+     * {@code reset --hard} write, or a checkout of the branch checked out. A checkout of another branch at the same
+     * commit did change something.
+     */
+    private static boolean stayed(IndexedSeq<ReflogEntry> entries, int at, int end) {
+        ReflogEntry entry = entries.get(at);
+        return switch (entry.action()) {
+            case Action.Reset _ ->
+                end < entries.size() && entries.get(end).sha().equals(entry.sha());
+            case Action.Checkout(String from, String to) -> from.equals(to);
+            default -> false;
         };
     }
 
@@ -106,19 +166,19 @@ public final class UndoPlanning {
                     : new Planning.NeedsMore();
         }
         ReflogEntry before = entries.get(end);
-        return way(undone.action(), before, branches)
+        return way(undone, before, branches)
                 .fold(
                         Planning.Refused::new,
                         way -> new Planning.Planned(new UndoPlan(entries.head(), undone, before, way)));
     }
 
     /**
-     * How HEAD goes back to {@code before} to undo {@code action}: a commit or an amend with its changes kept staged;
+     * How HEAD goes back to {@code before} to undo {@code undone}: a commit or an amend with its changes kept staged;
      * whatever rewrote the branch keeping the uncommitted changes, or refusing when one is in the way; a checkout by
      * checking out again what was before.
      */
-    private static Either<UndoRefusal, Way> way(Action action, ReflogEntry before, Set<BranchName> branches) {
-        return switch (action) {
+    private static Either<UndoRefusal, Way> way(ReflogEntry undone, ReflogEntry before, Set<BranchName> branches) {
+        return switch (undone.action()) {
             case Action.Committed(var kind, String _) ->
                 Either.right(reset(
                         before,
@@ -128,6 +188,10 @@ public final class UndoPlanning {
                         }));
             case Action.Reset _ -> Either.right(new Way.ChoosingReset());
             case Action.Checkout(String from, String _) -> checkout(from, before, branches);
+            // git rebase writes "rebase: checkout feature" when it only checks out a branch already up to date,
+            // without what it left.
+            case Action.Rebase(String phase, String _)
+            when phase.isEmpty() -> Either.left(new UndoRefusal.Unknown(undone.subject()));
             case Action.Rebase _, Action.Merge _, Action.Pull _, Action.CherryPick _, Action.Revert _ ->
                 Either.right(reset(before, ResetMode.KEEP));
             case Action.Other(String subject) -> Either.left(new UndoRefusal.Unknown(subject));

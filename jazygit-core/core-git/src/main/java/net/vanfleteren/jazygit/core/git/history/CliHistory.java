@@ -580,6 +580,32 @@ public final class CliHistory implements History {
     }
 
     /**
+     * {@code git log --walk-reflogs refs/heads/<branch>}, once git says the branch is there: a branch that is not has
+     * no reflog either.
+     */
+    @Override
+    public Either<GitError, List<ReflogEntry>> reflog(BranchName branch, int max) {
+        String ref = GitArgs.revision(new BranchRef.Local(branch));
+        return Either.<GitError, Option<Sha>>narrow(resolve(worktree, ref).mapLeft(GitFailure::error))
+                .flatMap(tip -> tip.isEmpty()
+                        ? Either.right(List.empty())
+                        : GitProcess.read(
+                                worktree,
+                                GitCommand.reading(
+                                        "log",
+                                        "--walk-reflogs",
+                                        "--no-color",
+                                        "--no-show-signature",
+                                        "-z",
+                                        "--date=unix",
+                                        "--max-count=" + max,
+                                        "--format=" + REFLOG_FORMAT,
+                                        ref,
+                                        "--"),
+                                raw -> parseReflog(raw, 0)));
+    }
+
+    /**
      * Two {@code git rev-list --ignore-missing <commits> --not … --branches --tags --remotes} at the same time, one
      * with {@code HEAD} among what it leaves out: those the first lists that the second does not, HEAD reaches. git
      * resolves HEAD as it runs, so it is where HEAD is then; {@code --ignore-missing} makes a HEAD without a commit

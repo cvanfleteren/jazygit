@@ -92,6 +92,17 @@ public sealed interface UndoRefusal {
     }
 
     /**
+     * The branch the rebase undone returned to moved since, as its own reflog says.
+     */
+    record BranchMoved(String branch) implements UndoRefusal {
+
+        @Override
+        public Phrase phrase() {
+            return Phrase.of("changes.undo.refused.branchMoved", branch);
+        }
+    }
+
+    /**
      * The reflog could not be read.
      */
     record Unreadable(Failure failure) implements UndoRefusal {

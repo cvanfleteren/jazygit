@@ -20,7 +20,10 @@ import net.vanfleteren.jazygit.core.git.Git;
 import net.vanfleteren.jazygit.core.git.StubGit;
 import net.vanfleteren.jazygit.core.git.history.History;
 import net.vanfleteren.jazygit.core.git.history.StubHistory;
+import net.vanfleteren.jazygit.core.git.model.HeadMove;
+import net.vanfleteren.jazygit.core.git.model.ResetMode;
 import net.vanfleteren.jazygit.core.git.process.GitError;
+import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.Commit;
 import net.vanfleteren.jazygit.core.repo.Divergence;
 import net.vanfleteren.jazygit.core.repo.Reflog;
@@ -72,6 +75,46 @@ class ReadUndoTest {
 
         UndoMsg.Planned planned = assertInstanceOf(UndoMsg.Planned.class, new ReadUndo(TARGET).run(new Env(git)));
         assertEquals(before, planned.plan().before());
+    }
+
+    @Test
+    void aRebaseRunFromAnotherBranchGoesBackToWhereItsOwnBranchWas() {
+        // git rebase main feature, run from develop: the entry before its start is develop's commit.
+        ReflogEntry finish = entry(
+                0,
+                "1111111",
+                "rebase (finish): returning to refs/heads/feature",
+                new Action.Rebase("finish", "returning to refs/heads/feature"));
+        ReflogEntry start = entry(1, "3333333", "rebase (start): checkout main", new Action.Rebase("start", "x"));
+        ReflogEntry develop = entry(2, "4444444", "commit: d", new Action.Committed(ReflogEntry.CommitKind.PLAIN, "d"));
+        ReflogEntry branchFinish = entry(
+                0,
+                "1111111",
+                "rebase (finish): refs/heads/feature onto x",
+                new Action.Rebase("finish", "refs/heads/feature onto x"));
+        ReflogEntry featureBefore =
+                entry(1, "5555555", "commit: f", new Action.Committed(ReflogEntry.CommitKind.PLAIN, "f"));
+        AtomicReference<BranchName> asked = new AtomicReference<>();
+        Git git = StubGit.of().withHistory(new StubHistory() {
+            @Override
+            public Either<GitError, Reflog> reflog(int skip, int max) {
+                return Either.right(new Reflog.Entries(skip == 0 ? List.of(finish, start, develop) : List.empty()));
+            }
+
+            @Override
+            public Either<GitError, List<ReflogEntry>> reflog(BranchName branch, int max) {
+                asked.set(branch);
+                return Either.right(List.of(branchFinish, featureBefore));
+            }
+        });
+
+        UndoMsg.Planned planned = assertInstanceOf(UndoMsg.Planned.class, new ReadUndo(TARGET).run(new Env(git)));
+
+        assertEquals(new BranchName("feature"), asked.get());
+        assertEquals(featureBefore, planned.plan().before());
+        assertEquals(
+                new HeadMove.Reset(featureBefore.sha(), ResetMode.KEEP),
+                planned.plan().move(ResetMode.KEEP));
     }
 
     @Test
