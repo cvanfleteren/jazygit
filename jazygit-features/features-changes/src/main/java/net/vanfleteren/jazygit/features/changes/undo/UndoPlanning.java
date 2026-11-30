@@ -68,25 +68,21 @@ public final class UndoPlanning {
      * branch was when the rebase was run from another branch, as {@code git rebase main feature} does: it checks out
      * where it rebases onto straight away.
      *
-     * <p>A rebase that left its branch where it was, as a {@code rebase -i} that changes nothing, writes no
-     * {@code (finish)} there: HEAD's entry before it is then where the branch was. When the branch moved otherwise,
-     * nothing is undone.
+     * <p>Without that {@code (finish)}, where the branch was is not known, and nothing is undone: a rebase that
+     * changed nothing writes none, but one that ended where it started is passed over before it gets here (ADR 220).
      */
     public static Planning onBranch(UndoPlan plan, Seq<ReflogEntry> branchEntries) {
         ReflogEntry undone = plan.undone();
         int finish = branchEntries.indexWhere(entry -> entry.sha().equals(undone.sha())
                 && entry.time().equals(undone.time())
                 && finished(entry.action()).isDefined());
-        boolean unmoved = branchEntries
-                .headOption()
-                .forAll(newest -> newest.sha().equals(plan.top().sha()));
-        if (finish >= 0 && finish + 1 < branchEntries.size()) {
-            ReflogEntry before = branchEntries.get(finish + 1);
-            return new Planning.Planned(new UndoPlan(plan.top(), undone, before, reset(before, ResetMode.KEEP)));
-        }
-        return finish < 0 && unmoved
-                ? new Planning.Planned(plan)
-                : new Planning.Refused(new UndoRefusal.BranchMoved(
+        return finish >= 0 && finish + 1 < branchEntries.size()
+                ? new Planning.Planned(new UndoPlan(
+                        plan.top(),
+                        undone,
+                        branchEntries.get(finish + 1),
+                        reset(branchEntries.get(finish + 1), ResetMode.KEEP)))
+                : new Planning.Refused(new UndoRefusal.RebaseStartUnknown(
                         rebased(plan).map(BranchName::value).getOrElse("")));
     }
 
@@ -127,8 +123,9 @@ public final class UndoPlanning {
     }
 
     /**
-     * Whether the entry {@code at} left HEAD where it was: a reset to the commit HEAD was at, as {@code git stash} and
-     * {@code reset --hard} write, or a checkout of the branch checked out. A checkout of another branch at the same
+     * Whether the operation from the entry {@code at} to {@code end} left HEAD where it was: a reset to the commit HEAD
+     * was at, as {@code git stash} and {@code reset --hard} write; a checkout of the branch checked out; or a rebase
+     * that ended at the commit it started from. A checkout of another branch at the same
      * commit did change something.
      */
     private static boolean stayed(IndexedSeq<ReflogEntry> entries, int at, int end) {
@@ -137,6 +134,11 @@ public final class UndoPlanning {
             case Action.Reset _ ->
                 end < entries.size() && entries.get(end).sha().equals(entry.sha());
             case Action.Checkout(String from, String to) -> from.equals(to);
+            // A rebase -i saved as it is: it ends at the commit it started from.
+            case Action.Rebase _, Action.Pull _ ->
+                finished(entry.action()).isDefined()
+                        && end < entries.size()
+                        && entries.get(end).sha().equals(entry.sha());
             default -> false;
         };
     }

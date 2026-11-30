@@ -92,13 +92,14 @@ public sealed interface UndoRefusal {
     }
 
     /**
-     * The branch the rebase undone returned to moved since, as its own reflog says.
+     * The reflog of the branch the rebase undone returned to does not have its finish, so where the branch was before
+     * it is not known.
      */
-    record BranchMoved(String branch) implements UndoRefusal {
+    record RebaseStartUnknown(String branch) implements UndoRefusal {
 
         @Override
         public Phrase phrase() {
-            return Phrase.of("changes.undo.refused.branchMoved", branch);
+            return Phrase.of("changes.undo.refused.rebaseStartUnknown", branch);
         }
     }
 

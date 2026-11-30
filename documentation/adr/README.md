@@ -246,3 +246,4 @@ another tool adds it there too.
 | 217 | [The way to pull a diverged branch can be saved in the repository](0217-the-way-to-pull-a-diverged-branch-can-be-saved-in-the-repository.md) |  |
 | 218 | [The remotes tab lists the remotes, and opens one for its branches](0218-the-remotes-tab-lists-the-remotes-and-opens-one.md) |  |
 | 219 | [Undo reads the reflog of HEAD](0219-undo-reads-the-reflog-of-head.md) |  |
+| 220 | [Undo refuses a rebase whose branch's reflog has no finish for it](0220-undo-refuses-a-rebase-without-its-finish.md) |  |

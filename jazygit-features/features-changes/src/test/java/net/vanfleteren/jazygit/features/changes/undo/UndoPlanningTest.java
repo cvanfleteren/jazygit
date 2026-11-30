@@ -285,33 +285,41 @@ class UndoPlanningTest {
     }
 
     @Test
-    void aRebaseThatLeftItsBranchWhereItWasGoesBackAsHeadsReflogSays() {
-        // A rebase -i that changes nothing writes no entry to the branch's reflog.
-        Planning planning = plan(
+    void aRebaseThatChangedNothingIsPassedOverWithoutUsingUpAStep() {
+        // A rebase -i saved as it is ends at the commit it started from, and moves no branch.
+        Shape finish = entry(
+                "rebase -i (finish): returning to refs/heads/feature",
+                new Action.Rebase("finish", "returning to refs/heads/feature"));
+        assertEquals(
+                new HeadMove.Reset(sha(4), ResetMode.SOFT),
+                move(UndoPlanning.plan(
+                        List.of(
+                                finish.at(0, sha(3)),
+                                rebase("pick").at(1, sha(3)),
+                                rebase("start").at(2),
+                                commit("Fix").at(3),
+                                commit("Before").at(4)),
+                        true,
+                        BRANCHES)));
+    }
+
+    @Test
+    void aRebaseWhoseFinishItsBranchsReflogDoesNotHaveIsRefused() {
+        // git rebase -i main feature, saved as it is, run from develop: feature did not move, and HEAD's entry before
+        // the rebase is develop's commit.
+        UndoPlan plan = planned(plan(
                 entry(
                         "rebase -i (finish): returning to refs/heads/feature",
                         new Action.Rebase("finish", "returning to refs/heads/feature")),
                 rebase("start"),
-                commit("Before"));
-        UndoPlan plan = planned(planning);
+                commit("On develop")));
 
         assertEquals(
-                planning,
+                new Planning.Refused(new UndoRefusal.RebaseStartUnknown("feature")),
                 UndoPlanning.onBranch(
-                        plan, List.of(commit("Before").at(0, plan.top().sha()))));
-    }
-
-    @Test
-    void aRebaseWhoseBranchHasMovedSinceIsRefused() {
-        UndoPlan plan = planned(plan(
-                entry(
-                        "rebase (finish): returning to refs/heads/feature",
-                        new Action.Rebase("finish", "returning to refs/heads/feature")),
-                rebase("start"),
-                commit("Before")));
-
+                        plan, List.of(commit("On feature").at(0, plan.top().sha()))));
         assertEquals(
-                new Planning.Refused(new UndoRefusal.BranchMoved("feature")),
+                new Planning.Refused(new UndoRefusal.RebaseStartUnknown("feature")),
                 UndoPlanning.onBranch(
                         plan,
                         List.of(commit("Later").at(0, sha(8)), commit("Before").at(1))));
