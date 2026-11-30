@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import net.vanfleteren.jazygit.core.git.process.GitError;
+import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.Kept;
 import net.vanfleteren.jazygit.core.repo.Reflog;
 import net.vanfleteren.jazygit.core.repo.ReflogEntry;
@@ -56,6 +57,35 @@ class CliReflogTest {
         assertEquals("Two again", entries.head().commit().message().summary());
         assertEquals("commit (amend): Two again", entries.head().subject());
         assertEquals("HEAD@{2}", entries.get(2).selector());
+    }
+
+    @Test
+    void theReflogOfABranchSaysWhereItWasBeforeARebaseRunFromAnotherBranch() throws Exception {
+        Path repo = init("repo");
+        commitAt(repo, "One", 1_000);
+        git(repo, 1_000, "checkout", "-q", "-b", "feature");
+        commitAt(repo, "Feature", 2_000);
+        Sha before = head(repo);
+        git(repo, 2_000, "checkout", "-q", "main");
+        commitAt(repo, "Two", 3_000);
+        git(repo, 3_000, "checkout", "-q", "-b", "develop");
+        commitAt(repo, "Develop", 4_000);
+        git(repo, 5_000, "rebase", "-q", "main", "feature");
+
+        List<ReflogEntry> entries =
+                new CliHistory(repo).reflog(new BranchName("feature"), 2).get();
+
+        assertEquals(
+                new Action.Rebase(
+                        "finish",
+                        "refs/heads/feature onto "
+                                + git(repo, 0, "rev-parse", "main").strip()),
+                entries.head().action());
+        assertEquals(head(repo), entries.head().sha());
+        assertEquals(before, entries.get(1).sha());
+        assertEquals(
+                List.empty(),
+                new CliHistory(repo).reflog(new BranchName("gone"), 2).get());
     }
 
     @Test

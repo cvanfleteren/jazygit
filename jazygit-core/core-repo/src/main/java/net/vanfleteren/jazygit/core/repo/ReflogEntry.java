@@ -16,6 +16,13 @@ import java.time.Instant;
 public record ReflogEntry(int place, Instant time, String subject, Action action, Commit commit) {
 
     /**
+     * What jazygit gives git as {@code GIT_REFLOG_ACTION} for the moves of HEAD that undo another (ADR 219): git then
+     * writes {@code jazygit: undo: updating HEAD} for a reset and {@code jazygit: undo} for a checkout, read as
+     * {@link Action.Undo}.
+     */
+    public static final String UNDO_ACTION = "jazygit: undo";
+
+    /**
      * How git names the entry: {@code HEAD@{3}}.
      */
     public String selector() {
@@ -73,6 +80,17 @@ public record ReflogEntry(int place, Instant time, String subject, Action action
          * {@code cherry-pick: message}.
          */
         record CherryPick(String message) implements Action {}
+
+        /**
+         * {@code revert: Revert "message"}: a commit reverted.
+         */
+        record Revert(String message) implements Action {}
+
+        /**
+         * {@code jazygit: undo}, or {@code jazygit: undo: updating HEAD}: jazygit undoing the move before it
+         * (ADR 219), written with {@link #UNDO_ACTION}.
+         */
+        record Undo() implements Action {}
 
         /**
          * Any other subject, such as a revert, a clone or what another tool wrote, kept whole.

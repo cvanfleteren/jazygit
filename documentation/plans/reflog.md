@@ -299,7 +299,8 @@ learned.
 8. **Snapshots on the command log.**
    - `RefSnapshot`, before and after, `Operation.undo` on every operation.
    - An `ArchUnit` or `FeaturesTest` check that no operation leaves `undo` unset.
-9. **Undo.**
+9. **Undo.** Done for what moves HEAD, read from the reflog instead of snapshots (ADR 219): steps 7 and 8 are not
+   needed for it, and remain the way to undo branch, tag and stash operations.
    - `UndoUpdate` (pure, exhaustively unit tested): the guards, the plans, the stack.
    - `UndoCmd` (an update-ref transaction, then reset or checkout), the dialog, and the key.
    - Acceptance tests: undo each of commit, amend, drop, squash, reword, rebase onto, merge, pull, checkout, branch

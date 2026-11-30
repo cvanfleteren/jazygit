@@ -85,8 +85,20 @@ class ReflogSubjectsTest {
     }
 
     @Test
+    void aRevertKeepsItsMessage() {
+        assertEquals(new Action.Revert("Revert \"c\""), ReflogSubjects.action("revert: Revert \"c\""));
+    }
+
+    @Test
+    void jazygitsUndoIsReadAsOneWhateverGitAddsToIt() {
+        // A reset adds what it did; a checkout adds nothing.
+        assertEquals(new Action.Undo(), ReflogSubjects.action("jazygit: undo: updating HEAD"));
+        assertEquals(new Action.Undo(), ReflogSubjects.action("jazygit: undo"));
+        assertEquals(new Action.Other("jazygit: undone"), ReflogSubjects.action("jazygit: undone"));
+    }
+
+    @Test
     void anythingElseIsKeptWhole() {
-        assertEquals(new Action.Other("revert: Revert \"c\""), ReflogSubjects.action("revert: Revert \"c\""));
         assertEquals(new Action.Other("clone: from /tmp/x"), ReflogSubjects.action("clone: from /tmp/x"));
         assertEquals(new Action.Other(""), ReflogSubjects.action(""));
         assertEquals(new Action.Other("checkouts: a"), ReflogSubjects.action("checkouts: a"));

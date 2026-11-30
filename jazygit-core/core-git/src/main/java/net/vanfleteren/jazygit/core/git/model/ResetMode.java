@@ -16,7 +16,12 @@ public enum ResetMode {
     /**
      * Discards them; untracked files stay ({@code --hard}).
      */
-    HARD("--hard");
+    HARD("--hard"),
+    /**
+     * Moves the files that differ between the two commits, keeping the uncommitted changes; refuses when one of those
+     * files has changes ({@code --keep}).
+     */
+    KEEP("--keep");
 
     private final String option;
 

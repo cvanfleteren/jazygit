@@ -5,6 +5,7 @@ import io.vavr.control.Option;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.vanfleteren.jazygit.core.repo.ReflogEntry;
 import net.vanfleteren.jazygit.core.repo.ReflogEntry.Action;
 import net.vanfleteren.jazygit.core.repo.ReflogEntry.CommitKind;
 
@@ -32,8 +33,11 @@ final class ReflogSubjects {
             new Reading(
                     Pattern.compile("^pull(?: [^:(]*)?(?: \\(([a-z-]+)\\))?(?:: (.*))?$", Pattern.DOTALL),
                     m -> new Action.Pull(Option.of(m.group(1)), orEmpty(m.group(2)))),
+            new Reading(Pattern.compile("^cherry-pick: (.*)$", Pattern.DOTALL), m -> new Action.CherryPick(m.group(1))),
+            new Reading(Pattern.compile("^revert: (.*)$", Pattern.DOTALL), m -> new Action.Revert(m.group(1))),
             new Reading(
-                    Pattern.compile("^cherry-pick: (.*)$", Pattern.DOTALL), m -> new Action.CherryPick(m.group(1))));
+                    Pattern.compile("^" + Pattern.quote(ReflogEntry.UNDO_ACTION) + "(?:: .*)?$", Pattern.DOTALL),
+                    m -> new Action.Undo()));
 
     private ReflogSubjects() {}
 

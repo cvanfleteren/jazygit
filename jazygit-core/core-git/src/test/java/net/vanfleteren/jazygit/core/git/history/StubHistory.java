@@ -20,6 +20,7 @@ import net.vanfleteren.jazygit.core.repo.CommitRange;
 import net.vanfleteren.jazygit.core.repo.Divergence;
 import net.vanfleteren.jazygit.core.repo.Kept;
 import net.vanfleteren.jazygit.core.repo.Reflog;
+import net.vanfleteren.jazygit.core.repo.ReflogEntry;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.Revision;
 import net.vanfleteren.jazygit.core.repo.Sha;
@@ -52,6 +53,11 @@ public interface StubHistory extends History {
 
     @Override
     default Either<GitError, Divergence> divergence(BranchRef branch, BranchRef other) {
+        return Either.right(new Divergence(new Divergence.Side(List.empty(), 0), new Divergence.Side(List.empty(), 0)));
+    }
+
+    @Override
+    default Either<GitError, Divergence> divergence(Sha ours, Sha theirs, int max) {
         return Either.right(new Divergence(new Divergence.Side(List.empty(), 0), new Divergence.Side(List.empty(), 0)));
     }
 
@@ -89,6 +95,11 @@ public interface StubHistory extends History {
     @Override
     default Either<GitError, Reflog> reflog(int skip, int max) {
         return Either.right(new Reflog.Entries(List.empty()));
+    }
+
+    @Override
+    default Either<GitError, List<ReflogEntry>> reflog(BranchName branch, int max) {
+        return Either.right(List.empty());
     }
 
     @Override

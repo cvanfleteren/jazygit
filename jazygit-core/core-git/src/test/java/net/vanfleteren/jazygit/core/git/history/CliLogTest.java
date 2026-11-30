@@ -155,6 +155,23 @@ class CliLogTest {
     }
 
     @Test
+    void theDivergenceOfTwoCommitsListsAtMostAsManyAsAskedButCountsThemAll() throws Exception {
+        Sha initial = new Sha(git("rev-parse", "HEAD").strip());
+        git("commit", "-q", "--allow-empty", "-m", "One");
+        git("commit", "-q", "--allow-empty", "-m", "Two");
+        git("commit", "-q", "--allow-empty", "-m", "Three");
+        Sha tip = new Sha(git("rev-parse", "HEAD").strip());
+
+        Divergence divergence = repository.history().divergence(tip, initial, 2).get();
+
+        assertEquals(
+                List.of("Three", "Two"),
+                divergence.ahead().commits().map(c -> c.message().summary()));
+        assertEquals(3, divergence.ahead().count());
+        assertEquals(0, divergence.behind().count());
+    }
+
+    @Test
     void onlyTheBranchNamedExactlyIsCompared() throws Exception {
         // for-each-ref refs/heads/side also lists refs/heads/side/x: that is no branch side.
         git("branch", "side/x");

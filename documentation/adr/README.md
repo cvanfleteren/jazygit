@@ -245,3 +245,4 @@ another tool adds it there too.
 | 216 | [The tags get a tab of the branches pane](0216-the-tags-get-a-tab-of-the-branches-pane.md) |  |
 | 217 | [The way to pull a diverged branch can be saved in the repository](0217-the-way-to-pull-a-diverged-branch-can-be-saved-in-the-repository.md) |  |
 | 218 | [The remotes tab lists the remotes, and opens one for its branches](0218-the-remotes-tab-lists-the-remotes-and-opens-one.md) |  |
+| 219 | [Undo reads the reflog of HEAD](0219-undo-reads-the-reflog-of-head.md) |  |

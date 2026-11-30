@@ -5,6 +5,7 @@ import io.vavr.control.Either;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.branches.Branches;
 import net.vanfleteren.jazygit.core.git.history.Integrate;
+import net.vanfleteren.jazygit.core.git.model.HeadMove;
 import net.vanfleteren.jazygit.core.git.model.ResetMode;
 import net.vanfleteren.jazygit.core.git.model.ResetTarget;
 import net.vanfleteren.jazygit.core.git.model.SquashMode;
@@ -102,4 +103,12 @@ public interface Commits {
      * Moves the checked out branch to {@code target}, doing with the changes {@code mode} says.
      */
     Either<GitFailure, List<ExecutedCommand>> reset(ResetTarget target, ResetMode mode);
+
+    /**
+     * Moves HEAD as {@code move} says, git writing the reflog entry for it with {@code reflogAction} as
+     * {@code GIT_REFLOG_ACTION}, which marks an undo (ADR 219). A checkout fails with
+     * {@link net.vanfleteren.jazygit.core.git.process.GitError.LocalChanges} when uncommitted changes would be
+     * overwritten; a reset {@code --keep} fails when a file it moves has changes.
+     */
+    Either<GitFailure, List<ExecutedCommand>> moveHead(HeadMove move, String reflogAction);
 }
