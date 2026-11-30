@@ -25,10 +25,12 @@ before it. This was settled in a grilling.
   undone whole. An aborted rebase changed nothing and is passed over. Several cherry-picks or reverts are undone one
   at a time: the reflog does not group them.
 - **A rebase goes back to where its branch was**, as the branch's own reflog says: the entry before its
-  `rebase (finish): refs/heads/X onto …`, X being the branch its `(finish): returning to refs/heads/X` names. HEAD's
-  entry just older than the rebase is not that when it was run from another branch: `git rebase main feature` checks
-  out `main` straight away. When X moved since, undo refuses. A bare `rebase: checkout X`, which git writes for a
-  branch already up to date, does not say what HEAD left, and is refused.
+  `rebase (finish): refs/heads/X onto …`, X being the branch its `(finish): returning to refs/heads/X` names, found
+  among X's newest 50 entries by its commit and time, below whatever was undone since. HEAD's entry just older than
+  the rebase is not that when it was run from another branch: `git rebase main feature` checks out `main` straight
+  away. A rebase that left X where it was writes no such entry; HEAD's entry before it is then right. When X moved
+  otherwise, undo refuses. A bare `rebase: checkout X`, which git writes for a branch already up to date, does not say
+  what HEAD left, and is refused.
 - **Moves that left HEAD where it was are passed over**, as an aborted rebase is: a reset to the commit HEAD was at,
   which `git stash` and `reset --hard` write, and a checkout of the branch checked out.
 - **How HEAD goes back**, to the entry just older than the operation:

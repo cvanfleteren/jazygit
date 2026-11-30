@@ -256,6 +256,52 @@ class UndoPlanningTest {
     }
 
     @Test
+    void walkingBackToARebaseFindsItsFinishBelowWhatWasUndoneSince() {
+        // Rebase, commit, undo the commit: the undo is the newest entry of the branch's reflog too.
+        UndoPlan plan = planned(plan(
+                undo(),
+                commit("Fix"),
+                entry(
+                        "rebase (finish): returning to refs/heads/feature",
+                        new Action.Rebase("finish", "returning to refs/heads/feature")),
+                rebase("start"),
+                commit("Before")));
+        ReflogEntry undone = plan.undone();
+        ReflogEntry featureBefore = commit("On feature").at(3, sha(9));
+
+        UndoPlan corrected = planned(UndoPlanning.onBranch(
+                plan,
+                List.of(
+                        undo().at(0, plan.top().sha()),
+                        commit("Fix").at(1, sha(1)),
+                        entry(
+                                        "rebase (finish): refs/heads/feature onto x",
+                                        new Action.Rebase("finish", "refs/heads/feature onto x"))
+                                .at(2, undone.sha(), undone.time()),
+                        featureBefore)));
+
+        assertEquals(featureBefore, corrected.before());
+        assertEquals(new HeadMove.Reset(sha(9), ResetMode.KEEP), move(corrected));
+    }
+
+    @Test
+    void aRebaseThatLeftItsBranchWhereItWasGoesBackAsHeadsReflogSays() {
+        // A rebase -i that changes nothing writes no entry to the branch's reflog.
+        Planning planning = plan(
+                entry(
+                        "rebase -i (finish): returning to refs/heads/feature",
+                        new Action.Rebase("finish", "returning to refs/heads/feature")),
+                rebase("start"),
+                commit("Before"));
+        UndoPlan plan = planned(planning);
+
+        assertEquals(
+                planning,
+                UndoPlanning.onBranch(
+                        plan, List.of(commit("Before").at(0, plan.top().sha()))));
+    }
+
+    @Test
     void aRebaseWhoseBranchHasMovedSinceIsRefused() {
         UndoPlan plan = planned(plan(
                 entry(
@@ -358,9 +404,16 @@ class UndoPlanningTest {
          * The entry at {@code place}, HEAD moved to the commit {@code sha}.
          */
         ReflogEntry at(int place, Sha sha) {
+            return at(place, sha, Instant.ofEpochSecond(1_000 - place));
+        }
+
+        /**
+         * The entry at {@code place}, HEAD moved to the commit {@code sha} at {@code time}.
+         */
+        ReflogEntry at(int place, Sha sha, Instant time) {
             return new ReflogEntry(
                     place,
-                    Instant.ofEpochSecond(1_000 - place),
+                    time,
                     subject,
                     action,
                     Fixtures.commit(sha, "Ada", "ada@example.com", Instant.EPOCH, "c", "", List.empty()));

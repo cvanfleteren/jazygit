@@ -54,6 +54,26 @@ def test_undoing_a_drop_brings_the_commit_back(repo, jazygit):
     assert repo.status() == {}
 
 
+def test_undoing_a_commit_after_a_drop_then_walks_back_to_the_drop(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo.commit("Add two", **{"two.txt": "two\n"})
+    repo.commit("Add three", **{"three.txt": "three\n"})
+    ui = jazygit()
+    ui.commits.drop("Add two")
+    repo.commit("Add four", **{"four.txt": "four\n"})
+    ui.app.wait_for("Add four")
+
+    undo(ui, "Undo commit: Add four")
+    ui.app.press("enter")
+    ui.app.eventually(lambda: repo.subjects() == ["Add three", "Add one"], "Add four undone")
+
+    # The undo is now the newest entry of main's reflog too: the drop's finish is found below it.
+    undo(ui, "Undo rebase")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo.subjects() == ["Add three", "Add two", "Add one"], "the drop undone")
+
+
 def test_a_rebase_run_from_another_branch_goes_back_to_where_its_own_branch_was(repo, jazygit):
     repo.commit("Add one", **{"one.txt": "one\n"})
     repo("checkout", "-q", "-b", "feature")

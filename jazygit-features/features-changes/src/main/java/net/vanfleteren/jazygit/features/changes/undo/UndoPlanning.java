@@ -27,6 +27,11 @@ public final class UndoPlanning {
      */
     public static final int MAX_ENTRIES = 1000;
 
+    /**
+     * How many entries of the reflog of a branch undo reads to find where a rebase of it started.
+     */
+    public static final int BRANCH_ENTRIES = 50;
+
     private static final String START = "start";
     private static final String FINISH = "finish";
     private static final String ABORT = "abort";
@@ -57,19 +62,30 @@ public final class UndoPlanning {
 
     /**
      * {@code plan}, which undoes a rebase of a branch, going back to where the branch was before it, as
-     * {@code branchEntries}, the newest entries of the branch's own reflog, say: the one before its {@code (finish)}.
-     * The entry just older than the rebase in the reflog of HEAD is not that when the rebase was run from another
-     * branch, as {@code git rebase main feature} does: it checks out where it rebases onto straight away. When the
-     * branch moved since the rebase, nothing is undone.
+     * {@code branchEntries}, the newest {@link #BRANCH_ENTRIES} of the branch's own reflog, say: the one after the
+     * rebase's {@code (finish)}, written at the same commit and time. That {@code (finish)} need not be the newest:
+     * what was undone since is above it. The entry just older than the rebase in the reflog of HEAD is not where the
+     * branch was when the rebase was run from another branch, as {@code git rebase main feature} does: it checks out
+     * where it rebases onto straight away.
+     *
+     * <p>A rebase that left its branch where it was, as a {@code rebase -i} that changes nothing, writes no
+     * {@code (finish)} there: HEAD's entry before it is then where the branch was. When the branch moved otherwise,
+     * nothing is undone.
      */
     public static Planning onBranch(UndoPlan plan, Seq<ReflogEntry> branchEntries) {
-        boolean finishedHere = branchEntries
+        ReflogEntry undone = plan.undone();
+        int finish = branchEntries.indexWhere(entry -> entry.sha().equals(undone.sha())
+                && entry.time().equals(undone.time())
+                && finished(entry.action()).isDefined());
+        boolean unmoved = branchEntries
                 .headOption()
-                .exists(newest -> newest.sha().equals(plan.undone().sha())
-                        && finished(newest.action()).isDefined());
-        return finishedHere && branchEntries.size() > 1
-                ? new Planning.Planned(new UndoPlan(
-                        plan.top(), plan.undone(), branchEntries.get(1), reset(branchEntries.get(1), ResetMode.KEEP)))
+                .forAll(newest -> newest.sha().equals(plan.top().sha()));
+        if (finish >= 0 && finish + 1 < branchEntries.size()) {
+            ReflogEntry before = branchEntries.get(finish + 1);
+            return new Planning.Planned(new UndoPlan(plan.top(), undone, before, reset(before, ResetMode.KEEP)));
+        }
+        return finish < 0 && unmoved
+                ? new Planning.Planned(plan)
                 : new Planning.Refused(new UndoRefusal.BranchMoved(
                         rebased(plan).map(BranchName::value).getOrElse("")));
     }

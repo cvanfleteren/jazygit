@@ -17,8 +17,8 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 
 /**
  * Reads the reflog of HEAD, a page at a time, until it tells what undo is to do, at most
- * {@link UndoPlanning#MAX_ENTRIES} entries, and for a rebase that of the branch it rebased; then the commits undoing that takes off the branch and brings back, and
- * how many of the first its upstream has (ADR 219).
+ * {@link UndoPlanning#MAX_ENTRIES} entries, and for a rebase that of the branch it rebased; then the commits undoing
+ * that takes off the branch and brings back, and how many of the first its upstream has (ADR 219).
  */
 public record ReadUndo(UndoTarget target) implements Cmd {
 
@@ -48,7 +48,8 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     private static Either<GitError, Planning> onItsBranch(History history, Planning planning) {
         return planning instanceof Planning.Planned(UndoPlan plan)
                 ? UndoPlanning.rebased(plan)
-                        .map(branch -> history.reflog(branch, 2).map(entries -> UndoPlanning.onBranch(plan, entries)))
+                        .map(branch -> history.reflog(branch, UndoPlanning.BRANCH_ENTRIES)
+                                .map(entries -> UndoPlanning.onBranch(plan, entries)))
                         .getOrElse(Either.right(planning))
                 : Either.right(planning);
     }
