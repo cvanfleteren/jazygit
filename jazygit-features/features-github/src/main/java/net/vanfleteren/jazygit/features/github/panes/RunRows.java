@@ -38,13 +38,13 @@ final class RunRows {
     /**
      * The row of {@code run}, made {@code since} ago, among runs whose median took {@code median}: how it ended, the
      * mark of "mine" when it is on one of {@code mine}, what it ran for, its event, how long it took against the
-     * median, and how long ago.
+     * median, but for a re-run, which runs only what failed (ADR 222), and how long ago.
      */
     static List<Seg> row(Build run, Option<Duration> median, Set<Sha> mine, Instant now) {
         boolean marked = mine.contains(run.sha());
         Option<Duration> took = run.duration();
-        String against = took.filter(
-                        any -> run.outcome() == Build.Outcome.PASSED || run.outcome() == Build.Outcome.FAILED)
+        String against = took.filter(any -> !run.rerun()
+                        && (run.outcome() == Build.Outcome.PASSED || run.outcome() == Build.Outcome.FAILED))
                 .flatMap(time -> median.map(middle -> time.minus(middle)))
                 .map(RunRows::signed)
                 .getOrElse("");

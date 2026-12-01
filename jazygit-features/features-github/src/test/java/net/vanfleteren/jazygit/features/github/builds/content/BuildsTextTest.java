@@ -251,19 +251,74 @@ class BuildsTextTest {
                 MIDNIGHT.plusSeconds(7200),
                 List.of(job("package", "SUCCESS", 7200 + 168, 7200 + 413)));
         Build rerun = new Build(
-                "Publish",
-                "push",
-                1,
-                2,
-                new Sha("abcdef01"),
-                "Commit 1",
-                MIDNIGHT.plusSeconds(3600),
-                List.of(job("package", "SUCCESS", 5000, 5240)));
+                        "Publish",
+                        "push",
+                        1,
+                        2,
+                        new Sha("abcdef01"),
+                        "Commit 1",
+                        MIDNIGHT.plusSeconds(3600),
+                        List.of(job("package", "SUCCESS", 5000, 5240)))
+                .withAttemptStarted(MIDNIGHT.plusSeconds(4990));
         List<String> lines = drawn(List.of(held, rerun));
         int header = lines.indexWhere(line -> line.contains("commit   when"));
 
-        assertEquals("✓ abcdef0  13 Nov 02:00   6m53    2m48      +1m26  Commit 2", lines.get(header + 1));
-        assertEquals("✓ abcdef0  13 Nov 01:00   4m00              −1m26  Commit 1", lines.get(header + 2));
+        assertEquals("✓ abcdef0  13 Nov 02:00   6m53    2m48        +0s  Commit 2", lines.get(header + 1));
+        assertEquals("✓ abcdef0  13 Nov 01:00   4m10                     Commit 1", lines.get(header + 2));
+    }
+
+    /**
+     * Run {@code index} of Publish in its second attempt, which ran acceptance again two hours after the first: it
+     * kept package as it passed then, and its attempt started at {@code attemptStarted} seconds after midnight.
+     */
+    private static Build rerun(int index, long attemptStarted) {
+        long start = index * 3600L;
+        return new Build(
+                        "Publish",
+                        "push",
+                        index,
+                        2,
+                        new Sha("abcdef0" + index),
+                        "Commit " + index,
+                        MIDNIGHT.plusSeconds(start),
+                        List.of(
+                                job("package", "SUCCESS", start + 5, start + 60),
+                                job("acceptance (1/2)", "SUCCESS", start + 7200, start + 7300)))
+                .withAttemptStarted(MIDNIGHT.plusSeconds(attemptStarted));
+    }
+
+    @Test
+    void aReRunIsTimedFromItsAttemptAndLeftOutOfTheMedian() {
+        // Two first attempts of 4m00 and 5m00; the re-run took 1m50 from its attempt's start, not 2h from its run's.
+        List<String> lines = drawn(List.of(
+                rerun(2, 7200 + 7190), build("Publish", 1, "SUCCESS", 240), build("Publish", 0, "SUCCESS", 300)));
+        String summary = lines.get(1);
+        int header = lines.indexWhere(line -> line.contains("commit   when"));
+
+        assertTrue(summary.contains("passed 100%   median 4m30"), summary);
+        assertTrue(summary.endsWith("last 1m50"), summary);
+        assertTrue(
+                lines.exists(line -> line.endsWith("· the last build, 1m50, 13 Nov 02:00 · attempt 2")),
+                lines.mkString("\n"));
+        assertEquals("✓ abcdef0  13 Nov 02:00   1m50                     Commit 2", lines.get(header + 1));
+        assertEquals("✓ abcdef0  13 Nov 01:00   4m00      5s       −30s  Commit 1", lines.get(header + 2));
+    }
+
+    @Test
+    void aReRunWhoseAttemptsStartIsNotReadHasNoTimeYet() {
+        Build unread = new Build(
+                "Publish",
+                "push",
+                2,
+                2,
+                new Sha("abcdef02"),
+                "Commit 2",
+                MIDNIGHT.plusSeconds(7200),
+                List.of(job("package", "SUCCESS", 7205, 7260), job("acceptance (1/2)", "SUCCESS", 14400, 14500)));
+        List<String> lines = drawn(List.of(unread, build("Publish", 1, "SUCCESS", 240)));
+        int header = lines.indexWhere(line -> line.contains("commit   when"));
+
+        assertTrue(lines.get(header + 1).startsWith("✓ abcdef0  13 Nov 02:00      –"), lines.get(header + 1));
     }
 
     @Test

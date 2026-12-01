@@ -4,6 +4,7 @@ import io.vavr.Tuple;
 import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
+import java.time.Instant;
 import java.util.function.UnaryOperator;
 import net.vanfleteren.jazygit.core.gh.model.Build;
 import net.vanfleteren.jazygit.core.gh.model.DefaultBranchPage;
@@ -13,6 +14,7 @@ import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.features.github.builds.BuildPages;
 import net.vanfleteren.jazygit.features.github.builds.FileAt;
 import net.vanfleteren.jazygit.features.github.builds.Paging;
+import net.vanfleteren.jazygit.features.github.builds.RunAttempt;
 import net.vanfleteren.jazygit.features.github.builds.Workflow;
 import net.vanfleteren.jazygit.kernel.state.Cmd;
 import net.vanfleteren.jazygit.kernel.state.Freshness;
@@ -152,6 +154,8 @@ public final class BuildsScreenUpdate {
             case BuildsScreenMsg.InProgressFailed _ -> Next.of(model);
             case BuildsScreenMsg.FilesRead(var files) ->
                 ensured(Next.of(changed(model, screen -> screen.withRead(files))));
+            case BuildsScreenMsg.AttemptStartsRead(var starts) ->
+                Next.of(changed(model, screen -> screen.withStarted(starts)));
         };
     }
 
@@ -253,9 +257,20 @@ public final class BuildsScreenUpdate {
                         asked,
                         each -> each.withRead(
                                 HashMap.ofEntries(files.map(file -> Tuple.of(file, Option.<Workflow>none())))));
-        List<Cmd> cmds =
-                workflows.appendAll(onDefault).appendAll(filtered.cmds()).appendAll(files.map(ReadScreenFiles::new));
-        return Next.of(reading).and(notRunning(model, cmds));
+        // A re-run that is done shows its time once its attempt's start is read, once a session (ADR 222).
+        List<RunAttempt> attempts = screen(reading).unstarted();
+        Model starting = attempts.isEmpty()
+                ? reading
+                : changed(
+                        reading,
+                        each -> each.withStarted(
+                                HashMap.ofEntries(attempts.map(attempt -> Tuple.of(attempt, Option.<Instant>none())))));
+        List<Cmd> cmds = workflows
+                .appendAll(onDefault)
+                .appendAll(filtered.cmds())
+                .appendAll(files.map(ReadScreenFiles::new))
+                .appendAll(Option.when(!attempts.isEmpty(), () -> new ReadAttemptStarts(attempts)));
+        return Next.of(starting).and(notRunning(model, cmds));
     }
 
     /**
