@@ -59,6 +59,27 @@ class BuildsPanesTest {
     }
 
     @Test
+    void aReRunShowsItsAttemptsTimeButNotAgainstTheMedian() {
+        Build first = run(4, "SUCCESS", Option.of(new BranchName("feature")), Option.of(new PrNumber(7)));
+        Build rerun = new Build(
+                        first.workflow(),
+                        first.event(),
+                        first.runId(),
+                        2,
+                        first.sha(),
+                        first.title(),
+                        first.createdAt(),
+                        first.jobs(),
+                        first.file(),
+                        first.origin())
+                .withAttemptStarted(first.createdAt().plusSeconds(25));
+
+        assertEquals(
+                "✓  #7 feature pr 40s 10m",
+                text(RunRows.row(rerun, Option.of(Duration.ofSeconds(45)), HashSet.empty(), T)));
+    }
+
+    @Test
     void aRunOfTheDefaultBranchSaysItsBranch() {
         assertEquals("main", RunRows.ranFor(run(1, "SUCCESS", Option.of(new BranchName("main")), Option.none())));
     }

@@ -57,7 +57,10 @@ final class JobTrain {
         if (groups.isEmpty()) {
             return List.empty();
         }
-        Instant start = build.started();
+        // A re-run's line starts at the jobs it kept from the attempt before, so that they show too.
+        Instant start = build.rerun()
+                ? build.jobs().flatMap(Build.Job::startedAt).min().getOrElse(build.createdAt())
+                : build.createdAt();
         long whole = Math.max(
                 1, Duration.between(start, groups.map(Group::end).max().get()).toMillis());
         // The names follow the same rule as those of the jobs over the builds.
@@ -87,7 +90,7 @@ final class JobTrain {
                         new Numbers(
                                 // A re-run keeps the jobs of the attempt before that passed, with their times: a
                                 // wait after one of them would be the time between the attempts (ADR 133).
-                                build.attempt() == 1 ? waited(row._1(), groups, start) : Option.none(),
+                                !build.rerun() ? waited(row._1(), groups, start) : Option.none(),
                                 medians.get(row._1().name()),
                                 critical.contains(row._1().name())),
                         styles))

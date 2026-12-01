@@ -3,6 +3,7 @@ package net.vanfleteren.jazygit.core.gh.checks;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.*;
 import net.vanfleteren.jazygit.core.gh.process.GhError;
 import net.vanfleteren.jazygit.core.gh.process.GhFailure;
@@ -57,6 +58,12 @@ public interface Checks {
      * How many workflow runs are in progress, on any branch (ADR 212).
      */
     Either<GhError, Integer> runsInProgress();
+
+    /**
+     * When the attempt {@code attempt} of the workflow run {@code runId} started, which GraphQL does not say: a run
+     * keeps its first attempt's start (ADR 222). None when GitHub does not say.
+     */
+    Either<GhError, Option<Instant>> attemptStarted(long runId, int attempt);
 
     /**
      * The workflows of GitHub Actions of the repository (ADR 131).

@@ -4,6 +4,7 @@ import io.vavr.collection.HashMap;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.*;
 import net.vanfleteren.jazygit.core.gh.process.GhError;
 import net.vanfleteren.jazygit.core.gh.process.GhFailure;
@@ -72,6 +73,14 @@ public interface StubChecks extends Checks {
     @Override
     default Either<GhError, Integer> runsInProgress() {
         return Either.right(0);
+    }
+
+    /**
+     * When the attempt started: GitHub does not say.
+     */
+    @Override
+    default Either<GhError, Option<Instant>> attemptStarted(long runId, int attempt) {
+        return Either.right(Option.none());
     }
 
     /**
