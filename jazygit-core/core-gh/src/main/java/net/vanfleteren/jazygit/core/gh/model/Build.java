@@ -25,6 +25,8 @@ import net.vanfleteren.jazygit.core.repo.Sha;
  * @param file      the path of the file of its workflow, which says which job needs which (ADR 131); none when GitHub
  *                  does not say
  * @param origin    which workflow it is a run of, and the branch and pull request it ran for, as far as GitHub says
+ * @param attemptStarted of a re-run, when its attempt started, which only REST says (ADR 222); none while that is not
+ *                  read, and for a first attempt, which starts at {@code createdAt}
  */
 public record Build(
         String workflow,
@@ -36,7 +38,8 @@ public record Build(
         Instant createdAt,
         List<Job> jobs,
         Option<String> file,
-        Origin origin) {
+        Origin origin,
+        Option<Instant> attemptStarted) {
 
     private static final Set<String> FAILED_CONCLUSIONS =
             HashSet.of("FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED");
@@ -73,6 +76,49 @@ public record Build(
     }
 
     /**
+     * A build as GraphQL tells it: of a re-run, when its attempt started is not known yet.
+     */
+    public Build(
+            String workflow,
+            String event,
+            long runId,
+            int attempt,
+            Sha sha,
+            String title,
+            Instant createdAt,
+            List<Job> jobs,
+            Option<String> file,
+            Origin origin) {
+        this(workflow, event, runId, attempt, sha, title, createdAt, jobs, file, origin, Option.none());
+    }
+
+    /**
+     * This build, its attempt started at {@code started} (ADR 222).
+     */
+    public Build withAttemptStarted(Instant started) {
+        return new Build(
+                workflow, event, runId, attempt, sha, title, createdAt, jobs, file, origin, Option.of(started));
+    }
+
+    /**
+     * Whether it is a re-run: an attempt after the first, of all its jobs or of those that failed, keeping the others
+     * of the attempt before with their times, as {@link #partial()} tells (ADR 222).
+     */
+    public boolean rerun() {
+        return attempt > 1;
+    }
+
+    /**
+     * Whether it is a re-run of only some of its jobs: it kept a job of the attempt before, which started before its
+     * attempt did, so its time is not one of a whole build (ADR 222). A re-run of all its jobs is a whole build. Not
+     * known, and so not partial, while its attempt's start is not read: it has no time then either.
+     */
+    public boolean partial() {
+        return rerun()
+                && attemptStarted.exists(start -> jobs.flatMap(Job::startedAt).exists(job -> job.isBefore(start)));
+    }
+
+    /**
      * How it ended: running while it has no job yet, as when its concurrency group holds it back, or while one of its
      * jobs runs; else failed when one failed, timed out or could not start; else cancelled when one was; else passed.
      */
@@ -81,13 +127,11 @@ public record Build(
     }
 
     /**
-     * When it started: when its run was created, or of a re-run, when its first job started, as its run keeps the
-     * first attempt's start (ADR 32).
+     * When it started: when its run was created, or of a re-run, when its attempt did, once that is read; its run
+     * keeps the first attempt's start, and the jobs it kept from before keep theirs (ADR 222).
      */
-    public Instant started() {
-        return attempt == 1
-                ? createdAt
-                : jobs.flatMap(Job::startedAt).minBy(Comparator.naturalOrder()).getOrElse(createdAt);
+    public Option<Instant> started() {
+        return rerun() ? attemptStarted : Option.of(createdAt);
     }
 
     /**
@@ -95,21 +139,22 @@ public record Build(
      * keeps the first attempt's start, or before a job started (ADR 133).
      */
     public Option<Duration> queued() {
-        return Option.when(attempt == 1, () -> jobs.flatMap(Job::startedAt).minBy(Comparator.naturalOrder()))
+        return Option.when(!rerun(), () -> jobs.flatMap(Job::startedAt).minBy(Comparator.naturalOrder()))
                 .flatMap(first -> first)
                 .map(first -> Duration.between(createdAt, first))
                 .filter(waited -> !waited.isNegative());
     }
 
     /**
-     * How long it took, from its start to its last job's end; none while it runs.
+     * How long it took, from its start to its last job's end; none while it runs, and of a re-run, while when its
+     * attempt started is not read.
      */
     public Option<Duration> duration() {
         return Option.when(
                         outcome() != Outcome.RUNNING,
                         () -> jobs.flatMap(Job::completedAt).maxBy(Comparator.naturalOrder()))
                 .flatMap(end -> end)
-                .map(end -> Duration.between(started(), end))
+                .flatMap(end -> started().map(start -> Duration.between(start, end)))
                 .filter(took -> !took.isNegative());
     }
 

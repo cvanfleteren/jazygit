@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.*;
 import net.vanfleteren.jazygit.core.gh.process.GhError;
 import net.vanfleteren.jazygit.core.gh.process.GhFailure;
@@ -67,6 +68,11 @@ public final class CliChecks implements Checks {
     @Override
     public Either<GhError, Integer> runsInProgress() {
         return process.readJson(RunsInProgressQuery.COMMAND, RunsInProgressQuery.DECODER);
+    }
+
+    @Override
+    public Either<GhError, Option<Instant>> attemptStarted(long runId, int attempt) {
+        return process.readJson(AttemptStartQuery.command(runId, attempt), AttemptStartQuery.DECODER);
     }
 
     @Override

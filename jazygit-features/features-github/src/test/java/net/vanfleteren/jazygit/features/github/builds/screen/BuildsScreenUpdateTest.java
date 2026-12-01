@@ -5,13 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.vavr.collection.List;
+import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.time.Duration;
 import java.time.Instant;
+import net.vanfleteren.jazygit.core.gh.StubGitHub;
+import net.vanfleteren.jazygit.core.gh.checks.StubChecks;
 import net.vanfleteren.jazygit.core.gh.model.Build;
 import net.vanfleteren.jazygit.core.gh.model.BuildsPage;
 import net.vanfleteren.jazygit.core.gh.model.DefaultBranchPage;
 import net.vanfleteren.jazygit.core.gh.model.RepoWorkflow;
 import net.vanfleteren.jazygit.core.gh.model.WorkflowRunsPage;
+import net.vanfleteren.jazygit.core.gh.process.GhError;
+import net.vanfleteren.jazygit.core.git.StubGit;
 import net.vanfleteren.jazygit.core.git.model.Fixtures;
 import net.vanfleteren.jazygit.core.repo.Branch;
 import net.vanfleteren.jazygit.core.repo.BranchName;
@@ -20,10 +26,14 @@ import net.vanfleteren.jazygit.core.repo.PrNumber;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.core.repo.Upstream;
+import net.vanfleteren.jazygit.features.github.GitHubServices;
 import net.vanfleteren.jazygit.features.github.PullRequestFixtures;
+import net.vanfleteren.jazygit.features.github.builds.RunAttempt;
 import net.vanfleteren.jazygit.kernel.state.Cmd;
+import net.vanfleteren.jazygit.kernel.state.Env;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
 import net.vanfleteren.jazygit.kernel.state.Model;
+import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
 import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
@@ -376,6 +386,169 @@ class BuildsScreenUpdateTest {
                 List.of(new Build.Job("verify", "", Option.of(done.createdAt().plusSeconds(5)), Option.none())),
                 done.file(),
                 done.origin());
+    }
+
+    /**
+     * {@code first} in its second attempt: it kept the job that passed in the first, lint, and ran verify again an
+     * hour later.
+     */
+    private static Build again(Build first) {
+        Instant start = first.createdAt();
+        return new Build(
+                first.workflow(),
+                first.event(),
+                first.runId(),
+                2,
+                first.sha(),
+                first.title(),
+                start,
+                List.of(
+                        new Build.Job(
+                                "lint", "SUCCESS", Option.of(start.plusSeconds(5)), Option.of(start.plusSeconds(50))),
+                        new Build.Job(
+                                "verify",
+                                "SUCCESS",
+                                Option.of(start.plusSeconds(3605)),
+                                Option.of(start.plusSeconds(3700)))),
+                first.file(),
+                first.origin());
+    }
+
+    /**
+     * Run {@code id} of Build on feature in its second attempt, as {@link #again} has it.
+     */
+    private static Build rerun(long id) {
+        return again(run("Build", id, "SUCCESS", FEATURE));
+    }
+
+    private static BuildsScreenMsg runsRead(boolean refresh, List<Build> runs) {
+        return new BuildsScreenMsg.RunsRead(
+                "W_build", Option.none(), refresh, Option.of(new WorkflowRunsPage(runs, runs.size(), Option.none())));
+    }
+
+    private static boolean readsAStart(Next next) {
+        return next.cmds().exists(cmd -> cmd instanceof ReadAttemptStart);
+    }
+
+    @Test
+    void aReRunThatIsDoneHasItsAttemptsStartReadOncePerSession() {
+        Next read = Update.update(read(model()).model(), runsRead(false, List.of(rerun(10))));
+        Next again = Update.update(read.model(), runsRead(true, List.of(rerun(10))));
+
+        assertTrue(
+                read.cmds().contains(new ReadAttemptStart(new RunAttempt(10, 2))),
+                read.cmds().mkString("\n"));
+        // Until it is read, the re-run has no time: its run's start is the first attempt's.
+        assertEquals(
+                Option.none(), screen(read).filtered().toOption().get().head().duration());
+        assertFalse(readsAStart(again), again.cmds().mkString("\n"));
+    }
+
+    @Test
+    void eachReRunHasItsStartReadOnItsOwnSoItsTimeShowsAsItComes() {
+        Next read = Update.update(read(model()).model(), runsRead(false, List.of(rerun(10), rerun(12))));
+        Instant attempt = T.minusSeconds(600).plusSeconds(3600);
+        Next one = Update.update(
+                read.model(), new BuildsScreenMsg.AttemptStartRead(new RunAttempt(10, 2), Option.of(attempt)));
+
+        assertTrue(
+                read.cmds()
+                        .containsAll(List.of(
+                                new ReadAttemptStart(new RunAttempt(10, 2)),
+                                new ReadAttemptStart(new RunAttempt(12, 2)))),
+                read.cmds().mkString("\n"));
+        assertEquals(
+                List.of(Option.of(Duration.ofSeconds(100)), Option.<Duration>none()),
+                screen(one).filtered().toOption().get().map(Build::duration));
+    }
+
+    @Test
+    void aReRunTakesTheTimeFromItsAttemptsStart() {
+        Model read = Update.update(read(model()).model(), runsRead(false, List.of(rerun(10))))
+                .model();
+        Instant attempt = T.minusSeconds(600).plusSeconds(3600);
+        Next started =
+                Update.update(read, new BuildsScreenMsg.AttemptStartRead(new RunAttempt(10, 2), Option.of(attempt)));
+
+        assertEquals(
+                Option.of(Duration.ofSeconds(100)),
+                screen(started).filtered().toOption().get().head().duration());
+    }
+
+    @Test
+    void aStartThatCouldNotBeReadLeavesNoTimeAndIsNotReadAgain() {
+        RunAttempt attempt = new RunAttempt(10, 2);
+        Model read = Update.update(read(model()).model(), runsRead(false, List.of(rerun(10))))
+                .model();
+        Msg failed = new ReadAttemptStart(attempt).failed(TestModels.refused("rate limit"));
+        Next answered = Update.update(read, failed);
+        Next again = Update.update(answered.model(), runsRead(true, List.of(rerun(10))));
+
+        assertEquals(new BuildsScreenMsg.AttemptStartRead(attempt, Option.none()), failed);
+        assertEquals(
+                Option.none(),
+                screen(answered).filtered().toOption().get().head().duration());
+        assertFalse(readsAStart(again), again.cmds().mkString("\n"));
+    }
+
+    @Test
+    void anErrorFromGitHubReadsAsNoStart() {
+        Env env = new Env(StubGit.of()).with(GitHubServices.GH, StubGitHub.of().withChecks(new StubChecks() {
+            @Override
+            public Either<GhError, Option<Instant>> attemptStarted(long runId, int attempt) {
+                return Either.left(new GhError.TimedOut("api"));
+            }
+        }));
+        RunAttempt attempt = new RunAttempt(10, 2);
+
+        assertEquals(
+                new BuildsScreenMsg.AttemptStartRead(attempt, Option.none()), new ReadAttemptStart(attempt).run(env));
+    }
+
+    @Test
+    void theLastBuildOnTheDefaultBranchHasItsStartReadTooForTheWorkflowsPane() {
+        // Build's last run on the default branch is a re-run: the workflows pane shows its time.
+        Build last = again(run("Build", 2, "FAILURE", MAIN));
+        Model shown = Update.update(shown(model()).model(), new BuildsScreenMsg.WorkflowsRead(List.of(PUBLISH, BUILD)))
+                .model();
+        Next read = Update.update(
+                shown,
+                new BuildsScreenMsg.DefaultRead(
+                        Option.none(),
+                        false,
+                        Option.of(new DefaultBranchPage(
+                                MAIN, new BuildsPage(List.of(ON_MAIN.head(), last), 2, Option.none())))));
+        Next started = Update.update(
+                read.model(),
+                new BuildsScreenMsg.AttemptStartRead(
+                        new RunAttempt(2, 2), Option.of(last.createdAt().plusSeconds(3600))));
+
+        assertTrue(
+                read.cmds().contains(new ReadAttemptStart(new RunAttempt(2, 2))),
+                read.cmds().mkString("\n"));
+        assertEquals(
+                Option.of(Duration.ofSeconds(100)),
+                screen(started).lastOnDefault("Build").flatMap(Build::duration));
+    }
+
+    @Test
+    void aRunningReRunOrAFirstAttemptHasNothingRead() {
+        Build running = running(11, FEATURE);
+        Build runningAgain = new Build(
+                running.workflow(),
+                running.event(),
+                running.runId(),
+                2,
+                running.sha(),
+                running.title(),
+                running.createdAt(),
+                running.jobs(),
+                running.file(),
+                running.origin());
+        Next read = Update.update(
+                read(model()).model(), runsRead(false, List.of(run("Build", 10, "SUCCESS", FEATURE), runningAgain)));
+
+        assertFalse(readsAStart(read), read.cmds().mkString("\n"));
     }
 
     @Test
