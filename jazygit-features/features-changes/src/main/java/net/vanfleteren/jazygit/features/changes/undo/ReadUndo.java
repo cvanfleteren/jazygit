@@ -49,12 +49,14 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     private Either<GitError, Planning> planned(History history, Settled settled) {
         return read(history, List.empty(), settled).flatMap(planning -> switch (planning) {
             case Planning.Asks(ReflogEntry finish, BranchName branch) ->
-                history.reflog(branch, UndoPlanning.BRANCH_ENTRIES)
-                        .flatMap(entries -> planned(
-                                history,
-                                UndoPlanning.changed(finish, entries)
-                                        ? settled.moved(finish.place())
-                                        : settled.unchanged(finish.place())));
+                history.reflog(branch, UndoPlanning.BRANCH_ENTRIES).flatMap(entries -> switch (UndoPlanning.effect(
+                        finish, entries)) {
+                    case MOVED -> planned(history, settled.moved(finish.place()));
+                    case UNCHANGED -> planned(history, settled.unchanged(finish.place()));
+                    case UNKNOWN ->
+                        Either.<GitError, Planning>right(
+                                new Planning.Refused(new UndoRefusal.RebaseStartUnknown(branch.value())));
+                });
             default -> onItsBranch(history, planning);
         });
     }

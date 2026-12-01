@@ -1,8 +1,6 @@
 package net.vanfleteren.jazygit.features.changes.undo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
@@ -19,6 +17,7 @@ import net.vanfleteren.jazygit.core.repo.ReflogEntry.CommitKind;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.changes.undo.UndoPlan.Way;
 import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Planning;
+import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.RebaseEffect;
 import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Settled;
 import org.junit.jupiter.api.Test;
 
@@ -300,7 +299,9 @@ class UndoPlanningTest {
                 commit("Before").at(4));
 
         assertEquals(new Planning.Asks(finish, new BranchName("feature")), UndoPlanning.plan(entries, true, BRANCHES));
-        assertFalse(UndoPlanning.changed(finish, List.of(commit("Fix").at(0, sha(3)))));
+        assertEquals(
+                RebaseEffect.UNCHANGED,
+                UndoPlanning.effect(finish, List.of(commit("Fix").at(0, sha(3)))));
         assertEquals(
                 new HeadMove.Reset(sha(4), ResetMode.SOFT),
                 move(UndoPlanning.plan(entries, true, BRANCHES, Settled.NONE.unchanged(0))));
@@ -323,6 +324,26 @@ class UndoPlanningTest {
         assertEquals(
                 new HeadMove.Reset(sha(6), ResetMode.SOFT),
                 move(UndoPlanning.plan(entries, true, BRANCHES, Settled.NONE.unchanged(1))));
+    }
+
+    @Test
+    void whetherARebaseMovedItsBranchIsUnknownWhenTheBranchsReflogDoesNotReachBackToIt() {
+        ReflogEntry finish = noOpFinish().at(3, sha(3));
+
+        // Expired, or turned off.
+        assertEquals(RebaseEffect.UNKNOWN, UndoPlanning.effect(finish, List.empty()));
+        // All newer than the rebase: its (finish) may be among the entries not read.
+        assertEquals(
+                RebaseEffect.UNKNOWN,
+                UndoPlanning.effect(
+                        finish,
+                        List.of(commit("Later").at(0, sha(8)), commit("Later").at(1, sha(7)))));
+        // One as old as the rebase, as when git ran in the same second: the reflog reaches back to it.
+        assertEquals(
+                RebaseEffect.UNCHANGED,
+                UndoPlanning.effect(
+                        finish,
+                        List.of(commit("Later").at(0, sha(8)), commit("Fix").at(3, sha(3)))));
     }
 
     @Test
@@ -358,7 +379,7 @@ class UndoPlanningTest {
         ReflogEntry featureBefore = entry("branch: Created from main", new Action.Other("branch: Created from main"))
                 .at(1, sha(9));
 
-        assertTrue(UndoPlanning.changed(entries.head(), List.of(branchFinish, featureBefore)));
+        assertEquals(RebaseEffect.MOVED, UndoPlanning.effect(entries.head(), List.of(branchFinish, featureBefore)));
         UndoPlan plan = planned(UndoPlanning.plan(entries, true, BRANCHES, Settled.NONE.moved(0)));
         assertEquals(0, plan.undone().place());
         UndoPlan corrected = planned(UndoPlanning.onBranch(plan, List.of(branchFinish, featureBefore)));

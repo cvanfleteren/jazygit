@@ -69,10 +69,17 @@ public final class UndoPlanning {
     /**
      * Whether the rebase whose {@code (finish)} in the reflog of HEAD is {@code finish} moved its branch, as
      * {@code branchEntries}, the newest {@link #BRANCH_ENTRIES} of the branch's own reflog, say: git writes a
-     * {@code (finish)} there, at the same commit and time, only when the branch moved.
+     * {@code (finish)} there, at the same commit and time, only when the branch moved. Without one, the rebase changed
+     * nothing only when the entries reach back to it, one being no newer than it; otherwise its {@code (finish)} may be
+     * among those not read, or expired, and what it did is not known (ADR 221).
      */
-    public static boolean changed(ReflogEntry finish, Seq<ReflogEntry> branchEntries) {
-        return finishIn(finish, branchEntries) >= 0;
+    public static RebaseEffect effect(ReflogEntry finish, Seq<ReflogEntry> branchEntries) {
+        if (finishIn(finish, branchEntries) >= 0) {
+            return RebaseEffect.MOVED;
+        }
+        return branchEntries.exists(entry -> !entry.time().isAfter(finish.time()))
+                ? RebaseEffect.UNCHANGED
+                : RebaseEffect.UNKNOWN;
     }
 
     /**
@@ -84,7 +91,7 @@ public final class UndoPlanning {
      * where it rebases onto straight away.
      *
      * <p>Without that {@code (finish)}, where the branch was is not known, and nothing is undone (ADR 220). A rebase
-     * that changed nothing writes none, but the walk passes over one before it gets here (see {@link #changed}).
+     * that changed nothing writes none, but the walk passes over one before it gets here (see {@link #effect}).
      */
     public static Planning onBranch(UndoPlan plan, Seq<ReflogEntry> branchEntries) {
         ReflogEntry undone = plan.undone();
@@ -300,7 +307,7 @@ public final class UndoPlanning {
 
         /**
          * Whether the rebase whose {@code (finish)} is {@code finish}, which ended where HEAD was before it, changed
-         * anything is to be read from the reflog of {@code branch} first (see {@link #changed}).
+         * anything is to be read from the reflog of {@code branch} first (see {@link #effect}).
          */
         record Asks(ReflogEntry finish, BranchName branch) implements Planning {}
     }
@@ -310,6 +317,24 @@ public final class UndoPlanning {
      * branches there are, and what is known of the rebases that ended where HEAD was.
      */
     private record Walk(IndexedSeq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Settled settled) {}
+
+    /**
+     * What a rebase that ended where HEAD was before it did to its branch, as the branch's reflog says.
+     */
+    public enum RebaseEffect {
+        /**
+         * It moved the branch, as a fast-forward run from another branch does.
+         */
+        MOVED,
+        /**
+         * It changed nothing, as a {@code rebase -i} saved as it is.
+         */
+        UNCHANGED,
+        /**
+         * The branch's reflog does not reach back to it.
+         */
+        UNKNOWN
+    }
 
     /**
      * What is known of the rebases that ended where HEAD was before them, by the places of their {@code (finish)} in
