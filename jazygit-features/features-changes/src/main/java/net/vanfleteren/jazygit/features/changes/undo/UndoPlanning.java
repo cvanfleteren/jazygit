@@ -47,16 +47,15 @@ public final class UndoPlanning {
      * @param complete whether {@code entries} are all the reflog has: when they are not, reading more may tell
      */
     public static Planning plan(Seq<ReflogEntry> entries, boolean complete, Set<BranchName> branches) {
-        return plan(entries, complete, branches, HashSet.empty());
+        return plan(entries, complete, branches, Settled.NONE);
     }
 
     /**
-     * What undo is to do, as {@link #plan(Seq, boolean, Set)} says, passing over the rebases whose newest entries are
-     * at {@code passedOver}.
+     * What undo is to do, as {@link #plan(Seq, boolean, Set)} says, knowing of the rebases in {@code settled} whether
+     * they changed anything.
      */
-    public static Planning plan(
-            Seq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Set<Integer> passedOver) {
-        return walk(new Walk(entries.toVector(), complete, branches, passedOver), 0, 0);
+    public static Planning plan(Seq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Settled settled) {
+        return walk(new Walk(entries.toVector(), complete, branches, settled), 0, 0);
     }
 
     /**
@@ -64,10 +63,16 @@ public final class UndoPlanning {
      * refs/heads/feature}. None when it undoes no rebase, or one of a detached HEAD.
      */
     public static Option<BranchName> rebased(UndoPlan plan) {
-        return finished(plan.undone().action())
-                .map(RETURNED::matcher)
-                .filter(Matcher::matches)
-                .flatMap(matcher -> BranchName.parse(matcher.group(1)));
+        return returnedTo(plan.undone());
+    }
+
+    /**
+     * Whether the rebase whose {@code (finish)} in the reflog of HEAD is {@code finish} moved its branch, as
+     * {@code branchEntries}, the newest {@link #BRANCH_ENTRIES} of the branch's own reflog, say: git writes a
+     * {@code (finish)} there, at the same commit and time, only when the branch moved.
+     */
+    public static boolean changed(ReflogEntry finish, Seq<ReflogEntry> branchEntries) {
+        return finishIn(finish, branchEntries) >= 0;
     }
 
     /**
@@ -78,24 +83,38 @@ public final class UndoPlanning {
      * branch was when the rebase was run from another branch, as {@code git rebase main feature} does: it checks out
      * where it rebases onto straight away.
      *
-     * <p>Without that {@code (finish)}, the rebase moved no branch. When it also ended at the commit HEAD was at before
-     * it, as a {@code rebase -i} saved as it is does, it changed nothing, and undo is to pass over it. Otherwise where
-     * the branch was is not known, and nothing is undone (ADR 220). HEAD's reflog alone cannot tell a rebase that
-     * changed nothing from one run from another branch that ended at that branch's commit, as a fast-forward does.
+     * <p>Without that {@code (finish)}, where the branch was is not known, and nothing is undone (ADR 220). A rebase
+     * that changed nothing writes none, but the walk passes over one before it gets here (see {@link #changed}).
      */
     public static Planning onBranch(UndoPlan plan, Seq<ReflogEntry> branchEntries) {
         ReflogEntry undone = plan.undone();
-        int finish = branchEntries.indexWhere(entry -> entry.sha().equals(undone.sha())
-                && entry.time().equals(undone.time())
-                && finished(entry.action()).isDefined());
+        int finish = finishIn(undone, branchEntries);
         if (finish >= 0 && finish + 1 < branchEntries.size()) {
             ReflogEntry before = branchEntries.get(finish + 1);
             return new Planning.Planned(new UndoPlan(plan.top(), undone, before, reset(before, ResetMode.KEEP)));
         }
-        return finish < 0 && plan.before().sha().equals(undone.sha())
-                ? new Planning.PassedOver(undone.place())
-                : new Planning.Refused(new UndoRefusal.RebaseStartUnknown(
-                        rebased(plan).map(BranchName::value).getOrElse("")));
+        return new Planning.Refused(new UndoRefusal.RebaseStartUnknown(
+                rebased(plan).map(BranchName::value).getOrElse("")));
+    }
+
+    /**
+     * Where in {@code branchEntries} the {@code (finish)} of the rebase whose {@code (finish)} in the reflog of HEAD is
+     * {@code finish} is: the entry at the same commit and time that finishes a rebase; -1 when there is none.
+     */
+    private static int finishIn(ReflogEntry finish, Seq<ReflogEntry> branchEntries) {
+        return branchEntries.indexWhere(entry -> entry.sha().equals(finish.sha())
+                && entry.time().equals(finish.time())
+                && finished(entry.action()).isDefined());
+    }
+
+    /**
+     * The branch the rebase whose {@code (finish)} is {@code entry} returned to: {@code returning to refs/heads/x}.
+     */
+    private static Option<BranchName> returnedTo(ReflogEntry entry) {
+        return finished(entry.action())
+                .map(RETURNED::matcher)
+                .filter(Matcher::matches)
+                .flatMap(matcher -> BranchName.parse(matcher.group(1)));
     }
 
     /**
@@ -122,9 +141,15 @@ public final class UndoPlanning {
             return walk(walk, at + 1, skip + 1);
         }
         return switch (span(entries, at)) {
-            case Span.Ends(int end, boolean aborted)
-            when aborted || stayed(entries, at, end) || walk.passedOver().contains(entry.place()) ->
-                walk(walk, end, skip);
+            case Span.Ends(int end, boolean aborted) when aborted || stayed(entries, at, end) -> walk(walk, end, skip);
+            case Span.Ends(int end, boolean _)
+            when uncertain(entries, at, end) && !walk.settled().moved().contains(entry.place()) ->
+                walk.settled().unchanged().contains(entry.place())
+                        ? walk(walk, end, skip)
+                        : returnedTo(entry)
+                                .<Planning>map(branch -> new Planning.Asks(entry, branch))
+                                // A detached HEAD is all a rebase of it moves.
+                                .getOrElse(() -> walk(walk, end, skip));
             case Span.Ends(int end, boolean _) when skip > 0 -> walk(walk, end, skip - 1);
             case Span.Ends(int end, boolean _) -> planned(walk, entry, end);
             case Span.Unfinished _ -> new Planning.Refused(new UndoRefusal.Unfinished());
@@ -139,7 +164,7 @@ public final class UndoPlanning {
      * Whether the operation from the entry {@code at} to {@code end} left HEAD where it was: a reset to the commit HEAD
      * was at, as {@code git stash} and {@code reset --hard} write, or a checkout of the branch checked out. A checkout
      * of another branch at the same commit did change something. Whether a rebase changed nothing only its branch's
-     * reflog tells (see {@link #onBranch}).
+     * reflog tells (see {@link #uncertain}).
      */
     private static boolean stayed(IndexedSeq<ReflogEntry> entries, int at, int end) {
         ReflogEntry entry = entries.get(at);
@@ -149,6 +174,18 @@ public final class UndoPlanning {
             case Action.Checkout(String from, String to) -> from.equals(to);
             default -> false;
         };
+    }
+
+    /**
+     * Whether the operation from the entry {@code at} to {@code end} is a rebase that ended at the commit HEAD was at
+     * before it. It changed nothing when run on its branch, as a {@code rebase -i} saved as it is; but run from another
+     * branch, as a fast-forward, it moved its own. Only its branch's reflog tells which (ADR 220).
+     */
+    private static boolean uncertain(IndexedSeq<ReflogEntry> entries, int at, int end) {
+        ReflogEntry entry = entries.get(at);
+        return finished(entry.action()).isDefined()
+                && end < entries.size()
+                && entries.get(end).sha().equals(entry.sha());
     }
 
     /**
@@ -262,17 +299,43 @@ public final class UndoPlanning {
         record NeedsMore() implements Planning {}
 
         /**
-         * The rebase whose newest entry is at {@code place} changed nothing: undo is to pass over it.
+         * Whether the rebase whose {@code (finish)} is {@code finish}, which ended where HEAD was before it, changed
+         * anything is to be read from the reflog of {@code branch} first (see {@link #changed}).
          */
-        record PassedOver(int place) implements Planning {}
+        record Asks(ReflogEntry finish, BranchName branch) implements Planning {}
     }
 
     /**
      * What a walk over the reflog goes by: its {@code entries}, newest first, whether they are all it has, the local
-     * branches there are, and the places of the rebases to pass over.
+     * branches there are, and what is known of the rebases that ended where HEAD was.
      */
-    private record Walk(
-            IndexedSeq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Set<Integer> passedOver) {}
+    private record Walk(IndexedSeq<ReflogEntry> entries, boolean complete, Set<BranchName> branches, Settled settled) {}
+
+    /**
+     * What is known of the rebases that ended where HEAD was before them, by the places of their {@code (finish)} in
+     * the reflog of HEAD: those that changed nothing, which undo passes over, and those that moved their branch.
+     */
+    public record Settled(Set<Integer> unchanged, Set<Integer> moved) {
+
+        /**
+         * Nothing known yet.
+         */
+        public static final Settled NONE = new Settled(HashSet.empty(), HashSet.empty());
+
+        /**
+         * This, knowing that the rebase at {@code place} changed nothing.
+         */
+        public Settled unchanged(int place) {
+            return new Settled(unchanged.add(place), moved);
+        }
+
+        /**
+         * This, knowing that the rebase at {@code place} moved its branch.
+         */
+        public Settled moved(int place) {
+            return new Settled(unchanged, moved.add(place));
+        }
+    }
 
     /**
      * Where an operation ends in the reflog.

@@ -21,8 +21,9 @@ commits put on X by other means, such as another worktree, are taken off with th
   moved, and its reflog has the `(finish)`.
 - **Without a `(finish)` in X's reflog matching the rebase's commit and time**, the rebase moved no branch. When it
   also ended at the commit HEAD was at before it, it changed nothing: undo passes over it, without using up a step of
-  the walk back, and reads what to undo again. Otherwise undo refuses: "Undo cannot find where X was before the
-  rebase". It no longer falls back to HEAD's entry before the rebase.
+  the walk back. The walk asks X's reflog about each such rebase it meets, the one it would undo and those an undo on
+  top passes over alike, and plans again with the answer. Otherwise undo refuses: "Undo cannot find where X was
+  before the rebase". It no longer falls back to HEAD's entry before the rebase.
 - **Commits above the `(finish)` in X's reflog are taken off with the rebase**, which the dialog lists before Enter.
 
 ## Consequences
