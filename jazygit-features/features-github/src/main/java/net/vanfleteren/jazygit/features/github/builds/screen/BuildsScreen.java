@@ -352,13 +352,13 @@ public record BuildsScreen(
     }
 
     /**
-     * How long the runs of the workflow highlighted that passed in their first attempt took on every branch, once they
+     * How long the runs of the workflow highlighted that passed took on every branch, but partial re-runs, once they
      * are read (ADR 222).
      */
     private Option<RunsDrawn.Baseline> baseline() {
         return shown().flatMap(workflow -> runs.get(workflow.id()))
                 .flatMap(read -> read.builds().toOption())
-                .map(read -> read.filter(build -> build.outcome() == Build.Outcome.PASSED && !build.rerun())
+                .map(read -> read.filter(build -> build.outcome() == Build.Outcome.PASSED && !build.partial())
                         .flatMap(Build::duration))
                 .flatMap(passed ->
                         RunsDrawn.median(passed).map(middle -> new RunsDrawn.Baseline(middle, passed.size())));

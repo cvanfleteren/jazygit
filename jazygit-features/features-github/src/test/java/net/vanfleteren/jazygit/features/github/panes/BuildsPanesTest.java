@@ -80,6 +80,28 @@ class BuildsPanesTest {
     }
 
     @Test
+    void aReRunOfAllItsJobsIsHeldAgainstTheMedian() {
+        Build first = run(4, "SUCCESS", Option.of(new BranchName("feature")), Option.of(new PrNumber(7)));
+        // Its one job started after the attempt did: nothing was kept from the attempt before.
+        Build all = new Build(
+                        first.workflow(),
+                        first.event(),
+                        first.runId(),
+                        2,
+                        first.sha(),
+                        first.title(),
+                        first.createdAt(),
+                        first.jobs(),
+                        first.file(),
+                        first.origin())
+                .withAttemptStarted(first.createdAt());
+
+        assertEquals(
+                "✓  #7 feature pr 1m05 +20s 10m",
+                text(RunRows.row(all, Option.of(Duration.ofSeconds(45)), HashSet.empty(), T)));
+    }
+
+    @Test
     void aRunOfTheDefaultBranchSaysItsBranch() {
         assertEquals("main", RunRows.ranFor(run(1, "SUCCESS", Option.of(new BranchName("main")), Option.none())));
     }

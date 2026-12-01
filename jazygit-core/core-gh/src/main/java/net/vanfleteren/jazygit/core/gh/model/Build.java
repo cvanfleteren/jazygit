@@ -101,11 +101,21 @@ public record Build(
     }
 
     /**
-     * Whether it is a re-run: an attempt after the first, which runs only some of its jobs again and keeps those of
-     * the attempt before that passed, with their times (ADR 222).
+     * Whether it is a re-run: an attempt after the first, of all its jobs or of those that failed, keeping the others
+     * of the attempt before with their times, as {@link #partial()} tells (ADR 222).
      */
     public boolean rerun() {
         return attempt > 1;
+    }
+
+    /**
+     * Whether it is a re-run of only some of its jobs: it kept a job of the attempt before, which started before its
+     * attempt did, so its time is not one of a whole build (ADR 222). A re-run of all its jobs is a whole build. Not
+     * known, and so not partial, while its attempt's start is not read: it has no time then either.
+     */
+    public boolean partial() {
+        return rerun()
+                && attemptStarted.exists(start -> jobs.flatMap(Job::startedAt).exists(job -> job.isBefore(start)));
     }
 
     /**

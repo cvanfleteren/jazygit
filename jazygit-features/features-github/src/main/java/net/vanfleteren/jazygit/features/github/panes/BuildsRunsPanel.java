@@ -81,7 +81,7 @@ public final class BuildsRunsPanel implements LeftPane {
         RunsDrawn drawn = screen.drawn(model);
         Option<java.time.Duration> median = RunsDrawn.median(screen.filtered()
                 .getOrElse(List.empty())
-                .filter(build -> build.outcome() == Build.Outcome.PASSED && !build.rerun())
+                .filter(build -> build.outcome() == Build.Outcome.PASSED && !build.partial())
                 .flatMap(Build::duration));
         list.whenEmpty(empty(model, screen, workflow));
         Panel panel = list.render(

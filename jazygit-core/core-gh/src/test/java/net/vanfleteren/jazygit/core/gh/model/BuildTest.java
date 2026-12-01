@@ -95,6 +95,29 @@ class BuildTest {
     }
 
     @Test
+    void aReRunThatKeptAJobFromTheAttemptBeforeIsPartial() {
+        Build kept = build(2, job("SUCCESS", 5, 60), job("SUCCESS", 3650, 3700))
+                .withAttemptStarted(CREATED.plusSeconds(3600));
+
+        assertEquals(true, kept.partial());
+    }
+
+    @Test
+    void aReRunOfAllItsJobsIsNoPartialOne() {
+        // "Re-run all jobs": every job started after its attempt did, so it is a whole build.
+        Build all = build(2, job("SUCCESS", 3610, 3660), job("SUCCESS", 3650, 3700))
+                .withAttemptStarted(CREATED.plusSeconds(3600));
+
+        assertEquals(false, all.partial());
+        assertEquals(Option.of(Duration.ofSeconds(100)), all.duration());
+    }
+
+    @Test
+    void aFirstAttemptIsNoPartialReRun() {
+        assertEquals(false, build(1, job("SUCCESS", 5, 60)).partial());
+    }
+
+    @Test
     void onlyAnAttemptAfterTheFirstIsAReRun() {
         assertEquals(List.of(false, true), List.of(build(1), build(2)).map(Build::rerun));
     }

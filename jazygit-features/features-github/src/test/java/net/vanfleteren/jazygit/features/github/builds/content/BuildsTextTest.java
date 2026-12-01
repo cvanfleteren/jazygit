@@ -240,7 +240,7 @@ class BuildsTextTest {
     @Test
     void howLongABuildWaitedForItsFirstJobIsListedButNotOfARerun() {
         // The newest waited 2m48 for its first job, as when another run of its workflow held it back; the one
-        // before is a re-run, whose run keeps when its first attempt started.
+        // before re-ran acceptance and kept package from its first attempt, whose start its run keeps.
         Build held = new Build(
                 "Publish",
                 "push",
@@ -258,7 +258,7 @@ class BuildsTextTest {
                         new Sha("abcdef01"),
                         "Commit 1",
                         MIDNIGHT.plusSeconds(3600),
-                        List.of(job("package", "SUCCESS", 5000, 5240)))
+                        List.of(job("package", "SUCCESS", 3605, 3660), job("acceptance (1/2)", "SUCCESS", 5000, 5240)))
                 .withAttemptStarted(MIDNIGHT.plusSeconds(4990));
         List<String> lines = drawn(List.of(held, rerun));
         int header = lines.indexWhere(line -> line.contains("commit   when"));
@@ -302,6 +302,34 @@ class BuildsTextTest {
                 lines.mkString("\n"));
         assertEquals("✓ abcdef0  13 Nov 02:00   1m50                     Commit 2", lines.get(header + 1));
         assertEquals("✓ abcdef0  13 Nov 01:00   4m00      5s       −30s  Commit 1", lines.get(header + 2));
+    }
+
+    @Test
+    void aReRunOfAllItsJobsIsAWholeBuildAndCountsInTheMedian() {
+        // "Re-run all jobs": both jobs ran again in the attempt, which took 3m00.
+        long start = 2 * 3600L;
+        Build all = new Build(
+                        "Publish",
+                        "push",
+                        2,
+                        2,
+                        new Sha("abcdef02"),
+                        "Commit 2",
+                        MIDNIGHT.plusSeconds(start),
+                        List.of(
+                                job("package", "SUCCESS", start + 7205, start + 7260),
+                                job("acceptance (1/2)", "SUCCESS", start + 7260, start + 7380)))
+                .withAttemptStarted(MIDNIGHT.plusSeconds(start + 7200));
+        List<String> lines =
+                drawn(List.of(all, build("Publish", 1, "SUCCESS", 240), build("Publish", 0, "SUCCESS", 300)));
+        String summary = lines.get(1);
+        int header = lines.indexWhere(line -> line.contains("commit   when"));
+
+        assertTrue(summary.contains("median 4m00"), summary);
+        assertTrue(summary.endsWith("last 3m00 −1m00"), summary);
+        assertTrue(
+                lines.get(header + 1).contains("3m00") && lines.get(header + 1).contains("−1m00"),
+                lines.get(header + 1));
     }
 
     @Test

@@ -203,10 +203,10 @@ final class BuildsText {
     }
 
     /**
-     * How long the builds that passed took, in their first attempt: a re-run runs only what failed (ADR 222).
+     * How long the builds that passed took, but a partial re-run, which ran only what failed (ADR 222).
      */
     private static List<Duration> passed(List<Build> builds) {
-        return builds.filter(build -> build.outcome() == Outcome.PASSED && !build.rerun())
+        return builds.filter(build -> build.outcome() == Outcome.PASSED && !build.partial())
                 .flatMap(Build::duration);
     }
 
@@ -236,11 +236,11 @@ final class BuildsText {
     }
 
     /**
-     * How much longer than {@code median} {@code build} took, when it passed in its first attempt (ADR 222).
+     * How much longer than {@code median} {@code build} took, when it passed and is no partial re-run (ADR 222).
      */
     private static Option<Duration> difference(Build build, Option<Duration> median) {
         return build.duration()
-                .filter(done -> build.outcome() == Outcome.PASSED && !build.rerun())
+                .filter(done -> build.outcome() == Outcome.PASSED && !build.partial())
                 .flatMap(done -> median.map(done::minus));
     }
 
@@ -440,7 +440,7 @@ final class BuildsText {
                     .appendAll(last.flatMap(build -> build.duration()
                                     .map(took -> List.of(
                                             dim("   " + Messages.get("github.builds.last", duration(took))),
-                                            median.filter(middle -> !build.rerun())
+                                            median.filter(middle -> !build.partial())
                                                     .map(middle -> took.minus(middle))
                                                     .map(difference ->
                                                             span(" " + signed(difference), trend(difference, STEADY)))
