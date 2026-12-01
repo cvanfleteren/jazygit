@@ -154,8 +154,8 @@ public final class BuildsScreenUpdate {
             case BuildsScreenMsg.InProgressFailed _ -> Next.of(model);
             case BuildsScreenMsg.FilesRead(var files) ->
                 ensured(Next.of(changed(model, screen -> screen.withRead(files))));
-            case BuildsScreenMsg.AttemptStartsRead(var starts) ->
-                Next.of(changed(model, screen -> screen.withStarted(starts)));
+            case BuildsScreenMsg.AttemptStartRead(RunAttempt attempt, var started) ->
+                Next.of(changed(model, screen -> screen.withStarted(HashMap.of(attempt, started))));
         };
     }
 
@@ -257,7 +257,8 @@ public final class BuildsScreenUpdate {
                         asked,
                         each -> each.withRead(
                                 HashMap.ofEntries(files.map(file -> Tuple.of(file, Option.<Workflow>none())))));
-        // A re-run that is done shows its time once its attempt's start is read, once a session (ADR 222).
+        // A re-run that is done shows its time once its attempt's start is read, once a session, each on its own so
+        // that each time shows as it comes (ADR 222).
         List<RunAttempt> attempts = screen(reading).unstarted();
         Model starting = attempts.isEmpty()
                 ? reading
@@ -269,7 +270,7 @@ public final class BuildsScreenUpdate {
                 .appendAll(onDefault)
                 .appendAll(filtered.cmds())
                 .appendAll(files.map(ReadScreenFiles::new))
-                .appendAll(Option.when(!attempts.isEmpty(), () -> new ReadAttemptStarts(attempts)));
+                .appendAll(attempts.map(ReadAttemptStart::new));
         return Next.of(starting).and(notRunning(model, cmds));
     }
 

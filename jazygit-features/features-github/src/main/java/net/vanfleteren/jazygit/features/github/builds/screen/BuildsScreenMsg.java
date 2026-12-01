@@ -142,7 +142,7 @@ public sealed interface BuildsScreenMsg extends Msg {
     record FilesRead(Map<FileAt, Option<Workflow>> files) implements BuildsScreenMsg {}
 
     /**
-     * When attempts of re-runs started was read, each as when it started, or none when it could not be (ADR 222).
+     * When the attempt of a re-run started was read, or none when it could not be (ADR 222).
      */
-    record AttemptStartsRead(Map<RunAttempt, Option<Instant>> starts) implements BuildsScreenMsg {}
+    record AttemptStartRead(RunAttempt attempt, Option<Instant> started) implements BuildsScreenMsg {}
 }
