@@ -6,9 +6,11 @@ import io.vavr.control.Either;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.history.History;
 import net.vanfleteren.jazygit.core.git.process.GitError;
+import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.Reflog;
 import net.vanfleteren.jazygit.core.repo.ReflogEntry;
 import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Planning;
+import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Settled;
 import net.vanfleteren.jazygit.kernel.state.Cmd;
 import net.vanfleteren.jazygit.kernel.state.Env;
 import net.vanfleteren.jazygit.kernel.state.Failure;
@@ -35,10 +37,26 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     @Override
     public Msg run(Env env) {
         History history = env.git().history();
-        return read(history, List.empty())
-                .flatMap(planning -> onItsBranch(history, planning))
+        return planned(history, Settled.NONE)
                 .flatMap(planning -> said(history, planning))
                 .fold(error -> failed(Failure.of(error)), msg -> msg);
+    }
+
+    /**
+     * What undo is to do, knowing what {@code settled} says of the rebases that ended where HEAD was; when the walk
+     * asks about one more, its branch's reflog is read and undo plans again. Each time settles one more, so it ends.
+     */
+    private Either<GitError, Planning> planned(History history, Settled settled) {
+        return read(history, List.empty(), settled).flatMap(planning -> switch (planning) {
+            case Planning.Asks(ReflogEntry finish, BranchName branch) ->
+                history.reflog(branch, UndoPlanning.BRANCH_ENTRIES)
+                        .flatMap(entries -> planned(
+                                history,
+                                UndoPlanning.changed(finish, entries)
+                                        ? settled.moved(finish.place())
+                                        : settled.unchanged(finish.place())));
+            default -> onItsBranch(history, planning);
+        });
     }
 
     /**
@@ -62,8 +80,9 @@ public record ReadUndo(UndoTarget target) implements Cmd {
             case Planning.Planned(UndoPlan plan) ->
                 summary(history, plan).map(summary -> new UndoMsg.Planned(plan, summary));
             case Planning.Refused(UndoRefusal refusal) -> Either.right(new UndoMsg.Refused(refusal));
-            // Reading stops only once it is known.
-            case Planning.NeedsMore _ -> Either.right(new UndoMsg.Refused(new UndoRefusal.NothingToUndo()));
+            // Reading stops only once it is known, and planning once nothing is asked.
+            case Planning.NeedsMore _, Planning.Asks _ ->
+                Either.right(new UndoMsg.Refused(new UndoRefusal.NothingToUndo()));
         };
     }
 
@@ -73,9 +92,10 @@ public record ReadUndo(UndoTarget target) implements Cmd {
     }
 
     /**
-     * What undo is to do, given the entries {@code read} so far, reading the next page when they do not tell.
+     * What undo is to do, given the entries {@code read} so far, reading the next page when they do not tell, knowing
+     * what {@code settled} says of the rebases that ended where HEAD was.
      */
-    private Either<GitError, Planning> read(History history, Seq<ReflogEntry> read) {
+    private Either<GitError, Planning> read(History history, Seq<ReflogEntry> read, Settled settled) {
         int skip = read.lastOption().map(entry -> entry.place() + 1).getOrElse(0);
         return history.reflog(skip, History.REFLOG_PAGE).flatMap(reflog -> {
             Seq<ReflogEntry> page = switch (reflog) {
@@ -83,12 +103,12 @@ public record ReadUndo(UndoTarget target) implements Cmd {
                 case Reflog.Empty _ -> List.empty();
             };
             Seq<ReflogEntry> all = read.appendAll(page);
-            Planning planning = UndoPlanning.plan(all, page.size() < History.REFLOG_PAGE, target.branches());
+            Planning planning = UndoPlanning.plan(all, page.size() < History.REFLOG_PAGE, target.branches(), settled);
             if (!(planning instanceof Planning.NeedsMore)) {
                 return Either.right(planning);
             }
             return all.size() < UndoPlanning.MAX_ENTRIES
-                    ? read(history, all)
+                    ? read(history, all, settled)
                     : Either.right(new Planning.Refused(new UndoRefusal.TooLong(all.size())));
         });
     }

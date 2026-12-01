@@ -1,6 +1,8 @@
 package net.vanfleteren.jazygit.features.changes.undo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
@@ -17,6 +19,7 @@ import net.vanfleteren.jazygit.core.repo.ReflogEntry.CommitKind;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.changes.undo.UndoPlan.Way;
 import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Planning;
+import net.vanfleteren.jazygit.features.changes.undo.UndoPlanning.Settled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -285,36 +288,114 @@ class UndoPlanningTest {
     }
 
     @Test
-    void aRebaseThatLeftItsBranchWhereItWasGoesBackAsHeadsReflogSays() {
-        // A rebase -i that changes nothing writes no entry to the branch's reflog.
-        Planning planning = plan(
+    void aRebaseThatEndedWhereHeadWasIsAskedAboutAndPassedOverWhenItChangedNothing() {
+        // A rebase -i saved as it is ends at the commit it started from, and writes no (finish) to its branch's reflog.
+        // HEAD's reflog alone cannot tell it from a rebase run from another branch that ends at that branch's commit.
+        ReflogEntry finish = noOpFinish().at(0, sha(3));
+        List<ReflogEntry> entries = List.of(
+                finish,
+                rebase("pick").at(1, sha(3)),
+                rebase("start").at(2),
+                commit("Fix").at(3),
+                commit("Before").at(4));
+
+        assertEquals(new Planning.Asks(finish, new BranchName("feature")), UndoPlanning.plan(entries, true, BRANCHES));
+        assertFalse(UndoPlanning.changed(finish, List.of(commit("Fix").at(0, sha(3)))));
+        assertEquals(
+                new HeadMove.Reset(sha(4), ResetMode.SOFT),
+                move(UndoPlanning.plan(entries, true, BRANCHES, Settled.NONE.unchanged(0))));
+    }
+
+    @Test
+    void aRebaseThatChangedNothingDoesNotUseUpTheStepOfAnUndoAboveIt() {
+        // Fix, a rebase -i saved as it is, then z, which passed over the rebase and undid Fix: Before is next.
+        ReflogEntry finish = noOpFinish().at(1, sha(4));
+        List<ReflogEntry> entries = List.of(
+                undo().at(0, sha(5)),
+                finish,
+                rebase("pick").at(2, sha(4)),
+                rebase("start").at(3),
+                commit("Fix").at(4),
+                commit("Before").at(5),
+                commit("Older").at(6));
+
+        assertEquals(new Planning.Asks(finish, new BranchName("feature")), UndoPlanning.plan(entries, true, BRANCHES));
+        assertEquals(
+                new HeadMove.Reset(sha(6), ResetMode.SOFT),
+                move(UndoPlanning.plan(entries, true, BRANCHES, Settled.NONE.unchanged(1))));
+    }
+
+    @Test
+    void aRebaseOfADetachedHeadThatEndedWhereItStartedChangedNothing() {
+        Shape finish = entry(
+                "rebase -i (finish): returning to " + sha(2).value(),
+                new Action.Rebase("finish", "returning to " + sha(2).value()));
+
+        assertEquals(
+                new HeadMove.Reset(sha(3), ResetMode.SOFT),
+                move(plan(List.of(
+                        finish.at(0, sha(2)),
+                        rebase("start").at(1),
+                        commit("Fix").at(2),
+                        commit("Before").at(3)))));
+    }
+
+    @Test
+    void aFastForwardRunFromAnotherBranchIsUndoneNotPassedOver() {
+        // On develop, git rebase develop feature: feature moves to develop's commit, where HEAD already was.
+        Shape finish = entry(
+                "rebase (finish): returning to refs/heads/feature",
+                new Action.Rebase("finish", "returning to refs/heads/feature"));
+        List<ReflogEntry> entries = List.of(
+                finish.at(0, sha(2)),
+                rebase("start").at(1, sha(2)),
+                commit("On develop").at(2),
+                commit("Before").at(3));
+        ReflogEntry branchFinish = entry(
+                        "rebase (finish): refs/heads/feature onto x",
+                        new Action.Rebase("finish", "refs/heads/feature onto x"))
+                .at(0, entries.head().sha(), entries.head().time());
+        ReflogEntry featureBefore = entry("branch: Created from main", new Action.Other("branch: Created from main"))
+                .at(1, sha(9));
+
+        assertTrue(UndoPlanning.changed(entries.head(), List.of(branchFinish, featureBefore)));
+        UndoPlan plan = planned(UndoPlanning.plan(entries, true, BRANCHES, Settled.NONE.moved(0)));
+        assertEquals(0, plan.undone().place());
+        UndoPlan corrected = planned(UndoPlanning.onBranch(plan, List.of(branchFinish, featureBefore)));
+
+        assertEquals(new HeadMove.Reset(sha(9), ResetMode.KEEP), move(corrected));
+    }
+
+    @Test
+    void aRebaseWhoseFinishItsBranchsReflogDoesNotHaveIsRefused() {
+        // git rebase -i main feature, saved as it is, run from develop: feature did not move, and HEAD's entry before
+        // the rebase is develop's commit.
+        UndoPlan plan = planned(plan(
                 entry(
                         "rebase -i (finish): returning to refs/heads/feature",
                         new Action.Rebase("finish", "returning to refs/heads/feature")),
                 rebase("start"),
-                commit("Before"));
-        UndoPlan plan = planned(planning);
+                commit("On develop")));
 
         assertEquals(
-                planning,
+                new Planning.Refused(new UndoRefusal.RebaseStartUnknown("feature")),
                 UndoPlanning.onBranch(
-                        plan, List.of(commit("Before").at(0, plan.top().sha()))));
-    }
-
-    @Test
-    void aRebaseWhoseBranchHasMovedSinceIsRefused() {
-        UndoPlan plan = planned(plan(
-                entry(
-                        "rebase (finish): returning to refs/heads/feature",
-                        new Action.Rebase("finish", "returning to refs/heads/feature")),
-                rebase("start"),
-                commit("Before")));
-
+                        plan, List.of(commit("On feature").at(0, plan.top().sha()))));
         assertEquals(
-                new Planning.Refused(new UndoRefusal.BranchMoved("feature")),
+                new Planning.Refused(new UndoRefusal.RebaseStartUnknown("feature")),
                 UndoPlanning.onBranch(
                         plan,
                         List.of(commit("Later").at(0, sha(8)), commit("Before").at(1))));
+    }
+
+    private static Shape noOpFinish() {
+        return entry(
+                "rebase -i (finish): returning to refs/heads/feature",
+                new Action.Rebase("finish", "returning to refs/heads/feature"));
+    }
+
+    private static Planning plan(List<ReflogEntry> entries) {
+        return UndoPlanning.plan(entries, true, BRANCHES);
     }
 
     private static Planning plan(Shape... shapes) {

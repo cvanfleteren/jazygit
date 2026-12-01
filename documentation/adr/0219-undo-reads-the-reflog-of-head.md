@@ -65,3 +65,6 @@ before it. This was settled in a grilling.
 - Undo survives a restart, since the reflog does.
 - Undoing commits already pushed leaves the branch behind its upstream; the dialog warns, and the remote is never
   touched.
+
+Amended by ADR 220: a rebase without a matching finish in its branch's reflog is refused, not taken back to HEAD's
+entry before it, and one that changed nothing is passed over.

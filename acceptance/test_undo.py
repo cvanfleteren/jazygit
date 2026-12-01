@@ -96,6 +96,44 @@ def test_a_rebase_run_from_another_branch_goes_back_to_where_its_own_branch_was(
     assert repo.subjects() == ["Add feature", "Add one"]
 
 
+def test_a_fast_forward_run_from_another_branch_is_undone(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    one = repo("rev-parse", "HEAD")
+    repo("branch", "feature")
+    repo("checkout", "-q", "-b", "develop")
+    repo.commit("Add develop", **{"develop.txt": "develop\n"})
+    # feature moves to develop's commit, where HEAD already was: only feature's reflog shows the move.
+    repo("rebase", "-q", "develop", "feature")
+    ui = jazygit()
+    ui.app.wait_for("Add develop")
+
+    undo(ui, "Undo rebase")
+    ui.app.wait_for(f"feature: {repo.short('HEAD')} → {repo.short(one)}")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo("rev-parse", "feature") == one, "feature back where it was")
+
+
+def test_a_rebase_that_changed_nothing_is_passed_over_also_when_walking_back(repo, jazygit):
+    repo.commit("Add one", **{"one.txt": "one\n"})
+    repo.commit("Add two", **{"two.txt": "two\n"})
+    repo.commit("Add three", **{"three.txt": "three\n"})
+    # Saved as it is: HEAD's reflog gets its start and finish, main's nothing.
+    repo("-c", "sequence.editor=true", "rebase", "-q", "-i", "HEAD~1")
+    ui = jazygit()
+    ui.app.wait_for("Add three")
+
+    undo(ui, "Undo commit: Add three")
+    ui.app.press("enter")
+    ui.app.eventually(lambda: repo.subjects() == ["Add two", "Add one"], "Add three undone")
+
+    # The undo passes over Add three, and the rebase below it uses up no step.
+    undo(ui, "Undo commit: Add two")
+    ui.app.press("enter")
+
+    ui.app.eventually(lambda: repo.subjects() == ["Add one"], "Add two undone")
+
+
 def test_a_stash_on_top_is_passed_over(repo, jazygit):
     repo.commit("Add one", **{"one.txt": "one\n"})
     repo.commit("Add two", **{"two.txt": "two\n"})
