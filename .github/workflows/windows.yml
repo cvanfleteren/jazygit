@@ -1,0 +1,57 @@
+name: Windows
+
+# The tests of core-git on Windows, with the Git for Windows the runner image has: the interactive rebases run sed,
+# awk, grep, cp and mv as git's sequence editor, which git starts through the shell it ships. Not part of build-ok,
+# so main doesn't require it while jazygit doesn't support Windows yet: it tells what breaks there.
+on:
+  pull_request:
+    paths:
+      - 'jazygit-core/core-process/**'
+      - 'jazygit-core/core-repo/**'
+      - 'jazygit-core/core-git/**'
+      - 'jazygit-lib/**'
+      - 'jazygit-test-support/**'
+      - '**/pom.xml'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-git:
+    runs-on: windows-latest
+    steps:
+      # The test resources as committed: the runner's git would else check them out with CRLF line endings.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Restore the Maven repository
+        uses: ./.github/actions/maven-cache
+
+      # cmd rather than PowerShell, which splits -D arguments at their dots. The modules core-git uses are only built,
+      # their tests left to the Linux build.
+      - name: Build the modules core-git uses
+        shell: cmd
+        run: >-
+          mvnw.cmd --batch-mode --no-transfer-progress -pl jazygit-core/core-git -am install -DskipTests
+          -Derrorprone.skip -Dspotless.check.skip -Dcheckstyle.skip
+
+      - name: Test core-git
+        shell: cmd
+        run: |
+          git --version
+          mvnw.cmd --batch-mode --no-transfer-progress -pl jazygit-core/core-git test -Derrorprone.skip -Dspotless.check.skip -Dcheckstyle.skip
