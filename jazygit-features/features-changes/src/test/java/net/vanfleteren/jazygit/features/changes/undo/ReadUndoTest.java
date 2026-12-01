@@ -150,6 +150,37 @@ class ReadUndoTest {
     }
 
     @Test
+    void aRebaseItsBranchsReflogDoesNotReachBackToIsRefused() {
+        // The branch's reflog has expired: whether the rebase moved it is not known.
+        ReflogEntry finish = entry(
+                0,
+                "1111111",
+                "rebase -i (finish): returning to refs/heads/feature",
+                new Action.Rebase("finish", "returning to refs/heads/feature"));
+        ReflogEntry pick = entry(1, "1111111", "rebase -i (pick): f", new Action.Rebase("pick", "f"));
+        ReflogEntry start = entry(2, "2222222", "rebase -i (start): checkout x", new Action.Rebase("start", "x"));
+        ReflogEntry fix = entry(3, "1111111", "commit: Fix", new Action.Committed(ReflogEntry.CommitKind.PLAIN, "Fix"));
+        ReflogEntry before =
+                entry(4, "4444444", "commit: Before", new Action.Committed(ReflogEntry.CommitKind.PLAIN, "Before"));
+        Git git = StubGit.of().withHistory(new StubHistory() {
+            @Override
+            public Either<GitError, Reflog> reflog(int skip, int max) {
+                return Either.right(
+                        new Reflog.Entries(skip == 0 ? List.of(finish, pick, start, fix, before) : List.empty()));
+            }
+
+            @Override
+            public Either<GitError, List<ReflogEntry>> reflog(BranchName branch, int max) {
+                return Either.right(List.empty());
+            }
+        });
+
+        assertEquals(
+                new UndoMsg.Refused(new UndoRefusal.RebaseStartUnknown("feature")),
+                new ReadUndo(TARGET).run(new Env(git)));
+    }
+
+    @Test
     void anOperationLongerThanUndoReadsIsRefused() {
         ReflogEntry finish = entry(0, "1111111", "rebase (finish): x", new Action.Rebase("finish", "x"));
         Git git = git(

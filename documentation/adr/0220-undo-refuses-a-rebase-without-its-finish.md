@@ -30,3 +30,6 @@ commits put on X by other means, such as another worktree, are taken off with th
 
 - Undo never resets a rebased branch onto a commit read from another branch's moves.
 - A rebase whose branch's reflog was expired or turned off is not undone; the reflog tab's `g` still resets by hand.
+
+Amended by ADR 221: a rebase is passed over only when its branch's reflog reaches back to it; undo refuses when it
+does not.
