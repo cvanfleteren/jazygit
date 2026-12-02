@@ -14,8 +14,6 @@ import net.vanfleteren.jazygit.core.process.ExecutedCommand;
 import net.vanfleteren.jazygit.core.repo.CommitMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.DisabledOnOs;
-import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.zeroturnaround.exec.ProcessExecutor;
 
@@ -23,10 +21,6 @@ import org.zeroturnaround.exec.ProcessExecutor;
  * Opening files in git's editor.
  */
 class CliEditorTest {
-
-    // A known bug, not one of the test: Java does not escape the quotes inside an argument on Windows, so the shell
-    // gets the script of these editors with its quotes and backslashes gone.
-    private static final String WINDOWS_QUOTES = "Windows loses the quotes inside an argument to a process";
 
     @TempDir
     Path repo;
@@ -90,7 +84,6 @@ class CliEditorTest {
     }
 
     @Test
-    @DisabledOnOs(value = OS.WINDOWS, disabledReason = WINDOWS_QUOTES)
     void aMessageIsEditedInTheEditor() {
         Editor.Edited<CommitMessage> edited = CliEditor.editMessageWith(
                         repo,
@@ -113,7 +106,6 @@ class CliEditorTest {
     }
 
     @Test
-    @DisabledOnOs(value = OS.WINDOWS, disabledReason = WINDOWS_QUOTES)
     void aTextIsEditedInAFileOfTheGivenName() {
         Editor.Edited<String> edited = CliEditor.editTextWith(
                         repo,
