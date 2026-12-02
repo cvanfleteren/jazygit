@@ -11,6 +11,7 @@ import net.vanfleteren.jazygit.core.repo.RepoPath;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.changes.diff.VersionMsg;
 import net.vanfleteren.jazygit.features.changes.panes.files.FilesPanel;
+import net.vanfleteren.jazygit.kernel.settings.DiffStyle;
 import net.vanfleteren.jazygit.kernel.state.AreaId;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
 import net.vanfleteren.jazygit.kernel.state.Model;
@@ -65,6 +66,26 @@ class UnchangedContentTest {
         assertTrue(screen.contains("Some text"), screen);
         assertFalse(screen.contains("new version"), screen);
         assertFalse(screen.contains("@@"), screen);
+    }
+
+    @Test
+    void aFileWrapsItsLongLinesOnlyWhenTheChosenStyleIsTheRichOne() throws Exception {
+        String longLine = "@@ -1 +1 @@\n " + "lorem ipsum dolor sit amet ".repeat(30) + "\n";
+        FileContent.Text text = new FileContent.Text(DiffText.of(README.replaceFirst("@@[\\s\\S]*", longLine)));
+
+        String rich = screen(wrapping(showing("README.md", text), DiffStyle.RICH));
+        String split = screen(wrapping(showing("README.md", text), DiffStyle.SPLIT));
+        String plain = screen(wrapping(showing("README.md", text), DiffStyle.PLAIN));
+
+        assertTrue(rich.contains("↪ "), rich);
+        // The popup shows wrapping disabled in the other styles, so it does not wrap what they show either (ADR 223).
+        assertFalse(split.contains("↪ "), split);
+        assertFalse(plain.contains("↪ "), plain);
+    }
+
+    private static Model wrapping(Model model, DiffStyle style) {
+        return model.mapPreferences(preferences -> preferences.withSettings(
+                preferences.settings().withDiffStyle(style).withDiffWrap(true)));
     }
 
     @Test

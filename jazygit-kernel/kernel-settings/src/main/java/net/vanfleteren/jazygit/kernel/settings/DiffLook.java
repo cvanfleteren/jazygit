@@ -8,10 +8,12 @@ package net.vanfleteren.jazygit.kernel.settings;
 public record DiffLook(DiffStyle style, boolean syntax, boolean words, boolean paired, boolean wrapped) {
 
     /**
-     * A diff drawn as this says, but in {@code style}.
+     * A diff drawn as this says, but in the rich style, as a file without changes always is (ADR 108): its long lines
+     * wrapped only if this {@link #wraps}, as the popup of the options shows wrapping disabled in the other styles (ADR
+     * 223).
      */
-    public DiffLook withStyle(DiffStyle style) {
-        return new DiffLook(style, syntax, words, paired, wrapped);
+    public DiffLook richWrapping() {
+        return new DiffLook(DiffStyle.RICH, syntax, words, paired, wraps());
     }
 
     /**
