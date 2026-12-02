@@ -267,7 +267,7 @@ public final class Exec {
      * the quotes in them escaped ({@link WindowsArguments}).
      */
     private static List<String> forJava(List<String> commandLine) {
-        return System.getProperty("os.name", "").startsWith("Windows") ? WindowsArguments.of(commandLine) : commandLine;
+        return Platform.windows() ? WindowsArguments.of(commandLine) : commandLine;
     }
 
     /**

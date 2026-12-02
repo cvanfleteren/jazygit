@@ -41,7 +41,7 @@ final class OwnSession {
      * a {@code setsid} on the path is Cygwin's or MSYS's, which knows nothing of a Windows console.
      */
     static List<String> of(Path directory, List<String> commandLine) {
-        return System.getProperty("os.name", "").startsWith("Windows")
+        return Platform.windows()
                 ? commandLine
                 : of(directory, commandLine, Option.of(System.getenv("PATH")).getOrElse(""), File.pathSeparator);
     }
