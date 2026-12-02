@@ -7,16 +7,27 @@ import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
+import io.vavr.collection.HashMap;
+import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
+import java.time.Instant;
 import java.util.stream.Collectors;
+import net.vanfleteren.jazygit.core.git.model.Blame;
+import net.vanfleteren.jazygit.core.git.model.FileVersion;
 import net.vanfleteren.jazygit.core.git.model.ParsedDiff;
 import net.vanfleteren.jazygit.core.repo.RepoPath;
+import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.kernel.content.SearchHits;
+import net.vanfleteren.jazygit.kernel.state.Loadable;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
+import net.vanfleteren.jazygit.kernel.state.diff.Blamed;
+import net.vanfleteren.jazygit.kernel.state.diff.Collapsed;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffSide;
 import net.vanfleteren.jazygit.kernel.state.diff.Expansion;
+import net.vanfleteren.jazygit.kernel.state.diff.Remark;
+import net.vanfleteren.jazygit.kernel.state.diff.RemarkThread;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.text.Rows;
 import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
@@ -136,6 +147,115 @@ class WrappedDiffTest {
                 Vector.range(0, tinted.size())
                         .map(row ->
                                 tinted.get(row).spans().getLast().style().bg().equals(tint.bg()))
+                        .toList());
+    }
+
+    @Test
+    void aLineOfAHunkWhoseNumbersCannotBeReadIsANoteAndIsNotWrapped() {
+        ParsedDiff unnumbered = ParsedDiff.of("""
+                diff --git a/a.txt b/a.txt
+                --- a/a.txt
+                +++ b/a.txt
+                @@ junk @@
+                 the quick brown fox jumps over the lazy dog
+                """);
+        Drawn drawn = RichDiff.drawn(
+                Expansion.Folded.of(unnumbered),
+                Option.none(),
+                Option.none(),
+                RichDiff.Drawing.of(STYLES).withWidth(30).withWrapped(true));
+
+        // Shown as git printed it, its prefix too, which a search leaves out (ADR 126).
+        assertEquals(
+                "    │  the quick brown fox jumps over the lazy dog",
+                text(drawn.lines()).last().stripTrailing());
+        assertTintedAcross(drawn.rows(), "fox jumps", List.of("fox jumps"));
+    }
+
+    @Test
+    void aRowOfAVersionBlamedHasABlankColumnOfBlameAndIsSearchedWhereItsCodeIs() {
+        ParsedDiff.ParsedFile whole = ParsedDiff.of("""
+                diff --git a/f.txt b/f.txt
+                --- a/f.txt
+                +++ b/f.txt
+                @@ -1 +1 @@
+                 the quick brown fox jumps over the lazy dog and runs off into the woods to sleep
+                """).files().head();
+        Blame.Commit commit = new Blame.Commit(
+                new Sha("a".repeat(40)), "Alex Moreau", Instant.parse("2025-03-01T12:00:00Z"), "summary", false);
+        Blame blame = new Blame(Vector.of(new Blame.Line(commit, 1, new RepoPath("f.txt"), Option.none())));
+        Drawn drawn = RichDiff.drawn(
+                new Expansion.Folded(
+                        new ParsedDiff(List.empty(), List.of(FileVersion.NEW.of(whole))),
+                        HashMap.of(
+                                whole.file().path(),
+                                Expansion.Fold.of(FileVersion.NEW, false, 1)
+                                        .withBlame(Option.of(new Blamed(new Loadable.Loaded<>(blame)))))),
+                Option.none(),
+                Option.none(),
+                RichDiff.Drawing.of(STYLES)
+                        .withHighlights(HashSet.empty())
+                        .withWidth(50)
+                        .withWrapped(true));
+
+        List<String> lines = text(drawn.lines()).map(String::stripTrailing);
+        // The column of blame is blank beside the rows the line goes on in, as wide as on the line.
+        assertEquals("  aaaaaaa 1 │   the quick brown fox jumps over the", lines.get(1));
+        assertEquals("            │ ↪ lazy dog and runs off into the", lines.get(2));
+        assertEquals("            │ ↪ woods to sleep", lines.get(3));
+        assertTintedAcross(drawn.rows(), "the lazy", List.of("the", "lazy"));
+    }
+
+    @Test
+    void aRowOfALineAThreadCoversKeepsTheMarkOfTheThread() {
+        RemarkThread thread = new RemarkThread(
+                new RemarkThread.Id("T"),
+                PATH,
+                Option.none(),
+                RemarkThread.Subject.LINE,
+                Option.of(2),
+                DiffSide.NEW,
+                Option.of(1),
+                Option.of(DiffSide.NEW),
+                Option.of(2),
+                false,
+                false,
+                0,
+                List.of(new Remark(new Remark.Id("C0"), "bob", Instant.EPOCH, "Why?", Option.none())));
+        Drawn drawn = RichDiff.drawn(
+                Expansion.Folded.of(DIFF),
+                Option.of(new ShownRemarks(
+                        List.of(thread),
+                        Instant.EPOCH,
+                        Option.none(),
+                        true,
+                        Collapsed.NONE,
+                        HashSet.empty(),
+                        HashSet.empty())),
+                Option.none(),
+                RichDiff.Drawing.of(STYLES).withWidth(30).withWrapped(true));
+
+        List<String> lines = text(drawn.lines()).map(String::stripTrailing);
+        assertEquals("1 1 ┃   the quick brown fox", lines.get(1));
+        assertEquals("    ┃ ↪ jumps over the lazy", lines.get(2));
+        assertEquals("    ┃ ↪ dog", lines.get(3));
+        assertTintedAcross(drawn.rows(), "lazy dog", List.of("lazy", "dog"));
+    }
+
+    /**
+     * Asserts that {@code query} is found once in {@code rows}, and tinted as {@code parts}, one in each row it is on.
+     */
+    private static void assertTintedAcross(Rows rows, String query, List<String> parts) {
+        Style match = Style.EMPTY.bg(Color.YELLOW);
+        SearchHits hits = SearchHits.of(rows, query);
+        Rows tinted = hits.tinted(rows, 0, rows.size(), Option.none(), match, match);
+
+        assertEquals(1, hits.size());
+        assertEquals(
+                parts,
+                Vector.range(0, tinted.size())
+                        .map(row -> tintedText(tinted.get(row), match).strip())
+                        .filter(text -> !text.isEmpty())
                         .toList());
     }
 

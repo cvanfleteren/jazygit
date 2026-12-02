@@ -186,7 +186,7 @@ record UnifiedHunk(
                                                 .toList(),
                                         List.empty(),
                                         within,
-                                        () -> cuts.map(wraps -> wrappedSource(member, prefix, wraps))
+                                        () -> cuts.map(wraps -> wrappedSource(member, wraps))
                                                 .getOrElse(() -> source(member, prefix)),
                                         0);
                                 // The rows a line is wrapped onto (ADR 223), which only the line itself is searched
@@ -352,8 +352,8 @@ record UnifiedHunk(
 
     /**
      * Where the text of the line of {@code row} is cut onto the rows after it (ADR 223, {@link WordWrap}), if it is
-     * wrapped: a line, but a note, wider than a row holds. None of them when it is only the spaces at its end that go
-     * past the area.
+     * wrapped: a line, but a note, wider than a row holds, so never one of a hunk whose numbers cannot be read, which
+     * has notes only. None of them when it is only the spaces at its end that go past the area.
      */
     private Option<List<Integer>> cuts(Row row) {
         DiffLine line = row.parsed().line();
@@ -404,14 +404,13 @@ record UnifiedHunk(
 
     /**
      * What the line of {@code row}, wrapped where {@code cuts} says, is searched in (ADR 126, 223): its text, as a
-     * line drawn whole, going on in each row after it after {@link #continuation}.
+     * line drawn whole, going on in each row after it after {@link #continuation}. It has no prefix to leave out: a
+     * hunk whose numbers cannot be read has notes only, which are not wrapped.
      */
-    private Rows.Source wrappedSource(Row row, int prefix, List<Integer> cuts) {
-        Rows.Source whole = source(row, prefix);
-        int skipped = Rows.Source.cut(row.parsed().line().text(), prefix).from();
+    private Rows.Source wrappedSource(Row row, List<Integer> cuts) {
+        Rows.Source whole = source(row, 0);
         int lead = continuation(row).map(span -> span.content().length()).sum().intValue();
-        return new Rows.Source(
-                whole.text(), whole.from(), cuts.map(at -> new Rows.Source.Wrap(Math.max(0, at - skipped), lead)));
+        return new Rows.Source(whole.text(), whole.from(), cuts.map(at -> new Rows.Source.Wrap(at, lead)));
     }
 
     /**
