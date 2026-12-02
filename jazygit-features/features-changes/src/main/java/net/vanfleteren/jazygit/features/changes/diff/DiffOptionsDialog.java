@@ -15,9 +15,10 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog.Row;
 /**
  * The popup of the diff options: the style the diffs are drawn in and the lines of context, which the arrows to the
  * sides step through and Enter steps forward, the switches of the changed words, of the pairs of changed lines, of
- * wrapping long lines and of whitespace, which Space or Enter switches, and the diff filters, which Space switches all off or on again and Enter opens the popup of. Each row
- * also changes at once with its letter, as Enter does, so that ctrl+d and a letter is a shortcut of its own: ctrl+d s
- * steps the style, ctrl+d p switches the pairs. Each change shows at once; the popup stays open.
+ * wrapping long lines and of whitespace, which Space or Enter switches, and the diff filters, which Space switches all
+ * off or on again and Enter opens the popup of. Each row also changes at once with its letter, as Enter does, so that
+ * ctrl+d and a letter is a shortcut of its own: ctrl+d s steps the style, ctrl+d p switches the pairs, ctrl+d r the
+ * wrapping. Each change shows at once; the popup stays open.
  */
 public final class DiffOptionsDialog {
 
