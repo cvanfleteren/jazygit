@@ -3,6 +3,7 @@ theme = "light"
 diff-style = "plain"
 diff-words = false
 diff-pairs = false
+diff-wrap = true
 repository-heights = [25, 25, 25]
 pull-requests-width = 50
 pull-requests-heights = [40, 30]

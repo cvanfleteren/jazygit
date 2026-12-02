@@ -80,9 +80,7 @@ record UnchangedSource() implements ContentSource {
                         commit.isDefined() ? CommitFilesSource.AREA : AREA,
                         title,
                         new ScrolledContent.Unchanged(path, asDiff, commit),
-                        new DiffBody(new ShownChanges(
-                                Shows.shown(asDiff),
-                                new DiffLook(DiffStyle.RICH, look.syntax(), look.words(), look.paired()))));
+                        new DiffBody(new ShownChanges(Shows.shown(asDiff), look.withStyle(DiffStyle.RICH))));
             }
             case FileContent.Binary(long size) -> Shown.dim(title, Messages.get("content.file.binarySize", size(size)));
             case FileContent.Link(String target) -> Shown.dim(title, Messages.get("content.file.link", target));

@@ -92,6 +92,27 @@ class SearchHitsTest {
     }
 
     @Test
+    void aMatchOnALineWrappedIsStyledInEachRowItIsDrawnIn() {
+        // "aaa foo bar" wrapped after "aaa fo" onto a row that starts with "↪ ".
+        Rows rows = Rows.of(
+                List.of(Line.from("1 aaa fo"), Line.from("↪ o bar"), Line.from("other")),
+                List.of(
+                        new Rows.Source("aaa foo bar", 2, List.of(new Rows.Source.Wrap(6, 2))),
+                        new Rows.Source("", 0),
+                        new Rows.Source("other", 0)));
+        SearchHits hits = SearchHits.of(rows, "foo");
+
+        // Only the row it is wrapped onto shows: the line starts above it.
+        Rows tinted = hits.tinted(rows, 1, 3, Option.none(), MATCH, CURRENT);
+
+        assertEquals(1, hits.size());
+        assertEquals(List.of("1 aaa ", "fo"), List.ofAll(tinted.get(0).spans()).map(Span::content));
+        List<Span> wrapped = List.ofAll(tinted.get(1).spans());
+        assertEquals(List.of("↪ ", "o", " bar"), wrapped.map(Span::content));
+        assertEquals(MATCH, wrapped.get(1).style());
+    }
+
+    @Test
     void aMatchCanBeCutOverSeveralSpans() {
         Line line = Line.from(Span.raw("ab"), Span.raw("cd"));
 

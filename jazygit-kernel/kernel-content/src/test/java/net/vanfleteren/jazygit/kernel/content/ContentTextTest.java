@@ -46,7 +46,7 @@ class ContentTextTest {
     private static List<String> changed(boolean paired) {
         return List.ofAll(ContentText.diffText(
                                 new ShownDiff(DiffText.of(VERSIONS), Option.none()),
-                                new DiffLook(DiffStyle.RICH, true, true, paired),
+                                new DiffLook(DiffStyle.RICH, true, true, paired, false),
                                 Theme.SpanStyles.NONE)
                         .lines())
                 .map(Line::rawContent)

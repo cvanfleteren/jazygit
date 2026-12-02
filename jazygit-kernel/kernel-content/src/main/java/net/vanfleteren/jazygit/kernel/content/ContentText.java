@@ -281,7 +281,8 @@ public final class ContentText {
                 }))
                 .withWidth(width)
                 .withSplit(look.style() == DiffStyle.SPLIT ? RichDiff.Split.SIDE_BY_SIDE : RichDiff.Split.UNIFIED)
-                .withPaired(look.paired());
+                .withPaired(look.paired())
+                .withWrapped(look.wraps());
     }
 
     static List<String> lines(String text) {

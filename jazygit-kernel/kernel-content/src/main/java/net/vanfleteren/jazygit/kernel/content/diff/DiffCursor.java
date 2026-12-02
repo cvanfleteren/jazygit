@@ -7,6 +7,7 @@ import io.vavr.collection.Iterator;
 import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
+import java.util.function.UnaryOperator;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffSide;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
@@ -506,7 +507,7 @@ public record DiffCursor(
                                             its.column(),
                                             its.column() + its.width(),
                                             tint))
-                            : done.update(start(index), line -> tinted(gutterMarked(line, 0), width, tint));
+                            : eachRow(done, index, line -> tinted(gutterMarked(line, 0), width, tint));
                 })
                 : switch (on.mark().anchor()) {
                     case Anchor.Lead ignored -> lines;
@@ -528,7 +529,7 @@ public record DiffCursor(
                                                 on.mark().column(),
                                                 on.mark().column() + width,
                                                 tint))
-                                : lines.update(first, line -> tinted(line, width, tint));
+                                : eachRow(lines, stop, line -> tinted(line, width, tint));
                     case Anchor.Node ignored -> lines.update(first, line -> tinted(line, width, tint));
                 };
     }
@@ -538,6 +539,20 @@ public record DiffCursor(
         // edge (ADR 80).
         return line.append(Span.raw(" ".repeat(Math.max(0, width - line.width()))))
                 .patchStyle(tint);
+    }
+
+    /**
+     * {@code lines} with each row of the line of the stop at {@code index} as {@code change} makes it: a line wrapped
+     * has more than one (ADR 223).
+     */
+    private Rows eachRow(Rows lines, int index, UnaryOperator<Line> change) {
+        int first = start(index);
+        return List.range(
+                        first,
+                        Math.min(
+                                lines.size(),
+                                first + Math.max(1, stops.get(index).mark().lines())))
+                .foldLeft(lines, (done, at) -> done.update(at, change));
     }
 
     /**

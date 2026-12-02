@@ -47,6 +47,11 @@ public sealed interface DiffOptionsMsg extends Msg {
     record PairsToggled() implements DiffOptionsMsg {}
 
     /**
+     * The user asked for the rich view to wrap a line wider than its area on words (ADR 223), or to cut it off.
+     */
+    record WrapToggled() implements DiffOptionsMsg {}
+
+    /**
      * The user asked for the diffs to show more lines around a change.
      */
     record ContextWidened() implements DiffOptionsMsg {}

@@ -28,6 +28,7 @@ class SettingsTest {
             .withDiffSyntax(false)
             .withDiffWords(false)
             .withDiffPairs(false)
+            .withDiffWrap(true)
             .withRepositoryHeights(List.of(20, 20, 20))
             .withAnimations(false)
             .withAutoRefresh(false)

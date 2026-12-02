@@ -107,6 +107,27 @@ class RowsTest {
                 sources.toList());
     }
 
+    @Test
+    void textDrawnWholeIsInTheLineItself() {
+        assertEquals(List.of(new Rows.Source.Stretch(0, 7, 10)), new Rows.Source("abcdef", 5).stretches(2, 5));
+    }
+
+    @Test
+    void textWrappedIsDrawnInEachRowThatHasSomeOfIt() {
+        // "aaa bbb ccc" after a gutter of 5, wrapped after "aaa " and "bbb ", each row after one of 6.
+        Rows.Source wrapped =
+                new Rows.Source("aaa bbb ccc", 5, List.of(new Rows.Source.Wrap(4, 6), new Rows.Source.Wrap(8, 6)));
+
+        assertEquals(List.of(new Rows.Source.Stretch(0, 5, 8)), wrapped.stretches(0, 3));
+        assertEquals(
+                List.of(
+                        new Rows.Source.Stretch(0, 7, 9),
+                        new Rows.Source.Stretch(1, 6, 10),
+                        new Rows.Source.Stretch(2, 6, 7)),
+                wrapped.stretches(2, 9));
+        assertEquals(List.of(new Rows.Source.Stretch(2, 7, 9)), wrapped.stretches(9, 11));
+    }
+
     private static Rows counted(AtomicInteger drawn, int size) {
         return Rows.drawn(Vector.range(0, size).map(index -> () -> {
             drawn.incrementAndGet();

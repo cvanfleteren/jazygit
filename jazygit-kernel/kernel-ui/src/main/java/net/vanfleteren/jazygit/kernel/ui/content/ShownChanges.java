@@ -19,10 +19,11 @@ public record ShownChanges(ShownDiff diff, DiffLook look) {
     /**
      * Whether these changes are drawn for the width of their area, so drawn anew when that changes: with the old and
      * the new file side by side, each half of the area (ADR 139), or as a version of their file rendered (ADR 103), or
-     * blamed, whose blame is shortened in a narrow area (ADR 147).
+     * blamed, whose blame is shortened in a narrow area (ADR 147), or with their long lines wrapped (ADR 223).
      */
     public boolean drawnToWidth() {
         return look.style() == DiffStyle.SPLIT
+                || look.wraps()
                 || diff.version()
                         .exists(shown ->
                                 shown.rendering().isDefined() || shown.blaming().isDefined());

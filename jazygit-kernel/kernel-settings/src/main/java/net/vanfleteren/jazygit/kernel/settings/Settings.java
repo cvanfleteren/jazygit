@@ -75,6 +75,10 @@ public record Settings(Map<String, Held<?>> held) {
      */
     public static final SettingKey<Boolean> DIFF_PAIRS = SettingKey.of("ui.diff-pairs", true, Codec.bool());
     /**
+     * Whether the rich view wraps a line wider than its area on words (ADR 223), or cuts it off at its edge.
+     */
+    public static final SettingKey<Boolean> DIFF_WRAP = SettingKey.of("ui.diff-wrap", false, Codec.bool());
+    /**
      * The heights of the panes of the left column of the repository screen. The TOML writer writes a java.util list
      * as an array.
      */
@@ -180,6 +184,14 @@ public record Settings(Map<String, Held<?>> held) {
 
     public Settings withDiffPairs(boolean on) {
         return with(DIFF_PAIRS, on);
+    }
+
+    public boolean diffWrap() {
+        return get(DIFF_WRAP);
+    }
+
+    public Settings withDiffWrap(boolean on) {
+        return with(DIFF_WRAP, on);
     }
 
     public List<Integer> repositoryHeights() {
