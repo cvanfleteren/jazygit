@@ -240,6 +240,7 @@ class DiffOptionsUpdateTest {
                         DiffStyle.SPLIT,
                         !open.preferences().settings().diffWords(),
                         open.preferences().settings().diffPairs(),
+                        open.preferences().settings().diffWrap(),
                         true,
                         DiffContext.DEFAULT.wider(),
                         DiffFilterSettings.filters(open)),
@@ -309,6 +310,64 @@ class DiffOptionsUpdateTest {
         assertEquals(new DiffOptionsMsg.PairsToggled(), enabled.value());
         assertEquals("Pair changed lines", enabled.cells().head().text());
         assertEquals("only in the rich style", disabled.cells().last().text());
+    }
+
+    @Test
+    void wrappingIsOffAtFirstAndTogglingItKeepsItForTheNextSessionWithoutReadingTheDiffsAgain() {
+        Model model = shown().mapPreferences(preferences ->
+                preferences.withSettings(preferences.settings().withDiffStyle(DiffStyle.RICH)));
+        assertFalse(model.preferences().diffLook().wrapped());
+
+        Next next = Update.update(model, new DiffOptionsMsg.WrapToggled());
+
+        assertTrue(next.model().preferences().diffLook().wraps());
+        assertEquals(
+                List.of(new SaveSettings(
+                        model.preferences().settings(),
+                        model.preferences().settings().withDiffWrap(true))),
+                next.cmds());
+        assertEquals(model.repoView(), next.model().repoView());
+        assertFalse(Update.update(next.model(), new DiffOptionsMsg.WrapToggled())
+                .model()
+                .preferences()
+                .diffLook()
+                .wrapped());
+    }
+
+    @Test
+    void wrappingCannotBeSwitchedButInTheUnifiedRichStyle() {
+        Model plain = Update.update(shown(), new DiffOptionsMsg.StyleChosen(DiffStyle.PLAIN))
+                .model();
+        Model split = Update.update(shown(), new DiffOptionsMsg.StyleChosen(DiffStyle.SPLIT))
+                .model();
+
+        Next inPlain = Update.update(plain, new DiffOptionsMsg.WrapToggled());
+        Next inSplit = Update.update(split, new DiffOptionsMsg.WrapToggled());
+
+        assertSame(plain, inPlain.model());
+        assertEquals(List.of(), inPlain.cmds());
+        assertSame(split, inSplit.model());
+        assertEquals(List.of(), inSplit.cmds());
+    }
+
+    @Test
+    void theWrapRowSwitchesItAndIsDisabledButInTheUnifiedRichStyle() {
+        Model open = Update.update(shown(), new DiffOptionsMsg.Requested()).model();
+        DiffOptionsPopup plain = open.popup(DiffOptionsPopup.class).get();
+        Model rich = Update.update(open, new DiffOptionsMsg.StyleChosen(DiffStyle.RICH))
+                .model();
+        Model wrapped = Update.update(rich, new DiffOptionsMsg.WrapToggled()).model();
+
+        PickDialog.Row<Msg> enabled = DiffOptionsDialog.rows(
+                        wrapped.popup(DiffOptionsPopup.class).get())
+                .get(4);
+        PickDialog.Row<Msg> disabled = DiffOptionsDialog.rows(plain).get(4);
+
+        assertEquals(new DiffOptionsMsg.WrapToggled(), enabled.value());
+        assertEquals(
+                List.of("Wrap long lines", "[x]", "kept for the next session"),
+                enabled.cells().map(PickDialog.Cell::text));
+        assertEquals("only in the rich style, for now", disabled.cells().last().text());
     }
 
     @Test

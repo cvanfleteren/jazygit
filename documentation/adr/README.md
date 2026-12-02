@@ -249,3 +249,4 @@ another tool adds it there too.
 | 220 | [Undo refuses a rebase whose branch's reflog has no finish for it](0220-undo-refuses-a-rebase-without-its-finish.md) |  |
 | 221 | [Undo refuses a rebase its branch's reflog does not reach back to](0221-undo-refuses-a-rebase-its-branchs-reflog-does-not-reach-back-to.md) |  |
 | 222 | [A re-run is timed from its own attempt](0222-a-re-run-is-timed-from-its-own-attempt.md) |  |
+| 223 | [The rich view wraps long lines on words](0223-the-rich-view-wraps-long-lines-on-words.md) |  |

@@ -4,6 +4,7 @@ import dev.tamboui.style.Style;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import io.vavr.Tuple;
+import io.vavr.collection.Iterator;
 import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
@@ -134,17 +135,32 @@ public record SearchHits(String query, Vector<Hit> hits) {
 
     /**
      * {@code rows} with the matches on those from {@code from} up to {@code until} styled {@code match}, the one at
-     * {@code current} {@code currentStyle}, over what they are styled already. Only those rows are drawn again, once
-     * they show.
+     * {@code current} {@code currentStyle}, over what they are styled already. A match on a line wrapped (ADR 223) is
+     * styled in each row it is drawn in, those of a line that starts above {@code from} too. Only those rows are drawn
+     * again, once they show.
      */
     public Rows tinted(Rows rows, int from, int until, Option<Integer> current, Style match, Style currentStyle) {
-        return Vector.range(firstFrom(from), firstFrom(Math.min(until, rows.size())))
-                .foldLeft(rows, (done, index) -> {
-                    Hit hit = hits.get(index);
-                    int start = rows.source(hit.row()).from() + hit.start();
-                    Style style = current.contains(index) ? currentStyle : match;
-                    return done.update(hit.row(), line -> over(line, start, start + query.length(), style));
-                });
+        int first = firstFrom(from);
+        // The lines before the first match from the rows that show, as far back as they are wrapped into them.
+        int wrappedIn = Iterator.rangeBy(first - 1, -1, -1)
+                .takeWhile(index -> {
+                    int row = hits.get(index).row();
+                    return row + rows.source(row).wraps().size() >= from;
+                })
+                .lastOption()
+                .getOrElse(first);
+        return Vector.range(wrappedIn, firstFrom(Math.min(until, rows.size()))).foldLeft(rows, (done, index) -> {
+            Hit hit = hits.get(index);
+            Style style = current.contains(index) ? currentStyle : match;
+            return rows.source(hit.row())
+                    .stretches(hit.start(), hit.start() + query.length())
+                    .filter(stretch -> hit.row() + stretch.row() < rows.size())
+                    .foldLeft(
+                            done,
+                            (tinted, stretch) -> tinted.update(
+                                    hit.row() + stretch.row(),
+                                    line -> over(line, stretch.from(), stretch.until(), style)));
+        });
     }
 
     /**

@@ -14,10 +14,11 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog.Row;
 
 /**
  * The popup of the diff options: the style the diffs are drawn in and the lines of context, which the arrows to the
- * sides step through and Enter steps forward, the switches of the changed words, of the pairs of changed lines and of whitespace, which Space or Enter
- * switches, and the diff filters, which Space switches all off or on again and Enter opens the popup of. Each row
- * also changes at once with its letter, as Enter does, so that ctrl+d and a letter is a shortcut of its own: ctrl+d s
- * steps the style, ctrl+d p switches the pairs. Each change shows at once; the popup stays open.
+ * sides step through and Enter steps forward, the switches of the changed words, of the pairs of changed lines, of
+ * wrapping long lines and of whitespace, which Space or Enter switches, and the diff filters, which Space switches all
+ * off or on again and Enter opens the popup of. Each row also changes at once with its letter, as Enter does, so that
+ * ctrl+d and a letter is a shortcut of its own: ctrl+d s steps the style, ctrl+d p switches the pairs, ctrl+d r the
+ * wrapping. Each change shows at once; the popup stays open.
  */
 public final class DiffOptionsDialog {
 
@@ -33,7 +34,7 @@ public final class DiffOptionsDialog {
     /**
      * The row of the diff filters, which the popup of the filters goes back to.
      */
-    static final int FILTERS_ROW = 5;
+    static final int FILTERS_ROW = 6;
 
     private static final List<DiffStyle> STYLES = List.of(DiffStyle.values());
 
@@ -49,8 +50,8 @@ public final class DiffOptionsDialog {
     }
 
     /**
-     * The rows of {@code popup}: the style, the context, the changed words, the pairs of changed lines,
-     * whitespace and the filters.
+     * The rows of {@code popup}: the style, the context, the changed words, the pairs of changed lines, wrapping long
+     * lines, whitespace and the filters.
      */
     static List<Row<Msg>> rows(DiffOptionsPopup popup) {
         DiffStyle style = popup.style();
@@ -107,6 +108,24 @@ public final class DiffOptionsDialog {
                                                 Messages.get("changes.dialog.diffOptions.pairs.notRich"),
                                                 Theme.Classes.DIM)))
                 .withKey('p');
+        // Only the unified rich style wraps for now (ADR 223).
+        Row<Msg> wrapRow = new Row<Msg>(
+                        new DiffOptionsMsg.WrapToggled(),
+                        style == DiffStyle.RICH
+                                ? List.of(
+                                        Cell.of(Messages.get("changes.dialog.diffOptions.wrap")),
+                                        Cell.of(DiffFiltersDialog.box(popup.wrap())),
+                                        Cell.styled(
+                                                Messages.get("changes.dialog.diffOptions.saved"), Theme.Classes.DIM))
+                                : List.of(
+                                        Cell.styled(
+                                                Messages.get("changes.dialog.diffOptions.wrap"),
+                                                Theme.Classes.DISABLED),
+                                        Cell.styled(DiffFiltersDialog.box(popup.wrap()), Theme.Classes.DISABLED),
+                                        Cell.styled(
+                                                Messages.get("changes.dialog.diffOptions.wrap.notRich"),
+                                                Theme.Classes.DIM)))
+                .withKey('r');
         Row<Msg> whitespaceRow = new Row<Msg>(
                         new DiffOptionsMsg.WhitespaceToggled(),
                         List.of(
@@ -114,7 +133,7 @@ public final class DiffOptionsDialog {
                                 Cell.of(DiffFiltersDialog.box(popup.ignoreWhitespace())),
                                 Cell.styled(Messages.get("changes.dialog.diffOptions.session"), Theme.Classes.DIM)))
                 .withKey('i');
-        return List.of(styleRow, contextRow, wordsRow, pairsRow, whitespaceRow, filtersRow(popup.filters()));
+        return List.of(styleRow, contextRow, wordsRow, pairsRow, wrapRow, whitespaceRow, filtersRow(popup.filters()));
     }
 
     private static Row<Msg> filtersRow(DiffFilters filters) {

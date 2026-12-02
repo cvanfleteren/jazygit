@@ -47,6 +47,7 @@ public final class DiffOptionsUpdate {
             case DiffOptionsMsg.SplitToggled() -> shown(styled(model, DiffStyle::splitToggled));
             case DiffOptionsMsg.WordsToggled() -> shown(wordsToggled(model));
             case DiffOptionsMsg.PairsToggled() -> shown(pairsToggled(model));
+            case DiffOptionsMsg.WrapToggled() -> shown(wrapToggled(model));
             case DiffOptionsMsg.ContextWidened() -> shown(stepped(model, DiffContext::wider));
             case DiffOptionsMsg.ContextNarrowed() -> shown(stepped(model, DiffContext::narrower));
         };
@@ -127,6 +128,23 @@ public final class DiffOptionsUpdate {
             return Next.of(model);
         }
         Settings chosen = previous.withDiffPairs(!previous.diffPairs());
+        return Next.of(
+                model.mapPreferences(preferences -> preferences.withSettings(chosen)),
+                new SaveSettings(previous, chosen));
+    }
+
+    /**
+     * Wraps the long lines of the rich view on words from now on (ADR 223), or cuts them off at the edge of their
+     * area, keeping it for the next session. It only changes how the diffs are drawn, so they are not read again. Only
+     * the unified rich style wraps for now: the plain one shows the lines as git gives them, and the split one cuts
+     * each half, so there it changes nothing and the popup shows it disabled.
+     */
+    private static Next wrapToggled(Model model) {
+        Settings previous = model.preferences().settings();
+        if (previous.diffStyle() != DiffStyle.RICH) {
+            return Next.of(model);
+        }
+        Settings chosen = previous.withDiffWrap(!previous.diffWrap());
         return Next.of(
                 model.mapPreferences(preferences -> preferences.withSettings(chosen)),
                 new SaveSettings(previous, chosen));

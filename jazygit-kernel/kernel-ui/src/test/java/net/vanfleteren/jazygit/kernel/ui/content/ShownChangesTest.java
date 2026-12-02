@@ -30,7 +30,7 @@ class ShownChangesTest {
              three
             """);
 
-    private static final DiffLook RICH = new DiffLook(DiffStyle.RICH, true, true, true);
+    private static final DiffLook RICH = new DiffLook(DiffStyle.RICH, true, true, true, false);
 
     /**
      * The new version of a.txt shown in place of its diff, read whole.
@@ -55,7 +55,7 @@ class ShownChangesTest {
 
     @Test
     void aDiffIsDrawnToTheWidthOfItsAreaOnlyWhenSplit() {
-        assertTrue(shown(Option.none(), new DiffLook(DiffStyle.SPLIT, true, true, true))
+        assertTrue(shown(Option.none(), new DiffLook(DiffStyle.SPLIT, true, true, true, false))
                 .drawnToWidth());
         assertFalse(shown(Option.none(), RICH).drawnToWidth());
     }

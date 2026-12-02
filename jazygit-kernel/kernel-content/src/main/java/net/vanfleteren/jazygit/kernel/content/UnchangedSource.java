@@ -7,7 +7,6 @@ import net.vanfleteren.jazygit.core.git.model.FileContent;
 import net.vanfleteren.jazygit.core.repo.RepoPath;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.kernel.settings.DiffLook;
-import net.vanfleteren.jazygit.kernel.settings.DiffStyle;
 import net.vanfleteren.jazygit.kernel.state.AreaId;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.PaneId;
@@ -80,9 +79,7 @@ record UnchangedSource() implements ContentSource {
                         commit.isDefined() ? CommitFilesSource.AREA : AREA,
                         title,
                         new ScrolledContent.Unchanged(path, asDiff, commit),
-                        new DiffBody(new ShownChanges(
-                                Shows.shown(asDiff),
-                                new DiffLook(DiffStyle.RICH, look.syntax(), look.words(), look.paired()))));
+                        new DiffBody(new ShownChanges(Shows.shown(asDiff), look.richWrapping())));
             }
             case FileContent.Binary(long size) -> Shown.dim(title, Messages.get("content.file.binarySize", size(size)));
             case FileContent.Link(String target) -> Shown.dim(title, Messages.get("content.file.link", target));

@@ -20,14 +20,17 @@ import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
 import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks.LineRemarks;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn.Mark;
+import net.vanfleteren.jazygit.kernel.ui.content.Halves;
 import net.vanfleteren.jazygit.kernel.ui.text.Rows;
+import net.vanfleteren.jazygit.kernel.ui.text.WordWrap;
 import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import net.vanfleteren.jazygit.lib.syntax.Token;
 
 /**
  * The hunks of a file laid out as in the unified view (ADR 44), or of a version of it shown in place of its diff (ADR
  * 102): each line under the one before it, after a gutter with its numbers in the old and the new file, in pairs where
- * they can be (ADR 83, {@link LinePairs}).
+ * they can be (ADR 83, {@link LinePairs}). A line wider than the area is wrapped on words when its drawing says so
+ * (ADR 223, {@link WordWrap}): each row it goes on in starts with {@link #WRAPPED} after a gutter without numbers.
  *
  * @param file   the lines of the file
  * @param digits how many digits each column of its numbers takes
@@ -35,6 +38,7 @@ import net.vanfleteren.jazygit.lib.syntax.Token;
  * @param width  how wide it is: its gutter and its widest line, or its bar if that is wider
  * @param blocks how the threads on it are drawn
  * @param blame  the column of its blame, if it is a version shown blamed (ADR 147)
+ * @param room   how many columns of code a row of a line wrapped holds, if its lines are wrapped (ADR 223)
  * @param rows   the rows of each of its hunks
  * @param groups the rows of each of its hunks drawn together
  */
@@ -45,9 +49,21 @@ record UnifiedHunk(
         int width,
         Blocks blocks,
         Option<BlameColumn> blame,
+        Option<Integer> room,
         Vector<Vector<Row>> rows,
         Vector<Vector<Group>> groups)
         implements HunkLayout {
+
+    /**
+     * What a row a line is wrapped onto starts with, where the marker of the line is (ADR 223).
+     */
+    static final String WRAPPED = "↪";
+
+    /**
+     * How many columns of code a row has to hold at least for a line to be wrapped onto rows (ADR 223): narrower, it is
+     * cut off at the edge of the area, as it is not wrapped.
+     */
+    static final int LEAST_ROOM = 20;
 
     /**
      * The hunks of {@code file} laid out as in the unified view, as wide as its gutter and its widest line. The lines
@@ -62,13 +78,18 @@ record UnifiedHunk(
         Option<BlameColumn> blame =
                 Gutter.blameColumn(lines, file.fold(), file.drawing().width(), file.styles());
         int gutter = blame.map(BlameColumn::width).getOrElse(0) + Gutter.numbersWidth(lines, file.fold());
+        int lead = gutter + 1 + RichDiff.MARGIN.length();
+        Option<Integer> room = Option.when(
+                        file.drawing().wrapped(), () -> file.drawing().width() - lead)
+                .filter(columns -> columns >= LEAST_ROOM);
+        // A line wrapped is no wider than the area.
         int width = Math.max(
                 RichDiff.width(file.bar()),
-                gutter
-                        + file.measured()
-                                .max()
-                                .map(text -> text + 1 + RichDiff.MARGIN.length())
-                                .getOrElse(0));
+                file.measured()
+                        .max()
+                        .map(text -> lead
+                                + room.map(columns -> Math.min(text, columns)).getOrElse(text))
+                        .getOrElse(gutter));
         Vector<Row> rows = Vector.range(0, lines.size())
                 .map(at -> new Row(
                         lines.get(at), file.measured().get(at), file.remarks().get(at)));
@@ -92,6 +113,7 @@ record UnifiedHunk(
                 width,
                 new Blocks(gutter + 2, RemarkLines.blockWidth(width), file.style()),
                 blame,
+                room,
                 byHunk,
                 groups);
     }
@@ -143,15 +165,18 @@ record UnifiedHunk(
                             .map(shown::get)
                             .filter(row -> !row.remarks().threads().isEmpty());
                     return group.lines()
-                            .<Marked>map(order -> {
+                            .<Marked>flatMap(order -> {
                                 Row member = shown.get(order);
                                 DiffLine line = member.parsed().line();
+                                Option<List<Integer>> cuts = cuts(member);
+                                int wrapped = cuts.map(List::size).getOrElse(0);
                                 Marked.Unified marked = new Marked.Unified(
-                                        () -> line(member),
+                                        () -> cuts.map(wraps -> row(member, wraps, 0))
+                                                .getOrElse(() -> line(member)),
                                         Anchor.of(file.path(), line)
                                                 .map(on -> new Mark(
                                                         on,
-                                                        1,
+                                                        1 + wrapped,
                                                         width,
                                                         range,
                                                         Option.none(),
@@ -161,11 +186,23 @@ record UnifiedHunk(
                                                 .toList(),
                                         List.empty(),
                                         within,
-                                        () -> source(member, prefix),
+                                        () -> cuts.map(wraps -> wrappedSource(member, wraps))
+                                                .getOrElse(() -> source(member, prefix)),
                                         0);
-                                // The gutter of a line of a version shown blamed stays where it is when the code
-                                // scrolls sideways (ADR 147).
-                                return blame.isDefined() ? marked.keeping(width - padded) : marked;
+                                // The rows a line is wrapped onto (ADR 223), which only the line itself is searched
+                                // for.
+                                return List.of(marked)
+                                        .appendAll(List.rangeClosed(1, wrapped)
+                                                .map(next -> new Marked.Unified(
+                                                        () -> row(member, cuts.get(), next),
+                                                        List.empty(),
+                                                        List.empty(),
+                                                        within,
+                                                        () -> new Rows.Source("", 0),
+                                                        0)))
+                                        // The gutter of a line of a version shown blamed stays where it is when the
+                                        // code scrolls sideways (ADR 147).
+                                        .map(row -> blame.isDefined() ? row.keeping(width - padded) : row);
                             })
                             .appendAll(threaded.zipWithIndex()
                                     .flatMap(row -> blocks.threads(
@@ -311,6 +348,108 @@ record UnifiedHunk(
                         }),
                         List.of(RichDiff.styled(" ".repeat(Math.max(0, padded - used)), change.lineClass(), styles)))
                 .toJavaList());
+    }
+
+    /**
+     * Where the text of the line of {@code row} is cut onto the rows after it (ADR 223, {@link WordWrap}), if it is
+     * wrapped: a line, but a note, wider than a row holds, so never one of a hunk whose numbers cannot be read, which
+     * has notes only. None of them when it is only the spaces at its end that go past the area.
+     */
+    private Option<List<Integer>> cuts(Row row) {
+        DiffLine line = row.parsed().line();
+        return room.filter(columns -> row.measured() > columns && line.kind() != DiffLine.Kind.NOTE)
+                .map(columns -> WordWrap.cuts(line.text(), columns));
+    }
+
+    /**
+     * Row {@code at} of the line of {@code row} wrapped where {@code cuts} says (ADR 223): the first with its gutter
+     * and marker, the others after {@link #continuation}, each with what of its code is between its cuts, cut at the
+     * edge of the area, which only the spaces it ends with go past. A changed line is padded to it on each of its rows.
+     */
+    private Line row(Row row, List<Integer> cuts, int at) {
+        List<Span> whole = List.ofAll(line(row).spans());
+        int code = codeStart(row.parsed().line());
+        List<Span> lead = at == 0 ? chars(whole, 0, code) : continuation(row);
+        int until = at < cuts.size() ? code + cuts.get(at) : Integer.MAX_VALUE;
+        List<Span> shown =
+                Halves.slice(lead.appendAll(chars(whole, code + (at == 0 ? 0 : cuts.get(at - 1)), until)), 0, width);
+        int used = shown.map(Span::width).sum().intValue();
+        return Line.from(change(row.parsed().line().kind())
+                .map(change -> shown.append(
+                        RichDiff.styled(" ".repeat(Math.max(0, width - used)), change.lineClass(), styles())))
+                .getOrElse(shown)
+                .toJavaList());
+    }
+
+    /**
+     * What a row the line of {@code row} is wrapped onto starts with (ADR 223): a gutter as wide as the line's, blank
+     * but for its rule and the mark of a thread that covers it, then {@link #WRAPPED} where its marker is, in the
+     * class of its line if it changed.
+     */
+    private List<Span> continuation(Row row) {
+        DiffLine line = row.parsed().line();
+        return blame.map(column -> column.beside(Option.none()))
+                .getOrElse(List.empty())
+                .appendAll(Gutter.spans(
+                        " ".repeat(numbers(line).length()),
+                        line.kind(),
+                        false,
+                        row.remarks().covered(),
+                        styles()))
+                .append(RichDiff.styled(
+                        WRAPPED + RichDiff.MARGIN,
+                        change(line.kind()).map(Change::lineClass).getOrElse(Theme.Classes.DIFF_LINE_NUMBER),
+                        styles()));
+    }
+
+    /**
+     * What the line of {@code row}, wrapped where {@code cuts} says, is searched in (ADR 126, 223): its text, as a
+     * line drawn whole, going on in each row after it after {@link #continuation}. It has no prefix to leave out: a
+     * hunk whose numbers cannot be read has notes only, which are not wrapped.
+     */
+    private Rows.Source wrappedSource(Row row, List<Integer> cuts) {
+        Rows.Source whole = source(row, 0);
+        int lead = continuation(row).map(span -> span.content().length()).sum().intValue();
+        return new Rows.Source(whole.text(), whole.from(), cuts.map(at -> new Rows.Source.Wrap(at, lead)));
+    }
+
+    /**
+     * The index of the character of the line drawn of {@code line}, but a note, that its text starts at: after the
+     * column of its blame, if any, its numbers, the end of its gutter and its marker.
+     */
+    private int codeStart(DiffLine line) {
+        return BlameColumn.length(blamed(line))
+                + numbers(line).length()
+                + Gutter.END.length()
+                + 1
+                + RichDiff.MARGIN.length();
+    }
+
+    /**
+     * How a line of {@code kind} is drawn when it changed.
+     */
+    private static Option<Change> change(DiffLine.Kind kind) {
+        return switch (kind) {
+            case ADDED -> Option.some(Change.ADDED);
+            case REMOVED -> Option.some(Change.REMOVED);
+            case CONTEXT, NOTE -> Option.none();
+        };
+    }
+
+    /**
+     * The characters of {@code spans} from {@code from} up to {@code until}, each kept in the style of its span.
+     */
+    private static List<Span> chars(List<Span> spans, int from, int until) {
+        List<Integer> starts =
+                spans.scanLeft(0, (at, span) -> at + span.content().length());
+        return spans.zip(starts).flatMap(at -> {
+            String text = at._1().content();
+            int start = Math.clamp(from - at._2(), 0, text.length());
+            int end = Math.clamp(until - (long) at._2(), 0, text.length());
+            return Option.when(
+                    start < end,
+                    () -> new Span(text.substring(start, end), at._1().style()));
+        });
     }
 
     /**

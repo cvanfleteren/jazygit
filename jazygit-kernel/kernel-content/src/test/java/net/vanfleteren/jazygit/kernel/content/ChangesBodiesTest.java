@@ -35,7 +35,7 @@ class ChangesBodiesTest {
 
     private static ShownChanges changes(DiffStyle style) {
         return new ShownChanges(
-                new ShownDiff(DiffText.of("+a\n"), Option.none()), new DiffLook(style, true, true, true));
+                new ShownDiff(DiffText.of("+a\n"), Option.none()), new DiffLook(style, true, true, true, false));
     }
 
     @Test

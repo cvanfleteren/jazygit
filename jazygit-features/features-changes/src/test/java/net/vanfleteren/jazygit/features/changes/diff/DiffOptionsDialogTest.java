@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class DiffOptionsDialogTest {
 
     private static final DiffOptionsPopup POPUP =
-            new DiffOptionsPopup(DiffStyle.RICH, true, false, false, DiffContext.DEFAULT, DiffFilters.NONE);
+            new DiffOptionsPopup(DiffStyle.RICH, true, false, false, false, DiffContext.DEFAULT, DiffFilters.NONE);
 
     @Test
     void eachOptionHasALetterThatChangesItAtOnce() {
@@ -25,6 +25,7 @@ class DiffOptionsDialogTest {
                         keyed('c', new DiffOptionsMsg.ContextWidened()),
                         keyed('w', new DiffOptionsMsg.WordsToggled()),
                         keyed('p', new DiffOptionsMsg.PairsToggled()),
+                        keyed('r', new DiffOptionsMsg.WrapToggled()),
                         keyed('i', new DiffOptionsMsg.WhitespaceToggled()),
                         keyed('f', new DiffFiltersMsg.Requested())),
                 DiffOptionsDialog.rows(POPUP).map(row -> Tuple.<Option<Character>, Msg>of(row.key(), row.value())));

@@ -127,10 +127,32 @@ public record Rows(Vector<Supplier<Line>> lines, Vector<Supplier<Source>> source
      * The text a line is searched in (ADR 126), and where it starts in the text of the line drawn: a line of a diff is
      * searched in its code, not in its gutter nor its marker.
      *
-     * @param text what is searched
-     * @param from the index of the character of the line drawn that {@code text} starts at
+     * @param text  what is searched
+     * @param from  the index of the character of the line drawn that {@code text} starts at
+     * @param wraps where {@code text} goes on in each of the rows after the line, when it is wrapped onto them (ADR
+     *              223), in order; none for a line drawn whole
      */
-    public record Source(String text, int from) {
+    public record Source(String text, int from, List<Wrap> wraps) {
+
+        public Source(String text, int from) {
+            this(text, from, List.empty());
+        }
+
+        /**
+         * Where the characters of {@code text} from {@code start} up to {@code end} are drawn: in the line, and in each
+         * row it is wrapped onto that has some of them.
+         */
+        public List<Stretch> stretches(int start, int end) {
+            List<Integer> starts = wraps.map(Wrap::at).prepend(0);
+            List<Integer> froms = wraps.map(Wrap::from).prepend(from);
+            List<Integer> ends = starts.tail().append(Integer.MAX_VALUE);
+            return List.range(0, starts.size())
+                    .filter(row -> Math.max(start, starts.get(row)) < Math.min(end, ends.get(row)))
+                    .map(row -> new Stretch(
+                            row,
+                            froms.get(row) + Math.max(start, starts.get(row)) - starts.get(row),
+                            froms.get(row) + Math.min(end, ends.get(row)) - starts.get(row)));
+        }
 
         /**
          * All the text of {@code line}.
@@ -182,5 +204,22 @@ public record Rows(Vector<Supplier<Line>> lines, Vector<Supplier<Source>> source
          * The lines of a diff scanned so far, and the prefix of the lines of the hunk they are in.
          */
         private record Scanned(Vector<Source> sources, int prefix) {}
+
+        /**
+         * Where the text of a line wrapped goes on in a row after it (ADR 223).
+         *
+         * @param at   the index of the character of the text the row starts with
+         * @param from the index of the character of the row drawn it is at
+         */
+        public record Wrap(int at, int from) {}
+
+        /**
+         * Where some characters of the text of a line are drawn.
+         *
+         * @param row   how many rows after the line: 0 for the line itself, 1 for the first row it is wrapped onto
+         * @param from  the index of the character of that row drawn the first of them is at
+         * @param until the index of the character of that row drawn after the last of them
+         */
+        public record Stretch(int row, int from, int until) {}
     }
 }

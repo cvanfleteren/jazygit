@@ -235,32 +235,43 @@ public final class RichDiff {
      * How a diff is drawn: what it {@code highlights}, in the {@code styles} of the theme, in an area {@code width}
      * columns wide, which a version of a file is rendered as wide as, its gutter included (ADR 103), laid out as
      * {@code split} says, and, unified, its changed lines in pairs where they can be if {@code paired} (ADR 83), else
-     * as git gives them.
+     * as git gives them, and a line wider than the area {@code wrapped} on words onto as many rows as it takes (ADR
+     * 223).
      */
-    public record Drawing(Set<Highlight> highlights, Theme.SpanStyles styles, int width, Split split, boolean paired) {
+    public record Drawing(
+            Set<Highlight> highlights,
+            Theme.SpanStyles styles,
+            int width,
+            Split split,
+            boolean paired,
+            boolean wrapped) {
 
         /**
          * A diff drawn in {@code styles}, its syntax and its words highlighted, unified, its changed lines in pairs,
-         * {@link #RENDERED_WIDTH} columns wide.
+         * {@link #RENDERED_WIDTH} columns wide, its long lines cut off at the edge of its area.
          */
         public static Drawing of(Theme.SpanStyles styles) {
-            return new Drawing(HashSet.of(Highlight.values()), styles, RENDERED_WIDTH, Split.UNIFIED, true);
+            return new Drawing(HashSet.of(Highlight.values()), styles, RENDERED_WIDTH, Split.UNIFIED, true, false);
         }
 
         public Drawing withHighlights(Set<Highlight> highlights) {
-            return new Drawing(highlights, styles, width, split, paired);
+            return new Drawing(highlights, styles, width, split, paired, wrapped);
         }
 
         public Drawing withWidth(int width) {
-            return new Drawing(highlights, styles, width, split, paired);
+            return new Drawing(highlights, styles, width, split, paired, wrapped);
         }
 
         public Drawing withSplit(Split split) {
-            return new Drawing(highlights, styles, width, split, paired);
+            return new Drawing(highlights, styles, width, split, paired, wrapped);
         }
 
         public Drawing withPaired(boolean paired) {
-            return new Drawing(highlights, styles, width, split, paired);
+            return new Drawing(highlights, styles, width, split, paired, wrapped);
+        }
+
+        public Drawing withWrapped(boolean wrapped) {
+            return new Drawing(highlights, styles, width, split, paired, wrapped);
         }
 
         boolean has(Highlight highlight) {

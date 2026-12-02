@@ -199,6 +199,52 @@ class RichDiffContentTest {
                 anew.toString());
     }
 
+    @Test
+    void aLongLineIsWrappedOnWordsToTheWidthOfTheAreaAndWrappedAnewWhenItChanges() throws Exception {
+        Model wrapping = Update.update(
+                        TestModels.loaded()
+                                .mapPreferences(preferences -> preferences.withSettings(preferences
+                                        .settings()
+                                        .withDiffStyle(DiffStyle.RICH)
+                                        .withDiffWrap(true))),
+                        TestModels.commitsLoaded(TestModels.COMMITS))
+                .model();
+        Model model = splitCommit(
+                wrapping,
+                "aaaa",
+                String.join(
+                        "\n",
+                        "diff --git a/notes.txt b/notes.txt",
+                        "--- a/notes.txt",
+                        "+++ b/notes.txt",
+                        "@@ -1 +1 @@",
+                        "-short",
+                        "+" + "lorem ipsum dolor sit amet ".repeat(4) + "end"));
+        ContentPanel panel = new ContentPanel(Theme.SpanStyles.NONE, () -> false, id -> {}, msg -> {});
+        AreaId area = panel.areaOfPane(model, CommitsPanel.PANE).get();
+
+        String narrow;
+        String wide;
+        try (ToolkitTestRunner testRunner =
+                ToolkitTestRunner.runTest(() -> panel.render(model, area), new dev.tamboui.layout.Size(50, 20))) {
+            RenderedText.ofSize(testRunner, () -> panel.render(model, area), 50, 20);
+            narrow = RenderedText.ofSize(testRunner, () -> panel.render(model, area), 50, 20);
+            RenderedText.ofSize(testRunner, () -> panel.render(model, area), 90, 20);
+            wide = RenderedText.ofSize(testRunner, () -> panel.render(model, area), 90, 20);
+        }
+
+        // Each row the line goes on in starts with an arrow, after a gutter without numbers, and ends on a word.
+        String[] lines = narrow.split("\n");
+        int row = ContentPanelFixtures.row(narrow, "+ lorem");
+        assertTrue(lines[row].contains("1 │ + lorem ipsum dolor sit amet lorem ipsum "), narrow);
+        assertTrue(lines[row + 1].contains("  │ ↪ dolor sit amet lorem ipsum dolor sit "), narrow);
+        assertTrue(lines[row + 2].contains("  │ ↪ amet lorem ipsum dolor sit amet end"), narrow);
+        // Wider, the line takes fewer rows.
+        String[] wider = wide.split("\n");
+        int at = ContentPanelFixtures.row(wide, "+ lorem");
+        assertTrue(wider[at + 1].contains("│ ↪ lorem ipsum dolor sit amet end"), wide);
+    }
+
     /**
      * Where each move of the cursor took it, as the area told the model, in order.
      */

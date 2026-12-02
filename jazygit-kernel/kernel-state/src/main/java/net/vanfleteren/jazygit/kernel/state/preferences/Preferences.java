@@ -82,10 +82,15 @@ public record Preferences(
     /**
      * How the diffs of the working tree, of a commit and of a stash are drawn, whether the rich view colours their
      * code by its syntax (ADR 53), whether it highlights the words that changed in a line, and whether it shows the
-     * changed lines in pairs (ADR 83).
+     * changed lines in pairs (ADR 83), and whether it wraps a line wider than its area (ADR 223).
      */
     public DiffLook diffLook() {
-        return new DiffLook(settings.diffStyle(), settings.diffSyntax(), settings.diffWords(), settings.diffPairs());
+        return new DiffLook(
+                settings.diffStyle(),
+                settings.diffSyntax(),
+                settings.diffWords(),
+                settings.diffPairs(),
+                settings.diffWrap());
     }
 
     /**
