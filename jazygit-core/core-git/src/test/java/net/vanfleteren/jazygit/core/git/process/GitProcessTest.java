@@ -29,6 +29,19 @@ class GitProcessTest {
     }
 
     @Test
+    void gitGetsEachArgumentAsItIsAlsoWithQuotesAndBackslashes() {
+        List<String> values = List.of(
+                "Fix \"the\" bug", "\"", "a\\\"b", "C:\\Users\\me\\", "two  spaces\\\\", "it's \"x\\\" y\"", "");
+
+        values.forEach(value -> assertEquals(
+                value + "\n",
+                GitProcess.run(dir, git("-c", "jazygit.value=" + value, "config", "--get", "jazygit.value"))
+                        .get()
+                        .stdout(),
+                value));
+    }
+
+    @Test
     void aRefusedCommandFailsWithGitsExplanationAndItsLine() {
         GitFailure failure = GitProcess.run(dir, git("rev-parse", "HEAD")).getLeft();
 

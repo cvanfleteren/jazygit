@@ -13,6 +13,7 @@ import net.vanfleteren.jazygit.core.git.Git;
 import net.vanfleteren.jazygit.core.git.model.NewBranchStart;
 import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
+import net.vanfleteren.jazygit.core.process.CommandLine;
 import net.vanfleteren.jazygit.core.process.ExecutedCommand;
 import net.vanfleteren.jazygit.core.repo.AllBranches;
 import net.vanfleteren.jazygit.core.repo.BranchName;
@@ -212,7 +213,7 @@ class CliWorktreesTest {
                 .get()
                 .map(ExecutedCommand::line);
 
-        assertEquals(List.of("git worktree add --quiet " + linked + " feature"), added);
+        assertEquals(List.of("git worktree add --quiet " + arg(linked) + " feature"), added);
         List<Worktree> worktrees = repository.worktrees().list().get();
         assertEquals(List.of(main, linked), worktrees.map(Worktree::path));
         assertEquals(List.of(true, false), worktrees.map(Worktree::current));
@@ -246,7 +247,7 @@ class CliWorktreesTest {
         repository.worktrees().add(linked, new BranchName("feature")).get();
 
         assertEquals(
-                List.of("git worktree lock " + linked),
+                List.of("git worktree lock " + arg(linked)),
                 repository.worktrees().lock(linked, true).get().map(ExecutedCommand::line));
         assertEquals(
                 List.of(Option.none(), Option.of("")),
@@ -258,7 +259,7 @@ class CliWorktreesTest {
         assertEquals(List.of(false, false), repository.worktrees().list().get().map(Worktree::isLocked));
 
         assertEquals(
-                List.of("git worktree lock --reason 'on usb' " + linked),
+                List.of("git worktree lock --reason 'on usb' " + arg(linked)),
                 repository.worktrees().lock(linked, "on usb").get().map(ExecutedCommand::line));
         assertEquals(
                 Option.of("on usb"), repository.worktrees().list().get().last().locked());
@@ -293,7 +294,7 @@ class CliWorktreesTest {
                 List.of(main, dirty, gone), repository.worktrees().list().get().map(Worktree::path));
 
         assertEquals(
-                List.of("git worktree remove --force --force " + dirty),
+                List.of("git worktree remove --force --force " + arg(dirty)),
                 repository.worktrees().removeAnyway(dirty).get().map(ExecutedCommand::line));
         repository.worktrees().removeAnyway(gone).get();
 
@@ -336,7 +337,7 @@ class CliWorktreesTest {
                         new NewBranchStart.Following(new RemoteBranch("origin", new BranchName("shared"))))
                 .get();
 
-        assertEquals("git worktree add --quiet -b topic " + fromLocal + " refs/heads/main", added.head());
+        assertEquals("git worktree add --quiet -b topic " + arg(fromLocal) + " refs/heads/main", added.head());
         assertEquals(
                 List.of(
                         Option.of(new BranchName("main")),
@@ -439,5 +440,10 @@ class CliWorktreesTest {
                 .exitValueAny()
                 .execute()
                 .getExitValue();
+    }
+
+    /** {@code path} as a command line shows it: quoted when it holds a character a shell reads, as "\" on Windows. */
+    private static String arg(Path path) {
+        return CommandLine.format(List.of(path.toString()));
     }
 }

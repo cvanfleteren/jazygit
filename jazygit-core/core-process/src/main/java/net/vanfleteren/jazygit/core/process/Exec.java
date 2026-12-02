@@ -164,7 +164,7 @@ public final class Exec {
         FirstBytes stderr = new FirstBytes(MAX_STDERR);
         try {
             ProcessResult result = new ProcessExecutor()
-                    .command(commandLine.toJavaList())
+                    .command(forJava(commandLine).toJavaList())
                     .directory(directory.toFile())
                     .environment(environment.toJavaMap())
                     .redirectOutput(stdout)
@@ -211,7 +211,7 @@ public final class Exec {
 
     private static Either<ExecFailure, ExecutedCommand> handOver(Path directory, List<String> commandLine) {
         try {
-            Process process = new ProcessBuilder(commandLine.toJavaList())
+            Process process = new ProcessBuilder(forJava(commandLine).toJavaList())
                     .directory(directory.toFile())
                     .inheritIO()
                     .start();
@@ -245,7 +245,7 @@ public final class Exec {
             Path directory, List<String> commandLine, Duration settle) {
         try {
             Process process = new ProcessBuilder(
-                            OwnSession.of(directory, commandLine).toJavaList())
+                            forJava(OwnSession.of(directory, commandLine)).toJavaList())
                     .directory(directory.toFile())
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                     .redirectError(ProcessBuilder.Redirect.DISCARD)
@@ -260,6 +260,14 @@ public final class Exec {
             Thread.currentThread().interrupt();
             return Either.left(new ExecFailure.Interrupted());
         }
+    }
+
+    /**
+     * {@code commandLine} as Java must be handed it for the program to get its arguments unchanged: on Windows, with
+     * the quotes in them escaped ({@link WindowsArguments}).
+     */
+    private static List<String> forJava(List<String> commandLine) {
+        return Platform.windows() ? WindowsArguments.of(commandLine) : commandLine;
     }
 
     /**

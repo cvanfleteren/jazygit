@@ -106,6 +106,7 @@ class RepositoryIdentityTest {
 
         assertEquals(Option.none(), RepositoryIdentity.read(plain));
         assertEquals("plain", RepositoryIdentity.labelOf(plain));
-        assertEquals("/", RepositoryIdentity.labelOf(Path.of("/")));
+        // The root has no name of its own: it is named as the path is, "/", or "\" on Windows.
+        assertEquals(Path.of("/").toString(), RepositoryIdentity.labelOf(Path.of("/")));
     }
 }
