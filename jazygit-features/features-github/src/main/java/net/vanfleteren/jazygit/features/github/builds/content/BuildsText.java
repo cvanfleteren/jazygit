@@ -203,10 +203,11 @@ final class BuildsText {
     }
 
     /**
-     * How long the builds that passed took.
+     * How long the builds that passed took, but a partial re-run, which ran only what failed (ADR 222).
      */
     private static List<Duration> passed(List<Build> builds) {
-        return builds.filter(build -> build.outcome() == Outcome.PASSED).flatMap(Build::duration);
+        return builds.filter(build -> build.outcome() == Outcome.PASSED && !build.partial())
+                .flatMap(Build::duration);
     }
 
     /**
@@ -235,11 +236,11 @@ final class BuildsText {
     }
 
     /**
-     * How much longer than {@code median} {@code build} took, when it passed.
+     * How much longer than {@code median} {@code build} took, when it passed and is no partial re-run (ADR 222).
      */
     private static Option<Duration> difference(Build build, Option<Duration> median) {
         return build.duration()
-                .filter(done -> build.outcome() == Outcome.PASSED)
+                .filter(done -> build.outcome() == Outcome.PASSED && !build.partial())
                 .flatMap(done -> median.map(done::minus));
     }
 
@@ -423,6 +424,7 @@ final class BuildsText {
 
         private Line summary(List<Build> builds, Option<Duration> median) {
             List<Duration> passed = passed(builds);
+            int passing = builds.count(build -> build.outcome() == Outcome.PASSED);
             List<Span> counts = List.of(Outcome.values())
                     .map(outcome -> Tuple.of(outcome, builds.count(build -> build.outcome() == outcome)))
                     .filter(counted -> counted._2() > 0 || counted._1() != Outcome.RUNNING)
@@ -431,14 +433,15 @@ final class BuildsText {
             Option<Build> last = builds.find(build -> build.duration().isDefined());
             List<Span> times = median.map(middle -> List.of(dim(Messages.get(
                             "github.builds.times",
-                            String.valueOf(Math.round(100.0 * passed.size() / builds.size())),
+                            String.valueOf(Math.round(100.0 * passing / builds.size())),
                             duration(middle),
                             percentile(passed, 0.9).map(BuildsText::duration).getOrElse("")))))
                     .getOrElse(List.empty())
                     .appendAll(last.flatMap(build -> build.duration()
                                     .map(took -> List.of(
                                             dim("   " + Messages.get("github.builds.last", duration(took))),
-                                            median.map(middle -> took.minus(middle))
+                                            median.filter(middle -> !build.partial())
+                                                    .map(middle -> took.minus(middle))
                                                     .map(difference ->
                                                             span(" " + signed(difference), trend(difference, STEADY)))
                                                     .getOrElse(() -> dim("")))))
@@ -585,7 +588,7 @@ final class BuildsText {
                             .map(job -> Tuple.of(
                                     jobName(job.name()),
                                     job.startedAt()
-                                            .map(start -> Duration.between(build.started(), start))
+                                            .map(start -> Duration.between(build.createdAt(), start))
                                             .getOrElse(Duration.ZERO))))
                     .groupBy(Tuple2::_1)
                     .toList()
@@ -710,6 +713,11 @@ final class BuildsText {
                                                 when.format(build.createdAt()))))
                                 .appendAll(build.queued()
                                         .map(queued -> dim(Messages.get("github.builds.queued", duration(queued))))
+                                        .toList())
+                                .appendAll(Option.when(
+                                                build.rerun(),
+                                                () -> dim(Messages.get(
+                                                        "github.builds.attempt", String.valueOf(build.attempt()))))
                                         .toList())
                                 .toJavaList());
                         Map<String, Set<String>> ofBuild =

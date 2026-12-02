@@ -78,10 +78,48 @@ class BuildTest {
     }
 
     @Test
-    void aReRunTookFromItsFirstJobsStart() {
+    void aReRunTookFromItsAttemptsStartNotFromTheJobsItKept() {
+        // The job that passed in the first attempt is kept with its times; the failed one ran again an hour later.
+        Build rerun = build(2, job("SUCCESS", 5, 60), job("SUCCESS", 3650, 3700))
+                .withAttemptStarted(CREATED.plusSeconds(3600));
+
+        assertEquals(Option.of(Duration.ofSeconds(100)), rerun.duration());
+        assertEquals(Option.of(CREATED.plusSeconds(3600)), rerun.started());
+    }
+
+    @Test
+    void aReRunWhoseAttemptsStartIsNotReadHasNoDurationYet() {
         assertEquals(
-                Option.of(Duration.ofSeconds(100)),
-                build(2, job("SUCCESS", 3600, 3700), job("SUCCESS", 3650, 3660)).duration());
+                Option.none(),
+                build(2, job("SUCCESS", 5, 60), job("SUCCESS", 3650, 3700)).duration());
+    }
+
+    @Test
+    void aReRunThatKeptAJobFromTheAttemptBeforeIsPartial() {
+        Build kept = build(2, job("SUCCESS", 5, 60), job("SUCCESS", 3650, 3700))
+                .withAttemptStarted(CREATED.plusSeconds(3600));
+
+        assertEquals(true, kept.partial());
+    }
+
+    @Test
+    void aReRunOfAllItsJobsIsNoPartialOne() {
+        // "Re-run all jobs": every job started after its attempt did, so it is a whole build.
+        Build all = build(2, job("SUCCESS", 3610, 3660), job("SUCCESS", 3650, 3700))
+                .withAttemptStarted(CREATED.plusSeconds(3600));
+
+        assertEquals(false, all.partial());
+        assertEquals(Option.of(Duration.ofSeconds(100)), all.duration());
+    }
+
+    @Test
+    void aFirstAttemptIsNoPartialReRun() {
+        assertEquals(false, build(1, job("SUCCESS", 5, 60)).partial());
+    }
+
+    @Test
+    void onlyAnAttemptAfterTheFirstIsAReRun() {
+        assertEquals(List.of(false, true), List.of(build(1), build(2)).map(Build::rerun));
     }
 
     @Test

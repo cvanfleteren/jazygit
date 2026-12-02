@@ -3,6 +3,7 @@ package net.vanfleteren.jazygit.features.github.builds.screen;
 import io.vavr.collection.List;
 import io.vavr.collection.Map;
 import io.vavr.control.Option;
+import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.Build;
 import net.vanfleteren.jazygit.core.gh.model.BuildsPage;
 import net.vanfleteren.jazygit.core.gh.model.DefaultBranchPage;
@@ -11,6 +12,7 @@ import net.vanfleteren.jazygit.core.gh.model.WorkflowRunsPage;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.features.github.builds.FileAt;
+import net.vanfleteren.jazygit.features.github.builds.RunAttempt;
 import net.vanfleteren.jazygit.features.github.builds.Workflow;
 import net.vanfleteren.jazygit.kernel.state.Failure;
 import net.vanfleteren.jazygit.kernel.state.Model;
@@ -138,4 +140,9 @@ public sealed interface BuildsScreenMsg extends Msg {
      * The files of workflows were read at the commit of a run, each as its workflow, or none when it could not be.
      */
     record FilesRead(Map<FileAt, Option<Workflow>> files) implements BuildsScreenMsg {}
+
+    /**
+     * When the attempt of a re-run started was read, or none when it could not be (ADR 222).
+     */
+    record AttemptStartRead(RunAttempt attempt, Option<Instant> started) implements BuildsScreenMsg {}
 }

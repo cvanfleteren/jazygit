@@ -141,3 +141,5 @@ more can be read and nothing is being read, and `m to try again` after a failure
 A call for 25 commits costs about 3 of the 5,000 points an hour, and 2 to 3 s. So more is read when asked for, not
 once the list is scrolled to its end, and never everything at once: a branch of years has thousands of commits, read
 in minutes, and kept in memory for as long as the builds show.
+
+Amended by ADR 222: a re-run is timed from its attempt's start, which REST gives, and is left out of the median.

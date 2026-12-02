@@ -8,6 +8,7 @@ import io.vavr.collection.Map;
 import io.vavr.collection.Set;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.time.Instant;
 import java.util.Comparator;
 import lombok.With;
 import net.vanfleteren.jazygit.core.gh.model.Build;
@@ -19,6 +20,7 @@ import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.github.GitHubId;
 import net.vanfleteren.jazygit.features.github.builds.BuildPages;
 import net.vanfleteren.jazygit.features.github.builds.FileAt;
+import net.vanfleteren.jazygit.features.github.builds.RunAttempt;
 import net.vanfleteren.jazygit.features.github.builds.RunsDrawn;
 import net.vanfleteren.jazygit.features.github.builds.Workflow;
 import net.vanfleteren.jazygit.features.github.state.GitHubState;
@@ -53,6 +55,8 @@ import net.vanfleteren.jazygit.kernel.state.preferences.Screen;
  * @param freshness   when what it shows was last read, and which reads failed the last time
  * @param clicked     the run last clicked in the chart, for the runs pane to highlight, and how many clicks there
  *                    were, so that one on the same run again moves the cursor to it again
+ * @param starts      when attempts of re-runs started, read once each (ADR 222); none for one being read, or that
+ *                    could not be
  */
 @With
 public record BuildsScreen(
@@ -69,7 +73,8 @@ public record BuildsScreen(
         Option<Long> run,
         Option<Integer> inProgress,
         Freshness freshness,
-        Option<BuildsScreen.Clicked> clicked) {
+        Option<BuildsScreen.Clicked> clicked,
+        Map<RunAttempt, Option<Instant>> starts) {
 
     /**
      * The commits of the default branch read each time the screen looks again: one call (ADR 212).
@@ -118,7 +123,8 @@ public record BuildsScreen(
             Option.none(),
             Option.none(),
             Freshness.NEVER,
-            Option.none());
+            Option.none(),
+            HashMap.empty());
 
     /**
      * Where the model keeps what the screen shows, as a part of GitHub's feature (ADR 157).
@@ -190,10 +196,47 @@ public record BuildsScreen(
     }
 
     /**
-     * The runs of the workflow highlighted that the filter keeps, the newest first, as far as they are read; loading
-     * while the workflows or they are not read yet.
+     * The runs of the workflow highlighted that the filter keeps, the newest first, as far as they are read, each
+     * re-run with when its attempt started once that is read (ADR 222); loading while the workflows or they are not
+     * read yet.
      */
     public Loadable<List<Build>> filtered() {
+        return kept().map(read -> read.map(this::timed));
+    }
+
+    /**
+     * Of the re-runs that are done and show, among those the filter keeps and the last of each workflow on the default
+     * branch, the attempts whose start is not read yet nor being read (ADR 222).
+     */
+    public List<RunAttempt> unstarted() {
+        return kept().getOrElse(List.empty())
+                .appendAll(listed().flatMap(workflow -> lastOnDefault(workflow.name())))
+                .filter(build -> build.rerun() && build.outcome() != Build.Outcome.RUNNING)
+                .map(RunAttempt::of)
+                .filter(attempt -> !starts.containsKey(attempt))
+                .distinct();
+    }
+
+    /**
+     * This, with the starts of {@code read} merged into those read; an attempt being read is in it as none.
+     */
+    public BuildsScreen withStarted(Map<RunAttempt, Option<Instant>> read) {
+        return withStarts(starts.merge(read, (was, now) -> now));
+    }
+
+    /**
+     * {@code build}, a re-run with when its attempt started once that is read.
+     */
+    private Build timed(Build build) {
+        return build.rerun()
+                ? starts.get(RunAttempt.of(build))
+                        .flatMap(start -> start)
+                        .map(build::withAttemptStarted)
+                        .getOrElse(build)
+                : build;
+    }
+
+    private Loadable<List<Build>> kept() {
         return shown().map(workflow -> switch (filter) {
                     case EVERY_BRANCH ->
                         runs.get(workflow.id()).map(BuildPages::builds).getOrElse(Loadable::loading);
@@ -290,10 +333,11 @@ public record BuildsScreen(
     }
 
     /**
-     * The builds on the default branch read, the newest first.
+     * The builds on the default branch read, the newest first, each re-run with when its attempt started once that is
+     * read (ADR 222).
      */
     public List<Build> defaultBuilds() {
-        return onDefault.builds().getOrElse(List.empty());
+        return onDefault.builds().getOrElse(List.empty()).map(this::timed);
     }
 
     /**
@@ -308,12 +352,13 @@ public record BuildsScreen(
     }
 
     /**
-     * How long the runs of the workflow highlighted that passed took on every branch, once they are read.
+     * How long the runs of the workflow highlighted that passed took on every branch, but partial re-runs, once they
+     * are read (ADR 222).
      */
     private Option<RunsDrawn.Baseline> baseline() {
         return shown().flatMap(workflow -> runs.get(workflow.id()))
                 .flatMap(read -> read.builds().toOption())
-                .map(read -> read.filter(build -> build.outcome() == Build.Outcome.PASSED)
+                .map(read -> read.filter(build -> build.outcome() == Build.Outcome.PASSED && !build.partial())
                         .flatMap(Build::duration))
                 .flatMap(passed ->
                         RunsDrawn.median(passed).map(middle -> new RunsDrawn.Baseline(middle, passed.size())));
