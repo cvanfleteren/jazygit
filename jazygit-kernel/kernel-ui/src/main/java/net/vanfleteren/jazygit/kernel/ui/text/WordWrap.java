@@ -4,14 +4,21 @@ import io.vavr.Tuple;
 import io.vavr.collection.Iterator;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
+import java.util.function.IntPredicate;
 
 /**
  * Where a line of text is cut to wrap it on words onto rows of a width (ADR 223): after a run of spaces, which stay at
- * the end of the row they follow, where they show as nothing; a word wider than a row where the row ends. Characters
+ * the end of the row they follow, where they show as nothing; else, in a word without spaces, as code often has,
+ * after its last punctuation that fits ({@link #PUNCTUATION}); a word without either where the row ends. Characters
  * are kept whole, those of more than one code point too. Unlike {@link TextWidth#wrapped}, it says where in the text
  * each row starts, so what is drawn of the text, and what is searched in it, can be cut at the same places.
  */
 public final class WordWrap {
+
+    /**
+     * What a word without spaces breaks after, when it has to: what parts code, a path or a dashed word.
+     */
+    private static final String PUNCTUATION = ".(,/-";
 
     private WordWrap() {}
 
@@ -47,11 +54,21 @@ public final class WordWrap {
             int word = spacesFrom(text, fits);
             return word == text.length() ? Option.none() : Option.some(hasWord(text, at, fits) ? word : fits);
         }
-        int cut = Iterator.rangeBy(fits, at, -1)
-                .find(k -> Character.isWhitespace(text.charAt(k - 1)))
+        int cut = lastBreak(text, at, fits, Character::isWhitespace)
                 .filter(k -> hasWord(text, at, k))
+                // A word without spaces, as code often is, after its last punctuation that fits.
+                .orElse(() -> lastBreak(text, at, fits, c -> PUNCTUATION.indexOf(c) >= 0)
+                        .filter(k -> hasWord(text, at, k)))
                 .getOrElse(fits);
         return Option.some(cut);
+    }
+
+    /**
+     * The last index from {@code at} up to {@code fits} of {@code text} that comes after a character that is
+     * {@code after}, past {@code at}.
+     */
+    private static Option<Integer> lastBreak(String text, int at, int fits, IntPredicate after) {
+        return Iterator.rangeBy(fits, at, -1).find(k -> after.test(text.charAt(k - 1)));
     }
 
     /**

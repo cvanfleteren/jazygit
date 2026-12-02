@@ -38,6 +38,20 @@ class WordWrapTest {
     }
 
     @Test
+    void aWordWithoutSpacesBreaksAfterItsLastPunctuationThatFits() {
+        // As code is: a call with a long key, indented.
+        assertEquals(List.of(29), WordWrap.cuts("    get(\"changes.dialog.diff.wrap.notRich\"),", 30));
+        assertEquals(List.of(4, 8), WordWrap.cuts("a/b/c/d/e/f", 4));
+        assertEquals(List.of(6), WordWrap.cuts("f(a,b,c)", 6));
+        assertEquals(List.of(8), WordWrap.cuts("one-two-three", 8));
+    }
+
+    @Test
+    void aSpaceIsPreferredToPunctuation() {
+        assertEquals(List.of(4), WordWrap.cuts("aaa bb.cc.dd", 9));
+    }
+
+    @Test
     void theIndentationIsNoWordToBreakAfter() {
         assertEquals(List.of(6), WordWrap.cuts("    abcdefgh", 6));
     }

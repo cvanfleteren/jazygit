@@ -18,8 +18,11 @@ that wrapped by itself would set each of them off by the rows it added.
 - **The rich view wraps a line wider than its area when `ui.diff-wrap` is on**, off by default, switched in the popup
   of the diff options and kept for the next session. It is drawn wrapped, as `RichDiff` draws it: a line wrapped is
   as many `Line`s, so each index stays one of rows.
-- **It wraps on words**: after a run of spaces, the spaces kept at the end of the row, where they show as nothing. A
-  word wider than a row is cut where the row ends, between characters, never inside one (`WordWrap`).
+- **It wraps on words**: after a run of spaces, the spaces kept at the end of the row, where they show as nothing.
+  A word without spaces, as code often has (`Messages.get("changes.dialog.diffOptions.wrap")`), breaks after its last
+  `.`, `(`, `,`, `/` or `-` that fits; a space is preferred when the row has one. Only a word without either is cut
+  where the row ends, between characters, never inside one (`WordWrap`). The indentation of a line is no word to
+  break after.
 - **A row it wraps onto starts with `↪`** where the marker of the line is, after a gutter without numbers that keeps
   the rule, and the mark of a thread that covers the line. A changed line keeps its tint on each of its rows; the
   column of a version blamed (ADR 147) is blank beside them.
