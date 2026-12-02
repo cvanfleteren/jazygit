@@ -125,7 +125,8 @@ final class CliPullRequest {
      * {@code :} of an scp-like URL ({@code git@host:owner/name}) read as a {@code /}.
      */
     private static String path(String url) {
-        String lower = url.strip().toLowerCase(Locale.ROOT).replaceAll("/+$", "");
+        // A path on disk on Windows separates its directories with "\".
+        String lower = url.strip().toLowerCase(Locale.ROOT).replace('\\', '/').replaceAll("/+$", "");
         String bare = lower.endsWith(".git") ? lower.substring(0, lower.length() - ".git".length()) : lower;
         return bare.contains("://") ? bare : bare.replace(':', '/');
     }

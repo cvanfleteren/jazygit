@@ -7,6 +7,7 @@ import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.nio.file.Path;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
+import net.vanfleteren.jazygit.core.process.CommandLine;
 import net.vanfleteren.jazygit.core.process.ExecutedCommand;
 import net.vanfleteren.jazygit.core.repo.RemoteAddress;
 import net.vanfleteren.jazygit.core.repo.RemoteName;
@@ -57,6 +58,11 @@ class CliRemoteChangesTest {
         return new CliRemotes(repo, HashMap::empty);
     }
 
+    /** {@code path} as a command line shows it: quoted when it holds a character a shell reads, as "\" on Windows. */
+    private static String arg(Path path) {
+        return CommandLine.format(List.of(path.toString()));
+    }
+
     @Test
     void anAddedRemoteIsFetchedRightAway() throws Exception {
         Path origin = dir.resolve("origin.git");
@@ -69,7 +75,7 @@ class CliRemoteChangesTest {
         assertTrue(git(repo, "branch", "-r").contains("origin/main"));
         assertEquals(
                 List.of(
-                        "git remote add -- origin " + origin,
+                        "git remote add -- origin " + arg(origin),
                         "git fetch --porcelain --prune --no-write-fetch-head origin"),
                 ran.map(ExecutedCommand::line));
     }
@@ -86,7 +92,8 @@ class CliRemoteChangesTest {
         assertEquals(nowhere + "\n", git(repo, "config", "remote.origin.url"));
         assertEquals(2, failure.commands().size());
         assertEquals(
-                "git remote add -- origin " + nowhere, failure.commands().head().line());
+                "git remote add -- origin " + arg(nowhere),
+                failure.commands().head().line());
     }
 
     @Test

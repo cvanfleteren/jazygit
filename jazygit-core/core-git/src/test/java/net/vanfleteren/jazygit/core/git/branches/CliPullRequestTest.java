@@ -213,6 +213,22 @@ class CliPullRequestTest {
     }
 
     @Test
+    void aRemoteOnDiskNamesTheRepositoryByItsPathAlsoOnWindows() {
+        HashMap<RemoteName, RemoteUrl> urls = HashMap.of(
+                        "origin", "C:\\Users\\me\\owner\\repo.git",
+                        "other", "/home/me/owner/repository.git")
+                .mapKeys(RemoteName::new)
+                .mapValues(RemoteUrl::new);
+
+        assertEquals(
+                Option.of(new RemoteName("origin")),
+                CliPullRequest.remoteOf(urls, new RepoSlug("owner/repo"), "github.com"));
+        assertEquals(
+                Option.of(new RemoteName("other")),
+                CliPullRequest.remoteOf(urls, new RepoSlug("owner/repository"), "github.com"));
+    }
+
+    @Test
     void aRemoteOnTheHostOfTheRepositoryComesBeforeAMirrorElsewhere() {
         HashMap<RemoteName, RemoteUrl> urls = HashMap.of(
                         "backup", "https://gitlab.com/owner/repo.git",

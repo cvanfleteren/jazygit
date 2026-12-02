@@ -10,13 +10,13 @@ import io.vavr.control.Either;
 import io.vavr.control.Option;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import net.vanfleteren.jazygit.core.git.model.PullMode;
 import net.vanfleteren.jazygit.core.git.process.GitCommand;
 import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.core.git.process.GitFailure;
+import net.vanfleteren.jazygit.core.process.CommandLine;
 import net.vanfleteren.jazygit.core.process.SshAsking;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
@@ -97,18 +97,8 @@ class CliRemotesTest {
         run(dir, "git", "init", "-q", "-b", "main", repo.toString());
         run(repo, "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "first");
         run(repo, "git", "remote", "add", "origin", origin.toString());
-        run(
-                repo,
-                "git",
-                "config",
-                "remote.origin.uploadpack",
-                probe(dir, "upload-pack", log).toString());
-        run(
-                repo,
-                "git",
-                "config",
-                "remote.origin.receivepack",
-                probe(dir, "receive-pack", log).toString());
+        run(repo, "git", "config", "remote.origin.uploadpack", probe(dir, "upload-pack", log));
+        run(repo, "git", "config", "remote.origin.receivepack", probe(dir, "receive-pack", log));
         AtomicInteger asked = new AtomicInteger();
         CliRemotes remotes = new CliRemotes(repo, () -> HashMap.of("JAZYGIT_PROBE", "call " + asked.incrementAndGet()));
 
@@ -242,11 +232,10 @@ class CliRemotesTest {
         Path repo = dir.resolve("repo");
         Path ssh = dir.resolve("ssh.sh");
         Files.writeString(ssh, "#!/bin/sh\necho '" + said + "' >&2\nexit 255\n");
-        Files.setPosixFilePermissions(ssh, PosixFilePermissions.fromString("rwxr-xr-x"));
         run(dir, "git", "init", "-q", "-b", "main", repo.toString());
         run(repo, "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "first");
         run(repo, "git", "remote", "add", "origin", "git@example.invalid:owner/repo.git");
-        run(repo, "git", "config", "core.sshCommand", ssh.toString());
+        run(repo, "git", "config", "core.sshCommand", shellScript(ssh));
         run(repo, "git", "config", "branch.main.remote", "origin");
         run(repo, "git", "config", "branch.main.merge", "refs/heads/main");
         return repo;
@@ -260,14 +249,21 @@ class CliRemotesTest {
      * A script that git runs as the {@code command} of the remote: it logs the variable the credentials set, then is
      * that command.
      */
-    private static Path probe(Path dir, String command, Path log) throws Exception {
+    private static String probe(Path dir, String command, Path log) throws Exception {
         Path script = dir.resolve(command + ".sh");
         Files.writeString(
                 script,
                 "#!/bin/sh\necho \"" + command + " $JAZYGIT_PROBE\" >> '" + log + "'\nexec git " + command
                         + " \"$@\"\n");
-        Files.setPosixFilePermissions(script, PosixFilePermissions.fromString("rwxr-xr-x"));
-        return script;
+        return shellScript(script);
+    }
+
+    /**
+     * The command that runs {@code script} with {@code sh}, which git runs through its shell: no executable bit, which
+     * Windows has not, and the {@code sh} of Git for Windows there.
+     */
+    private static String shellScript(Path script) {
+        return CommandLine.format(List.of("sh", script.toString()));
     }
 
     private static void run(Path in, String... command) throws Exception {

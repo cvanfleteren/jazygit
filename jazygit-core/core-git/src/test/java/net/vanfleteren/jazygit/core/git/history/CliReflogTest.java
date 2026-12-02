@@ -145,7 +145,10 @@ class CliReflogTest {
         String gone = git(repo, 0, "rev-parse", "HEAD").strip();
         git(repo, 4_000, "checkout", "-q", "main");
         git(repo, 0, "branch", "-q", "-D", "tmp");
-        Files.delete(repo.resolve(".git/objects/" + gone.substring(0, 2) + "/" + gone.substring(2)));
+        Path object = repo.resolve(".git/objects/" + gone.substring(0, 2) + "/" + gone.substring(2));
+        // git writes its objects read-only, which Windows will not delete.
+        object.toFile().setWritable(true);
+        Files.delete(object);
 
         List<ReflogEntry> entries = entries(new CliHistory(repo).reflog(0, 10));
 
