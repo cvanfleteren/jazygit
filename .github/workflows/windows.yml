@@ -12,6 +12,10 @@ on:
       - 'jazygit-lib/**'
       - 'jazygit-test-support/**'
       - '**/pom.xml'
+      - '.mvn/**'
+      - 'mvnw.cmd'
+      - '.gitattributes'
+      - '.github/actions/maven-cache/**'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
 
@@ -26,10 +30,7 @@ jobs:
   core-git:
     runs-on: windows-latest
     steps:
-      # The test resources as committed: the runner's git would else check them out with CRLF line endings.
-      - name: Keep line endings as committed
-        run: git config --global core.autocrlf false
-
+      # .gitattributes checks the files out with LF line endings, whatever core.autocrlf says.
       - name: Checkout repository
         uses: actions/checkout@v7
 
