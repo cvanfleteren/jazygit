@@ -45,9 +45,9 @@
         <snakeyaml-engine.version>3.2</snakeyaml-engine.version>
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.102.0</palantir-java-format.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <errorprone.version>2.53.0</errorprone.version>
-        <native-maven-plugin.version>1.1.19</native-maven-plugin.version>
+        <native-maven-plugin.version>1.1.20</native-maven-plugin.version>
         <pitest.version>1.30.2</pitest.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
         <pitest.threads>8</pitest.threads>
@@ -433,7 +433,7 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
-                    <version>3.7.0</version>
+                    <version>3.8.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.graalvm.buildtools</groupId>
