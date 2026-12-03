@@ -41,7 +41,7 @@
           pname = "jazygit";
           inherit version src;
           # Changes with every dependency in the poms; .github/workflows/nix.yml puts the new one in a pull request.
-          mvnHash = "sha256-/dyiplgTWykORD1YaRZX/2oJWJ5U6Tdp+uW5dqQ6nyg=";
+          mvnHash = "sha256-kaXU+RT/fqIwHcUTu6CG0yXXZ0b9d0TaizUEpZUcvr0=";
           # The tests and checks run in CI; spotless would rewrite the sources it builds.
           mvnParameters = "-Pnative -DskipTests -Dspotless.skip";
           # Fetching the dependencies runs the same build, of which only the Maven repository is kept, so it skips the
