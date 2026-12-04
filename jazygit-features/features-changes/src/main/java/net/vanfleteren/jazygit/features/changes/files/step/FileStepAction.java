@@ -12,7 +12,8 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 /**
  * Moving to the next or the previous file of the files pane, from the diff in the content panel, which keeps the focus
  * (ADR 117), or from the files pane itself, past the directories {@code j} and {@code k} stop on. The keys are in
- * every diff, rich or plain; the app moves the highlight only when what the content panel shows is the files pane's.
+ * every diff, rich or plain, and in every tree of the files pane; the app moves the highlight only while the files pane
+ * or what the content panel shows of it has the focus.
  */
 public final class FileStepAction {
 
