@@ -237,16 +237,6 @@ final class FocusKeeper {
     }
 
     /**
-     * Whether the content shown for the pane {@code pane} has the focus, or had it before a popup took it.
-     */
-    boolean inContentOf(Model model, PaneId pane) {
-        return onScreen(focus())
-                .orElse(model.shownPane())
-                .flatMap(onScreen -> contentPanel.paneOfArea(model, onScreen))
-                .contains(pane);
-    }
-
-    /**
      * Gives the focus back to the pane whose content has it, and says whether there was one.
      */
     boolean leaveScrollArea() {
