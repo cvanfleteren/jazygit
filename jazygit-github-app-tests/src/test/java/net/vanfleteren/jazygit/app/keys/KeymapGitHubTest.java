@@ -59,6 +59,8 @@ class KeymapGitHubTest {
                         "changes.help.commitFiles.edit",
                         "github.help.commitFiles.refresh",
                         "changes.help.commitFiles.filter",
+                        "changes.help.files.nextFile",
+                        "changes.help.files.previousFile",
                         "changes.help.commitFiles.close",
                         "changes.help.commitFiles.allFiles",
                         "changes.help.commitFiles.listed",

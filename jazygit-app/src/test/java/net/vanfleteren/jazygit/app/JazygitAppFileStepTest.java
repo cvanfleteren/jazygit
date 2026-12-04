@@ -52,7 +52,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * J and K in the content panel move the highlight of the files pane to the next and the previous file, and the content
- * keeps the focus (ADR 117).
+ * keeps the focus (ADR 117); in the files pane itself they do the same, and the pane keeps the focus.
  */
 class JazygitAppFileStepTest {
 
@@ -82,6 +82,71 @@ class JazygitAppFileStepTest {
             pilot.press('K');
             awaitModel(testRunner, app, model -> shownFiles(model).contains(List.of(CONTENT_PANEL)));
             assertInContent(testRunner);
+        } finally {
+            app.onStop();
+        }
+    }
+
+    @Test
+    void inTheFilesPaneJAndKMoveToTheNextAndThePreviousFileAndThePaneKeepsTheFocus() throws Exception {
+        TestApp app = new TestApp();
+        try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(app::frame, SIZE, tickless())) {
+            app.start(testRunner);
+            Pilot pilot = inTheFilesPaneOn(testRunner, app, SAMPLE_DATA);
+
+            // From the directory of the first file, to that file, and past the directory of the next one to it.
+            pilot.press('J');
+            pilot.press('J');
+            awaitModel(testRunner, app, model -> shownFiles(model).contains(List.of(CONTENT_PANEL)));
+            pilot.pause();
+            assertEquals(FilesPanel.ID, onRenderThread(testRunner, () -> focusedId(testRunner)));
+
+            pilot.press('K');
+            awaitModel(testRunner, app, model -> shownFiles(model).contains(List.of(SAMPLE_DATA)));
+            pilot.pause();
+            assertEquals(FilesPanel.ID, onRenderThread(testRunner, () -> focusedId(testRunner)));
+
+            pilot.press('K');
+            awaitModel(
+                    testRunner, app, model -> model.outcome().notice().contains(new FileStepNotice.NoPreviousFile()));
+        } finally {
+            app.onStop();
+        }
+    }
+
+    @Test
+    void inTheFilesOfACommitInTheFilesPaneJMovesToItsNextFile() throws Exception {
+        TestApp app = new TestApp(new Env(withCommitFiles()));
+        try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(app::frame, SIZE, tickless())) {
+            app.start(testRunner);
+            SettledPilot.focus(testRunner, CommitsPanel.ID, app.drawnAt::size);
+            awaitModel(
+                    testRunner,
+                    app,
+                    model -> model.repoView().preview().commitDetail().isDefined());
+            Pilot pilot = SettledPilot.of(testRunner, app.drawnAt::size);
+            pilot.press(KeyCode.ENTER);
+            awaitModel(
+                    testRunner,
+                    app,
+                    model -> model.repoView()
+                            .files()
+                            .commitFiles()
+                            .exists(view -> view.files().toOption().isDefined()));
+            for (int row = 0;
+                    row < 5
+                            && !onRenderThread(testRunner, () -> commitFileShown(app.model()))
+                                    .contains("x.txt");
+                    row++) {
+                pilot.press(KeyCode.DOWN);
+                pilot.pause();
+            }
+            awaitModel(testRunner, app, model -> commitFileShown(model).contains("x.txt"));
+
+            pilot.press('J');
+            awaitModel(testRunner, app, model -> commitFileShown(model).contains("y.txt"));
+            pilot.pause();
+            assertEquals(FilesPanel.ID, onRenderThread(testRunner, () -> focusedId(testRunner)));
         } finally {
             app.onStop();
         }
@@ -501,6 +566,24 @@ class JazygitAppFileStepTest {
         pilot.press(KeyCode.RIGHT);
         pilot.pause();
         assertInContent(testRunner);
+        return pilot;
+    }
+
+    /**
+     * Highlights the first node of the files pane that shows the diff of {@code path} alone, the pane keeping the focus.
+     */
+    private static Pilot inTheFilesPaneOn(ToolkitTestRunner testRunner, TestApp app, String path) throws Exception {
+        SettledPilot.focus(testRunner, FilesPanel.ID, app.drawnAt::size);
+        Pilot pilot = SettledPilot.of(testRunner, app.drawnAt::size);
+        for (int row = 0;
+                row < 10
+                        && !onRenderThread(testRunner, () -> shownFiles(app.model()))
+                                .contains(List.of(path));
+                row++) {
+            pilot.press(KeyCode.DOWN);
+            pilot.pause();
+        }
+        awaitModel(testRunner, app, model -> shownFiles(model).contains(List.of(path)));
         return pilot;
     }
 

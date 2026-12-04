@@ -235,13 +235,14 @@ public class JazygitApp extends ToolkitApp {
     }
 
     /**
-     * Moves the highlight of the files pane to its file {@code step} of the one highlighted, while the content the pane
-     * shows has the focus, or had it before a popup took it; the content then shows that file, and keeps the focus. At
-     * the last or the first file, the model says there is none. On the content of another pane, nothing happens.
+     * Moves the highlight of the files pane to its file {@code step} of the one highlighted, while the pane or the
+     * content it shows has the focus, or had it before a popup took it; the content then shows that file, and whichever
+     * had the focus keeps it. At the last or the first file, the model says there is none. On another pane or its
+     * content, nothing happens.
      */
     private void stepFile(FileStepMsg.Step step) {
         Model model = model();
-        if (!focus.inContentOf(model, PaneId.FILES)) {
+        if (!focus.activePane(model, focus.focus()).contains(PaneId.FILES)) {
             return;
         }
         List<ScrolledContent> before =
