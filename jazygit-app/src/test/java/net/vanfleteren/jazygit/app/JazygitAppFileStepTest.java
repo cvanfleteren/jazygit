@@ -14,6 +14,7 @@ import dev.tamboui.tui.pilot.Pilot;
 import io.vavr.collection.List;
 import io.vavr.control.Either;
 import io.vavr.control.Option;
+import java.util.function.Function;
 import net.vanfleteren.jazygit.core.git.Git;
 import net.vanfleteren.jazygit.core.git.StubGit;
 import net.vanfleteren.jazygit.core.git.files.StubDiffs;
@@ -265,22 +266,22 @@ class JazygitAppFileStepTest {
 
             // A binary file shows a note, which holds the focus, so the next J still goes on.
             pilot.press('J');
-            awaitModel(testRunner, app, model -> unchangedShown(model).contains("b.bin"));
+            awaitWalked(testRunner, app, model -> unchangedShown(model).contains("b.bin"));
             pilot.pause();
             assertFocused(testRunner, AreaId.FILE_NOTE);
 
             pilot.press('J');
-            awaitModel(testRunner, app, model -> unchangedShown(model).contains("c.txt"));
+            awaitWalked(testRunner, app, model -> unchangedShown(model).contains("c.txt"));
             pilot.pause();
             assertFocused(testRunner, AreaId.FILE_CONTENT);
 
             pilot.press('K');
-            awaitModel(testRunner, app, model -> unchangedShown(model).contains("b.bin"));
+            awaitWalked(testRunner, app, model -> unchangedShown(model).contains("b.bin"));
             pilot.pause();
             assertFocused(testRunner, AreaId.FILE_NOTE);
 
             pilot.press('K');
-            awaitModel(
+            awaitWalked(
                     testRunner,
                     app,
                     model -> model.repoView().files().unchanged().isEmpty()
@@ -535,6 +536,26 @@ class JazygitAppFileStepTest {
                 .map(Preview::key)
                 .filter(files -> files.size() == 1)
                 .map(files -> files.head().path().value());
+    }
+
+    /**
+     * Waits until {@code expected} holds of the model, as a step of J or K should get it to; failing, says where the
+     * focus is, what the model noticed and what the content panel shows, which tells a step not taken from one taken
+     * and undone.
+     */
+    private static void awaitWalked(ToolkitTestRunner testRunner, TestApp app, Function<Model, Boolean> expected)
+            throws Exception {
+        try {
+            awaitModel(testRunner, app, expected);
+        } catch (AssertionError timedOut) {
+            String state = onRenderThread(
+                    testRunner,
+                    () -> "focus " + focusedId(testRunner)
+                            + ", notice " + app.model().outcome().notice()
+                            + ", unchanged " + app.model().repoView().files().unchanged()
+                            + ", diff of " + shownFiles(app.model()));
+            throw new AssertionError(timedOut.getMessage() + " (" + state + ")", timedOut);
+        }
     }
 
     private static void assertFocused(ToolkitTestRunner testRunner, AreaId area) throws Exception {
