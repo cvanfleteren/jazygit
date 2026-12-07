@@ -35,10 +35,13 @@ Features to consider, roughly most valuable first.
    to the commit.
 9. **Search commits.** Filter by message, author or path (`-S` for pickaxe), possibly reusing `ListFilter`.
 10. **Commit graph.** `CommitGraph` exists in the model; draw the lanes in the commits panel if it doesn't yet.
-11. **Diff options.** Ignoring whitespace is done (Ctrl+W, `DiffOptions`), and so is the rich view of the changes of
-    the working tree, of a commit and of a stash, with line numbers and the changed words highlighted (Ctrl+D), its code coloured by its syntax (53), the amount of context (`{` and `}`), and more lines
-    around one hunk (`[`, `]` and Enter on a marker), and the old and the new file side by side (`|`). Still to do: the rich view for the diff of a pull request. The pull request diff (`gh pr diff`) shows
-    all whitespace; it could be filtered, or read with git when the branches are fetched.
+11. **Diff options.** Ignoring whitespace is done (Ctrl+W, `DiffOptions`), and so is the rich view
+    of the changes of the working tree, of a commit and of a stash, with line numbers and the
+    changed words highlighted (Ctrl+D), its code coloured by its syntax (53), the amount of context
+    (`{` and `}`), and more lines around one hunk (`[`, `]` and Enter on a marker), and the old
+    and the new file side by side (`|`). Still to do: the rich view for the diff of a pull request.
+    The pull request diff (`gh pr diff`) shows all whitespace; it could be filtered, or read with
+    git when the branches are fetched.
     - **More of the syntax** in the rich view (53): a table in the settings from paths to languages, for the
       extensions a team makes up; more languages; the code in a fenced block of Markdown in its own language; Rust's
       raw strings, nested block comments, shell heredocs, and the expressions in Python's f-strings and Kotlin's

@@ -25,11 +25,15 @@ another tool adds it there too.
 
 ## Value indicators
 
-⭐⭐⭐ **High value**: Explains fundamental architectural decisions, lists rejected alternatives, discusses trade-offs, or documents important behavioral concerns. These ADRs teach you *why* the codebase is structured this way.
+⭐⭐⭐ **High value**: Explains fundamental architectural decisions, lists rejected alternatives,
+discusses trade-offs, or documents important behavioral concerns. These ADRs teach you *why* the
+codebase is structured this way.
 
-⭐⭐ **Medium value**: Documents meaningful decisions with some context about alternatives or trade-offs, but focused more on specific features or optimizations than on architecture.
+⭐⭐ **Medium value**: Documents meaningful decisions with some context about alternatives or
+trade-offs, but focused more on specific features or optimizations than on architecture.
 
-⭐ **Low value**: Primarily describes *what* was implemented rather than *why*. Could mostly be inferred from the code. Kept for historical context or as examples of the feature pattern.
+⭐ **Low value**: Primarily describes *what* was implemented rather than *why*. Could mostly be
+inferred from the code. Kept for historical context or as examples of the feature pattern.
 
 ## Index by category
 
@@ -293,7 +297,8 @@ These ADRs document specific feature decisions that don't fit other categories.
 
 ### Removed and folded ADRs
 
-These ADRs no longer exist as standalone files. Their content is either folded into another ADR or was removed because it added no lasting value.
+These ADRs no longer exist as standalone files. Their content is either folded into another ADR or
+was removed because it added no lasting value.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -339,4 +344,7 @@ These ADRs no longer exist as standalone files. Their content is either folded i
 | 118 | [Left held down stops at the start of the lines](0118-left-held-down-stops-at-the-start-of-the-lines.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
 | 134 | [Where a new worktree starts out](0134-where-a-new-worktree-starts-out.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
 
-**Note on code references**: All Javadoc and comment references to the removed ADRs have been cleaned up from the Java source files. References in other ADR documents are left as written, as they provide historical context about how decisions related to each other. The full text of each removed ADR is available in git history with: `git log --all -p -- 'documentation/adr/NNNN-*'`.
+**Note on code references**: All Javadoc and comment references to the removed ADRs have been
+cleaned up from the Java source files. References in other ADR documents are left as written, as
+they provide historical context about how decisions related to each other. The full text of each
+removed ADR is available in git history with: `git log --all -p -- 'documentation/adr/NNNN-*'`.
