@@ -94,8 +94,8 @@ public final class ReactUpdate {
     }
 
     /**
-     * The comment the cursor {@code on} is on, with its thread and the files listed, if the viewer may react to it now
-     *: chosen as for an edit or a delete, and not while a reaction to it is sent, which a second one, chosen
+     * The comment the cursor {@code on} is on, with its thread and the files listed, if the viewer may react to it
+     * now: chosen as for an edit or a delete, and not while a reaction to it is sent, which a second one, chosen
      * from what was read before, could undo.
      */
     private static Either<Why, OnComment> reactable(Model model, Anchor on) {

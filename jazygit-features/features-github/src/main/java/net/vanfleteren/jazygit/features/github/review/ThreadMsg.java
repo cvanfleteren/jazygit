@@ -22,8 +22,8 @@ public sealed interface ThreadMsg extends Msg {
     record ThreadToggled(DiffCursorAt at) implements ThreadMsg {}
 
     /**
-     * The user asked to open the pull request in the browser, on the comment of the cursor {@code at}, if it is on one
-     *.
+     * The user asked to open the pull request in the browser, on the comment of the cursor {@code at}, if it is on
+     * one.
      */
     record OpenAsked(DiffCursorAt at) implements ThreadMsg {}
 }

@@ -137,8 +137,8 @@ public record PrRemarks(
     }
 
     /**
-     * These with the comment with the id {@code comment} saying {@code body}, as GitHub holds it once it is edited
-     *. Changed so, they are of a newer version, which a read started before is older than.
+     * These with the comment with the id {@code comment} saying {@code body}, as GitHub holds it once it is edited.
+     * Changed so, they are of a newer version, which a read started before is older than.
      */
     public PrRemarks withEdited(ReviewThread.Comment.Id comment, String body) {
         return withComment(comment, each -> each.withBody(body));

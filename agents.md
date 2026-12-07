@@ -117,5 +117,6 @@ names and Javadoc are the exact rules. Write to them from the start:
   Javadoc.
 - Its number is the next one free on `origin/main` (after `git fetch`) *and* in the open PRs (`gh pr list`,
   `gh pr view N --json files`): parallel branches claim numbers all the time. Check again before opening the PR.
-- ADRs on main are a historical record, immutable: a new ADR amends one, and the old one gains only a line such as
-  "Amended by ADR NNNN: <why>".
+- ADRs on main are a historical record. A new ADR amends one, and the old one gains only a line such as
+  "Amended by ADR NNNN: <why>". A low-value ADR may be removed when it only describes what was implemented
+  rather than why; its text stays in git history, and the index says why it was removed.

@@ -54,8 +54,7 @@ final class CommentsQuery {
 
     /*
      * A comment, hidden for the reason GitHub gives when it is minimized. gh gives no rights of it, only whether the
-     * viewer wrote it, who may then edit and delete it; nor whether they may react, which they are taken to
-     *.
+     * viewer wrote it, who may then edit and delete it; nor whether they may react, which they are taken to.
      */
     static final Decoder<PullRequestComment> COMMENT = map7(
             field("id", string()),

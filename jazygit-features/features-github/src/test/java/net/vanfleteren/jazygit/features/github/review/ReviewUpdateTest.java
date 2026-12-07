@@ -42,8 +42,8 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import org.junit.jupiter.api.Test;
 
 /**
- * Commenting on the lines of the diff of a pull request's files from its cursor (ADR 60), and editing a comment of it
- *.
+ * Commenting on the lines of the diff of a pull request's files from its cursor (ADR 60), and editing a comment of
+ * it.
  */
 class ReviewUpdateTest {
 

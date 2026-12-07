@@ -34,8 +34,7 @@ public interface Reviews {
     Either<GhFailure, List<ExecutedCommand>> deleteComment(PullRequestComment.Id comment);
 
     /**
-     * Changes the comment of the conversation on a pull request with node id {@code comment} to {@code body}
-     *.
+     * Changes the comment of the conversation on a pull request with node id {@code comment} to {@code body}.
      */
     Either<GhFailure, Edited> editComment(PullRequestComment.Id comment, String body);
 
@@ -70,8 +69,8 @@ public interface Reviews {
     Either<GhFailure, List<ExecutedCommand>> resolve(ReviewThread.Id thread, boolean resolved);
 
     /**
-     * Deletes the comment of a review thread with node id {@code comment}; one that is gone already counts as deleted
-     *.
+     * Deletes the comment of a review thread with node id {@code comment}; one that is gone already counts as
+     * deleted.
      */
     Either<GhFailure, List<ExecutedCommand>> deleteRemark(ReviewThread.Comment.Id comment);
 

@@ -24,8 +24,8 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;
 /**
  * How a branch is doing on GitHub, as the branches pane shows it among its badges (ADR 167): its pull request, with
  * how its checks are doing, its number, its review and where it sits in its stack, or, for a branch without one, how
- * the checks on its tip are doing. While the checks run, when they are expected to be done follows their symbol
- *, and while they all wait to start, how long they have. The symbols are one column wide (ADR 45).
+ * the checks on its tip are doing. While the checks run, when they are expected to be done follows their symbol, and
+ * while they all wait to start, how long they have. The symbols are one column wide (ADR 45).
  */
 public final class GitHubBadge {
 

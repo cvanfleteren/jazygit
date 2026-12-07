@@ -59,16 +59,16 @@ public interface Account {
 
     /**
      * Opens the pull request, or the review comment, {@code link} is to in the browser set for the account the
-     * repository uses (ADR 88), else the one gh would open it in, started by jazygit, as gh drops the anchor of a link
-     *. Without a browser set, on another system than Linux, gh opens the pull request, without the anchor;
+     * repository uses (ADR 88), else the one gh would open it in, started by jazygit, as gh drops the anchor of a
+     * link. Without a browser set, on another system than Linux, gh opens the pull request, without the anchor;
      * so does it when the host is not known.
      */
     Either<GhFailure, List<ExecutedCommand>> openInBrowser(PullRequestLink link);
 
     /**
      * Opens {@code url}, a link to anywhere, in the browser set for the account the repository uses (ADR 88), else the
-     * one gh would open a link to the repository's host in, else the one the desktop is set to, started by jazygit
-     *. gh opens no link of its own choosing, so on a system without a desktop it knows it fails with
+     * one gh would open a link to the repository's host in, else the one the desktop is set to, started by jazygit.
+     * gh opens no link of its own choosing, so on a system without a desktop it knows it fails with
      * {@link GhError.NoBrowser}.
      */
     Either<GhFailure, List<ExecutedCommand>> openLink(String url);

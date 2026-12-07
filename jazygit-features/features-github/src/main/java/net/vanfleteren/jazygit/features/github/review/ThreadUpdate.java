@@ -22,9 +22,9 @@ import net.vanfleteren.jazygit.kernel.state.view.*;
 
 /**
  * Looking at the review threads of the diff of a pull request's files, from its cursor: collapsing a thread or a
- * comment, or opening it again, which is kept for the next session (ADR 62, ADR 63), and opening a comment on GitHub
- *. Neither sends anything to GitHub, so neither needs the threads read at the commits of the files, nor a pull
- * request that is not merged.
+ * comment, or opening it again, which is kept for the next session (ADR 62, ADR 63), and opening a comment on
+ * GitHub. Neither sends anything to GitHub, so neither needs the threads read at the commits of the files, nor a
+ * pull request that is not merged.
  */
 public final class ThreadUpdate {
 

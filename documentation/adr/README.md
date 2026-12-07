@@ -13,7 +13,7 @@ for good. An ADR is never renumbered, and a number that is gone is not given to 
   to the ADR it was folded into; those in other ADRs are left as written, and the stub resolves them.
 - **Removed.** An ADR with nothing left to say is deleted, and this index says why. Its text is in git:
   `git log --all -p -- 'documentation/adr/NNNN-*'`.
-- **Amended.** ADR that a later one changes gets a line at its end, `Amended by ADR N: …`, and its body is left as
+- **Amended.** An ADR that a later one changes gets a line at its end, `Amended by ADR N: …`, and its body is left as
   it was.
 
 ## What git, GitHub, Forgejo and others do
@@ -321,28 +321,26 @@ was removed because it added no lasting value.
 | 156 | [A feature keeps what it shows in the content panel in a content package](0156-a-feature-keeps-its-content-in-a-content-package.md) | folded into ADR 157 |
 | 166 | [The features add timers and answer the kernel's events](0166-the-features-add-timers-and-answer-the-kernels-events.md) | folded into ADR 158 |
 | 179 | [fj's token goes where the remote points, over plain HTTP too](0179-fjs-token-goes-where-the-remote-points.md) | folded into ADR 174 |
-| 5 | [Commenting on a pull request from its dialog](0005-comment-on-pull-request.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 6 | [Viewing the comments of a pull request](0006-view-pull-request-comments.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 7 | [Counting the review threads of a pull request](0007-review-thread-counts.md) | Removed 2026-12-07: low-value implementation detail |
-| 11 | [More detail in the worktrees list](0011-worktree-detail.md) | Removed 2026-12-07: low-value implementation detail |
-| 13 | [Reverting a commit](0013-revert-commit.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 16 | [Show the diff of the highlighted stash](0016-stash-diff.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 19 | [Refresh the pull request dialog](0019-refresh-the-pull-request-dialog.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 32 | [How long checks take, and when they are done](0032-how-long-checks-take.md) | Removed 2026-12-07: low-value implementation detail |
-| 34 | [Check times to the second in the dialogs](0034-check-times-to-the-second-in-the-dialogs.md) | Removed 2026-12-07: low-value implementation detail |
-| 35 | [A workflow that waits to start is queued](0035-a-workflow-that-waits-to-start-is-queued.md) | Removed 2026-12-07: low-value implementation detail |
-| 36 | [Wait for the jobs GitHub has not made yet](0036-wait-for-jobs-not-made-yet.md) | Removed 2026-12-07: low-value implementation detail |
-| 59 | [Edit a pull request](0059-edit-a-pull-request.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 64 | [Delete a comment](0064-delete-a-comment.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 65 | [Edit a comment](0065-edit-a-comment.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 85 | [A review remark opens in the browser](0085-a-review-remark-opens-in-the-browser.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 86 | [Reactions on review comments](0086-reactions-on-review-comments.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 94 | [Copying lines of a diff](0094-copying-lines-of-a-diff.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 96 | [Opening the links of a comment](0096-opening-the-links-of-a-comment.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 98 | [References and bare links in a comment](0098-references-and-bare-links-in-a-comment.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 110 | [A worktree opened in an editor](0110-a-worktree-opened-in-an-editor.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 118 | [Left held down stops at the start of the lines](0118-left-held-down-stops-at-the-start-of-the-lines.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
-| 134 | [Where a new worktree starts out](0134-where-a-new-worktree-starts-out.md) | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 5 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 6 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 7 | — | Removed 2026-12-07: low-value implementation detail |
+| 11 | — | Removed 2026-12-07: low-value implementation detail |
+| 13 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 16 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 19 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 34 | — | Removed 2026-12-07: low-value implementation detail |
+| 35 | — | Removed 2026-12-07: low-value implementation detail |
+| 36 | — | Removed 2026-12-07: low-value implementation detail |
+| 59 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 64 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 65 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 85 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 86 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 94 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 96 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 98 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 118 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
+| 134 | — | Removed 2026-12-07: low-value feature spec, code is self-explanatory |
 
 **Note on code references**: All Javadoc and comment references to the removed ADRs have been
 cleaned up from the Java source files. References in other ADR documents are left as written, as

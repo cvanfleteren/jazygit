@@ -82,8 +82,7 @@ public record PullRequestPopup(
      * were read already stay shown when reading them again fails, marked stale. How far the base moved on is read
      * apart from the rest and can fail alone: the count shown stays when the pull request is still open at the same
      * commit on the same base, where the base can only have moved on further. Only the read it waits for changes it:
-     * one it did not start, like one of the dialog before it was opened again, is left to the pull requests listed
-     *.
+     * one it did not start, like one of the dialog before it was opened again, is left to the pull requests listed.
      */
     public PullRequestPopup with(Either<Failure, PullRequestDetails> result, long id) {
         return id != read

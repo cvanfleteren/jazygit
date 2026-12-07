@@ -20,8 +20,8 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Sending a comment on the lines of a pull request, resolving a thread (ADR 60), and saving the edit of a comment
- *. None keeps a branch busy: they do not touch one.
+ * Sending a comment on the lines of a pull request, resolving a thread (ADR 60), and saving the edit of a comment.
+ * None keeps a branch busy: they do not touch one.
  */
 public sealed interface ReviewCmd extends Cmd {
 

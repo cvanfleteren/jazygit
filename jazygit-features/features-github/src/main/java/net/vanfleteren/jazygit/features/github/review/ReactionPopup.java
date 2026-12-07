@@ -6,8 +6,8 @@ import net.vanfleteren.jazygit.core.repo.PrNumber;
 import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 
 /**
- * Asking which reaction to give to a comment of a review thread of the diff of a pull request's files, or to take back
- *.
+ * Asking which reaction to give to a comment of a review thread of the diff of a pull request's files, or to take
+ * back.
  *
  * @param number    the number of the pull request
  * @param thread    the id of the thread the comment is of

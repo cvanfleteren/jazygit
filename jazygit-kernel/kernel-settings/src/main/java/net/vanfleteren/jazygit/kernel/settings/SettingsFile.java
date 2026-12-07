@@ -184,8 +184,8 @@ public final class SettingsFile implements SettingsStore {
     }
 
     /**
-     * {@code value} as read, with a table as a {@link java.util.Map}, also one in an array, as the editors are
-     *, so the settings know nothing of the TOML library.
+     * {@code value} as read, with a table as a {@link java.util.Map}, also one in an array, as the editors are,
+     * so the settings know nothing of the TOML library.
      */
     static Object plain(Object value) {
         return value instanceof UnmodifiableConfig table

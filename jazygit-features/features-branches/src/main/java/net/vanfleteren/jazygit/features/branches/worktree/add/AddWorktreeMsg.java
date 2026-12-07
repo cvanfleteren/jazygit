@@ -60,8 +60,8 @@ public sealed interface AddWorktreeMsg extends Msg {
     record StartNotResolved(String typed, Failure failure) implements AddWorktreeMsg {}
 
     /**
-     * Where the new worktree that checks out {@code source} starts out was read: {@code template}, or empty for none
-     *; the app switches to it once it is added when {@code switching} (ADR 68).
+     * Where the new worktree that checks out {@code source} starts out was read: {@code template}, or empty for
+     * none; the app switches to it once it is added when {@code switching} (ADR 68).
      */
     record LocationTemplateRead(WorktreeSource source, boolean switching, Option<String> template)
             implements AddWorktreeMsg {}
