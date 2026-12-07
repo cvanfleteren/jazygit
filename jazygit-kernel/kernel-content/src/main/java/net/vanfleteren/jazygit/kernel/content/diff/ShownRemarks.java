@@ -23,7 +23,7 @@ import net.vanfleteren.jazygit.lib.image.Picture;
  *                threads on a line are listed at the end of their file
  * @param collapsed which threads and comments are collapsed (ADR 62)
  * @param sending the ids of the threads a reply or a resolving is sent for (ADR 60)
- * @param deleting the ids of the comments being deleted (ADR 64)
+ * @param deleting the ids of the comments being deleted
  * @param pictures the pictures of the images of the threads that were read, by where they are (ADR 84)
  */
 public record ShownRemarks(

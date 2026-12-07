@@ -15,8 +15,8 @@ import net.vanfleteren.jazygit.core.repo.Sha;
 import org.junit.jupiter.api.Test;
 
 /**
- * The commands that start a review thread, reply to one, resolve it, and edit or delete a comment of it (ADR 60,
- * ADR 64, ADR 65): the first two as REST's review comments, which GitHub publishes at once, not as a pending review.
+ * The commands that start a review thread, reply to one, resolve it, and edit or delete a comment of it (ADR 60):
+ * the first two as REST's review comments, which GitHub publishes at once, not as a pending review.
  */
 class ReviewThreadMutationsTest {
 

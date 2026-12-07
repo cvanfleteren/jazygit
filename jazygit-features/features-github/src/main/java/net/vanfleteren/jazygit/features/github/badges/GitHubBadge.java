@@ -24,8 +24,8 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;
 /**
  * How a branch is doing on GitHub, as the branches pane shows it among its badges (ADR 167): its pull request, with
  * how its checks are doing, its number, its review and where it sits in its stack, or, for a branch without one, how
- * the checks on its tip are doing. While the checks run, when they are expected to be done follows their symbol
- * (ADR 32), and while they all wait to start, how long they have (ADR 35). The symbols are one column wide (ADR 45).
+ * the checks on its tip are doing. While the checks run, when they are expected to be done follows their symbol, and
+ * while they all wait to start, how long they have. The symbols are one column wide (ADR 45).
  */
 public final class GitHubBadge {
 
@@ -108,7 +108,7 @@ public final class GitHubBadge {
 
     /**
      * The pull request of a branch, as {@link #pullRequest(Option, Option)}, with its checks waiting to start while
-     * they run and {@code waiting} (ADR 35), and {@code after} after their symbol.
+     * they run and {@code waiting}, and {@code after} after their symbol.
      */
     private static List<LoadableList.Seg> pullRequest(
             Option<PullRequest> pullRequest, Option<MergeStatus> merge, boolean waiting, Option<String> after) {
@@ -163,7 +163,7 @@ public final class GitHubBadge {
 
     /**
      * How a branch is doing on GitHub, as {@link #gitHub(Option, Option, Option)}, with when its checks are expected
-     * to be done, {@code eta}, after their symbol while they run (ADR 32).
+     * to be done, {@code eta}, after their symbol while they run.
      */
     static List<LoadableList.Seg> gitHub(
             Option<PullRequest> pullRequest, Option<MergeStatus> merge, Option<Checks> checks, Option<String> eta) {
@@ -173,7 +173,7 @@ public final class GitHubBadge {
     /**
      * How a branch is doing on GitHub, as {@link #gitHub(Option, Option, Option, Option)}, but while its checks all
      * wait to start, {@code waiting}, waiting and then how long they have at {@code now}: {@code ◌ 3m}; only
-     * {@code ◌} for a re-run (ADR 35).
+     * {@code ◌} for a re-run.
      */
     static List<LoadableList.Seg> gitHub(
             Option<PullRequest> pullRequest,

@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Opens the pull request {@code link} is to in the browser, on the review comment it names, if any (ADR 85).
+ * Opens the pull request {@code link} is to in the browser, on the review comment it names, if any.
  */
 public record BrowseRemarkCmd(PullRequestLink link) implements OperationCmd {
 

@@ -49,7 +49,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
 import org.junit.jupiter.api.Test;
 
 /**
- * Showing the checks on the tip of a branch one by one, and reading them again (ADR 32, ADR 34).
+ * Showing the checks on the tip of a branch one by one, and reading them again.
  */
 class ChecksUpdateTest {
 

@@ -34,7 +34,7 @@ import net.vanfleteren.jazygit.kernel.state.load.LoadMsg;
 import org.junit.jupiter.api.Test;
 
 /**
- * Where a new worktree starts out, from the git configuration (ADR 134).
+ * Where a new worktree starts out, from the git configuration.
  */
 class LocationTemplateTest {
 

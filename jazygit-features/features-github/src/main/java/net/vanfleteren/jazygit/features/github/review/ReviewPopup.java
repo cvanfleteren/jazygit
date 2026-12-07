@@ -17,7 +17,7 @@ import net.vanfleteren.jazygit.kernel.state.diff.Scrolled;
 
 /**
  * Asking for a comment on the lines of the diff of a pull request's files, a reply to one of its threads (ADR 60), or
- * the edit of a comment of one (ADR 65).
+ * the edit of a comment of one.
  *
  * @param number  the number of the pull request
  * @param target  what the comment goes to
@@ -42,7 +42,7 @@ public record ReviewPopup(
         Scrolled at)
         implements ComposePopup {
 
-    // An edit starts out from a body that is not blank, which does not stop a quit until it is changed (ADR 65).
+    // An edit starts out from a body that is not blank, which does not stop a quit until it is changed.
     @Override
     public boolean holdsInput() {
         return target instanceof Target.Edit edit ? !text.equals(edit.body()) : !text.isBlank();
@@ -84,7 +84,7 @@ public record ReviewPopup(
 
         /**
          * The comment with the node id {@code comment} of the thread with the id {@code thread}, edited from
-         * {@code body}, what it said when the popup opened (ADR 65).
+         * {@code body}, what it said when the popup opened.
          */
         record Edit(ReviewThread.Id thread, ReviewThread.Comment.Id comment, String body) implements Target {}
     }

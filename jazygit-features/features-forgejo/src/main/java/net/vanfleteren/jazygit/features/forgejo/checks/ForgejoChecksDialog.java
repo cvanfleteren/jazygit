@@ -35,12 +35,12 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;
 
 /**
- * Popup listing the checks on the tip of a branch on Forgejo one by one (ADR 195, 209), in the frame GitHub's are
+ * Popup listing the checks on the tip of a branch on Forgejo one by one (ADR 195, ADR 209), in the frame GitHub's are
  * listed in: how many are in each state; when they started and ended, and how long they took together; a bar of how
  * far they are together, counting those done, as Forgejo does not tell how long they take; then each, the failed ones
  * first, then the running, the queued and the passed ones, with how long it took, or has been running or queued. It
  * scrolls when they do not all fit. While they are read again, they stay shown, with a spinner in the title when the
- * user asked for that (ADR 34); when that fails, the title says they are stale.
+ * user asked for that; when that fails, the title says they are stale.
  */
 public final class ForgejoChecksDialog implements PopupView {
 

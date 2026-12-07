@@ -8,7 +8,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog;
 
 /**
- * Opening the selected worktree, or the worktree of the selected branch, in an editor the user set (ADR 110).
+ * Opening the selected worktree, or the worktree of the selected branch, in an editor the user set.
  */
 public final class OpenInEditorAction {
 

@@ -1,11 +1,11 @@
 package net.vanfleteren.jazygit.core.gh.model;
 
 /**
- * What the viewer may do with a comment, of a review thread or of the conversation on a pull request (ADR 64).
+ * What the viewer may do with a comment, of a review thread or of the conversation on a pull request.
  *
  * @param edit   whether they may change its text
  * @param delete whether they may delete it
- * @param react  whether they may react to it (ADR 86); GitHub refuses it on a locked conversation or an archived
+ * @param react  whether they may react to it; GitHub refuses it on a locked conversation or an archived
  *               repository, also to who may read the comment
  */
 public record CommentRights(boolean edit, boolean delete, boolean react) {

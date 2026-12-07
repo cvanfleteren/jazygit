@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ConfirmDialog;
 
 /**
- * Showing the checks on the tip of the selected branch, local or remote, one by one (ADR 32).
+ * Showing the checks on the tip of the selected branch, local or remote, one by one.
  */
 public final class ShowChecksAction {
 

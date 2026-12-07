@@ -13,7 +13,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 
 /**
  * Popup asking for a comment on the lines of the diff of a pull request's files, for a reply to one of its threads
- * (ADR 60), or for the edit of a comment of one (ADR 65), as a {@link ComposeDialog}: titled with where it goes,
+ * (ADR 60), or for the edit of a comment of one, as a {@link ComposeDialog}: titled with where it goes,
  * under the lines it is about, the last comment of the thread, or the comment before the one edited. The comment
  * lives in the {@link Model}, as a {@link ReviewPopup}.
  */
@@ -48,7 +48,7 @@ public final class ReviewDialog implements PopupView {
         if (where.reply()) {
             return Messages.get("github.dialog.review.titleReply", path);
         }
-        // An edit says so, on the lines of its thread (ADR 65).
+        // An edit says so, on the lines of its thread.
         String key = popup.target() instanceof ReviewPopup.Target.Edit
                 ? "github.dialog.review.titleEdit"
                 : "github.dialog.review.title";

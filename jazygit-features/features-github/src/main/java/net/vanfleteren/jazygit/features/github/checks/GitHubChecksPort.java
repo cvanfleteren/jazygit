@@ -26,7 +26,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
  * What GitHub gives the checks flow (ADR 209): its checks are read by branch, with how long they take, which it learns
- * from each read (ADR 32), and its failed workflow runs are run again a run at a time (ADR 135).
+ * from each read, and its failed workflow runs are run again a run at a time (ADR 135).
  */
 public enum GitHubChecksPort implements ChecksPort {
     PORT;

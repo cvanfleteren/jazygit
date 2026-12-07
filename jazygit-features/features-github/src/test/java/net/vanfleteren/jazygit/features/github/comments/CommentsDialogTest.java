@@ -385,7 +385,7 @@ class CommentsDialogTest {
             SettledPilot.of(runner).pause();
         }
 
-        // GitHub sends /issues/381 on to /pull/381 when it is a pull request (ADR 98).
+        // GitHub sends /issues/381 on to /pull/381 when it is a pull request.
         assertEquals(
                 java.util.List.of(
                         new CommentsMsg.LinkChosen("https://github.com/owner/repo/issues/381"),

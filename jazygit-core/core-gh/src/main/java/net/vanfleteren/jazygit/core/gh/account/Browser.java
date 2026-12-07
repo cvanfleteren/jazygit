@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.core.gh.model.ChosenBrowser.Source;
 import net.vanfleteren.jazygit.core.process.CommandLine;
 
 /**
- * The browser gh opens links in, which jazygit starts itself for a link gh would cut short (ADR 85).
+ * The browser gh opens links in, which jazygit starts itself for a link gh would cut short.
  */
 final class Browser {
 
@@ -31,7 +31,7 @@ final class Browser {
     /**
      * What opens a link in the browser the desktop of {@code os} is set to, as {@code os.name} names it: on Linux
      * {@code xdg-open}, on macOS {@code open}, on Windows the URL handler of the shell; none on another system. gh
-     * does so itself for what it opens; jazygit, for a link that gh cannot open (ADR 96).
+     * does so itself for what it opens; jazygit, for a link that gh cannot open.
      */
     static Option<String> desktop(String os) {
         String name = os.toLowerCase(Locale.ROOT);

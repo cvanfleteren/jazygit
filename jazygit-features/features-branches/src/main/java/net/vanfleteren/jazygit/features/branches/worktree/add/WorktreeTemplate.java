@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import net.vanfleteren.jazygit.core.repo.Worktree;
 
 /**
- * Where a new worktree starts out, worked out from a template of the git configuration (ADR 134): its variables in
+ * Where a new worktree starts out, worked out from a template of the git configuration: its variables in
  * braces filled in, and a relative location resolved against the directory the worktrees go next to. The paths are
  * only worked with as text: nothing on disk is looked at.
  */

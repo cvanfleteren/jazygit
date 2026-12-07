@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.core.gh.model;
 
 /**
- * A reaction GitHub lets anyone add to a comment, as its GraphQL {@code ReactionContent} names it (ADR 86).
+ * A reaction GitHub lets anyone add to a comment, as its GraphQL {@code ReactionContent} names it.
  */
 public enum Reaction {
     THUMBS_UP("👍"),

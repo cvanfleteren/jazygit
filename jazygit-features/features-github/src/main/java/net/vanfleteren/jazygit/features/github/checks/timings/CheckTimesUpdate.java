@@ -17,7 +17,7 @@ import net.vanfleteren.jazygit.kernel.state.Update.Next;
 
 /**
  * Learning how long the checks of the repository take, from every read that brings them with their timing, and
- * from the checks that ran lately on GitHub at most once a day (ADR 32). Nothing here bothers the user:
+ * from the checks that ran lately on GitHub at most once a day. Nothing here bothers the user:
  * what cannot be kept or read only leaves estimates unknown.
  */
 public final class CheckTimesUpdate {

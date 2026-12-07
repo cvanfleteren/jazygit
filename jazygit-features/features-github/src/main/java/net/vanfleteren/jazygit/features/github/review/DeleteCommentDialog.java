@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ConfirmDialog;
 
 /**
- * Asking to confirm deleting a comment of a review thread (ADR 64): who wrote it, when, and its first line, as GitHub
+ * Asking to confirm deleting a comment of a review thread: who wrote it, when, and its first line, as GitHub
  * cannot bring it back.
  */
 public final class DeleteCommentDialog {

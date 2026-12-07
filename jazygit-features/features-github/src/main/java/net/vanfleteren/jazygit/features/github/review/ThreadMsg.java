@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.kernel.state.diff.DiffCursorAt;
 
 /**
  * Looking at the review threads of the diff of a pull request's files, from its cursor: collapsing a thread or a
- * comment, or opening it again (ADR 62), and opening a comment on GitHub (ADR 85). Neither changes anything on GitHub.
+ * comment, or opening it again (ADR 62), and opening a comment on GitHub. Neither changes anything on GitHub.
  */
 public sealed interface ThreadMsg extends Msg {
 
@@ -22,8 +22,8 @@ public sealed interface ThreadMsg extends Msg {
     record ThreadToggled(DiffCursorAt at) implements ThreadMsg {}
 
     /**
-     * The user asked to open the pull request in the browser, on the comment of the cursor {@code at}, if it is on one
-     * (ADR 85).
+     * The user asked to open the pull request in the browser, on the comment of the cursor {@code at}, if it is on
+     * one.
      */
     record OpenAsked(DiffCursorAt at) implements ThreadMsg {}
 }

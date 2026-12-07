@@ -106,8 +106,8 @@ public record ReviewThread(
      * @param hidden why GitHub hides it (outdated, resolved, off-topic, spam…), if it does
      * @param id     its node id, which editing or deleting it takes (ADR 60)
      * @param restId its id as REST numbers it, which a reply to the thread it starts is sent to (ADR 60)
-     * @param rights    what the viewer may do with it (ADR 64)
-     * @param reactions the reactions given to it (ADR 86)
+     * @param rights    what the viewer may do with it
+     * @param reactions the reactions given to it
      */
     public record Comment(
             String author,
@@ -134,14 +134,14 @@ public record ReviewThread(
         }
 
         /**
-         * This comment saying {@code body}, as when it was edited (ADR 65).
+         * This comment saying {@code body}, as when it was edited.
          */
         public Comment withBody(String body) {
             return new Comment(author, at, body, hidden, id, restId, rights, reactions);
         }
 
         /**
-         * This comment with {@code reactions} in place of its own, as when the viewer reacted to it (ADR 86).
+         * This comment with {@code reactions} in place of its own, as when the viewer reacted to it.
          */
         public Comment withReactions(Reactions reactions) {
             return new Comment(author, at, body, hidden, id, restId, rights, reactions);
@@ -149,7 +149,7 @@ public record ReviewThread(
 
         /**
          * The node id of a comment, which GitHub's GraphQL mutations of it take: editing, deleting or reacting to it
-         * (ADR 60, ADR 64, ADR 65, ADR 86).
+         * (ADR 60).
          *
          * @param value the id, as GitHub gives it
          */
@@ -157,7 +157,7 @@ public record ReviewThread(
 
         /**
          * The id of a comment as GitHub's REST API numbers it, which is another than its node id: a reply to the
-         * thread it starts is sent to it, and its URL ends in it (ADR 60, ADR 85).
+         * thread it starts is sent to it, and its URL ends in it (ADR 60).
          *
          * @param value the number, as GitHub gives it
          */

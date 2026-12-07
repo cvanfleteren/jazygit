@@ -17,7 +17,7 @@ import net.vanfleteren.jazygit.lib.image.Picture;
  * @param atItsCommits whether they were read at the commits the files were read at, so that their lines number lines
  *                     of the diff shown: else the threads on a line are listed at the end of their file (ADR 55)
  * @param sending     the ids of the threads something is sent for, which take no key until it is done (ADR 60)
- * @param deleting    the ids of the remarks being deleted (ADR 64)
+ * @param deleting    the ids of the remarks being deleted
  * @param pictures    the images of the remarks read to be shown, by where they are: none while one is read, or when
  *                    it could not be (ADR 84)
  * @param ended       whether the change ended when its remarks were read last, and how: the files then stay at the

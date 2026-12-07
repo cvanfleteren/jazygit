@@ -15,7 +15,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Deleting a comment of a review thread (ADR 64). It keeps no branch busy: it does not touch one.
+ * Deleting a comment of a review thread. It keeps no branch busy: it does not touch one.
  */
 public sealed interface DeleteCommentCmd extends Cmd {
 
@@ -24,7 +24,7 @@ public sealed interface DeleteCommentCmd extends Cmd {
 
     /**
      * Deletes the comment with the id {@code comment} of the thread with the id {@code thread} of pull request
-     * {@code number} (ADR 64).
+     * {@code number}.
      */
     record DeleteComment(PrNumber number, ReviewThread.Id thread, ReviewThread.Comment.Id comment)
             implements DeleteCommentCmd, OperationCmd {

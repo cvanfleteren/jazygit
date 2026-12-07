@@ -69,12 +69,12 @@ public sealed interface GhError {
     record UnexpectedOutput(String output) implements GhError {}
 
     /**
-     * GitHub has nothing with the id gh was given, as when someone else deleted it meanwhile (ADR 65).
+     * GitHub has nothing with the id gh was given, as when someone else deleted it meanwhile.
      */
     record Gone() implements GhError {}
 
     /**
-     * The browser gh would open a link in, which jazygit started itself, did not open it (ADR 85).
+     * The browser gh would open a link in, which jazygit started itself, did not open it.
      *
      * @param browser  the browser, as it is set, like {@code xdg-open}
      * @param exitCode what it exited with; none when it could not be started
@@ -83,7 +83,7 @@ public sealed interface GhError {
 
     /**
      * No browser is set to open a link in that gh cannot open itself: none for the account, nor in gh's order, on a
-     * system whose desktop jazygit does not know (ADR 96).
+     * system whose desktop jazygit does not know.
      */
     record NoBrowser() implements GhError {}
 

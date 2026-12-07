@@ -92,7 +92,7 @@ class CliPullRequestsTest {
 
     @Test
     void theSuitesOfACommitAreReadWhereverItsChecksAre() {
-        // Without them, a workflow that waits to start reads as no checks (ADR 35).
+        // Without them, a workflow that waits to start reads as no checks.
         List.of(
                         DetailsQuery.QUERY,
                         DetailsQuery.WITHOUT_BEHIND,

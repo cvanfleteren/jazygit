@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.features.github.show.PullRequestPopup;
 import net.vanfleteren.jazygit.features.github.show.ShowsPullRequest;
 
 /**
- * Editing the pull request that {@code from} shows (ADR 59). Only one popup is open at a time, so this one keeps the
+ * Editing the pull request that {@code from} shows. Only one popup is open at a time, so this one keeps the
  * pull request dialog it was opened from, to go back to.
  *
  * @param from            the pull request dialog it was opened from, as it is now

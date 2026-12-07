@@ -28,7 +28,7 @@ import net.vanfleteren.jazygit.lib.image.Picture;
 /**
  * Markdown that scrolls, as far as its end: how far that is is only known once it is rendered, at a width. Where it
  * is scrolled to is view state, kept here; {@link #toTop()} starts it over, as for other text. So is where its links
- * were drawn, for a click to open them (ADR 96).
+ * were drawn, for a click to open them.
  */
 public final class MarkdownScroll {
 
@@ -60,7 +60,7 @@ public final class MarkdownScroll {
 
     /**
      * {@code markdown}, as {@link #render(String)} renders it, with each image of which {@code pictures} has a picture,
-     * by where it is, drawn in half blocks as it is in a review remark (ADR 84, 190).
+     * by where it is, drawn in half blocks as it is in a review remark (ADR 84, ADR 190).
      */
     public Element render(String markdown, Map<String, Picture> pictures) {
         String shown = withoutHtmlComments(markdown);

@@ -34,7 +34,7 @@ public final class RemarksUpdate {
             case RemarksMsg.Loaded(PrNumber number, var remarks, var settled, int version) ->
                 remarksRead(model, number, remarks, settled, version);
             // The review threads read before stay shown; what was sent is done with all the same. A failed read
-            // older than they are changes nothing they show either (ADR 64).
+            // older than they are changes nothing they show either.
             case RemarksMsg.Failed(PrNumber number, var failure, var settled, int version) ->
                 Next.of(RemarksState.mapPullRequest(
                         model,
@@ -65,7 +65,7 @@ public final class RemarksUpdate {
 
     /**
      * What GitHub reads once the files of {@code changes} were opened: the review threads of a pull request, and those
-     * of its threads collapsed in an earlier session (ADR 55, 63); nothing for other changes.
+     * of its threads collapsed in an earlier session (ADR 55, ADR 63); nothing for other changes.
      */
     public static Next opened(Model model, Changes changes) {
         return changes instanceof Changes.OfPullRequest(PullRequestCommits commits, var _)
@@ -81,7 +81,7 @@ public final class RemarksUpdate {
      * {@code remarks} read for pull request {@code number}, while its files are listed, after what was sent for the
      * threads {@code settled}. When its head or its base moved on since its files were read, they are read again, at
      * the commits they are at now: the threads are of those. Read at an older {@code version} than they are at now, as
-     * before a comment was deleted, they are dropped, and read again for the threads {@code settled} (ADR 64).
+     * before a comment was deleted, they are dropped, and read again for the threads {@code settled}.
      */
     private static Next remarksRead(
             Model model, PrNumber number, ReviewRemarks remarks, Set<ReviewThread.Id> settled, int version) {
@@ -102,7 +102,7 @@ public final class RemarksUpdate {
                             view -> view.withCollapsed(view.collapsed()
                                     .readAgain(read.threads().toOption().getOrElse(List.empty()))));
                     // The same pull request, read again at the commits it moved on to: what the kernel keeps of its
-                    // files stays (ADR 105, 128).
+                    // files stays (ADR 105, ADR 128).
                     Next moved = moved(files, remarks)
                             .map(commits -> CommitFilesUpdate.update(
                                     kept, new CommitFilesMsg.Moved(files.of(), files.at(commits))))

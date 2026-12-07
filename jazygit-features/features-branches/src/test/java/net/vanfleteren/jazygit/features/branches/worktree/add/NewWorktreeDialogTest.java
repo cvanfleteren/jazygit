@@ -22,7 +22,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.TextInputDialog;
 import org.junit.jupiter.api.Test;
 
 /**
- * The popup asking where a new worktree goes: without a template, it says which key would set one (ADR 134).
+ * The popup asking where a new worktree goes: without a template, it says which key would set one.
  */
 class NewWorktreeDialogTest {
 

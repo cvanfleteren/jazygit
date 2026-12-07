@@ -19,11 +19,11 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
  */
 public final class CliReviews implements Reviews {
 
-    // Deletes a comment of the conversation by the node id it is read with (ADR 64).
+    // Deletes a comment of the conversation by the node id it is read with.
     static final String DELETE_COMMENT = """
             mutation($comment: ID!) { deleteIssueComment(input: { id: $comment }) { clientMutationId } }""";
 
-    // Edits a comment of the conversation by the node id it is read with (ADR 65).
+    // Edits a comment of the conversation by the node id it is read with.
     static final String EDIT_COMMENT = """
             mutation($comment: ID!, $body: String!) {
               updateIssueComment(input: { id: $comment, body: $body }) { issueComment { body } }

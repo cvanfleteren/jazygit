@@ -173,7 +173,7 @@ class EtaTest {
 
     @Test
     void aWorkflowThatWaitsToStartIsStillNotKnown() {
-        // ADR 35: a workflow run without check runs yet is a queued check named after its workflow.
+        // A workflow run without check runs yet is a queued check named after its workflow.
         Check waiting = check("Build", "pull_request", "Build", 1, 1, Option.none(), Option.none());
 
         assertEquals(new Eta.Unknown(), Eta.of(List.of(waiting), HISTORY));

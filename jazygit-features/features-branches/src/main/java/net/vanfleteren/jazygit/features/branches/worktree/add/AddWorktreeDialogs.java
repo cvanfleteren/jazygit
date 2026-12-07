@@ -28,7 +28,7 @@ public final class AddWorktreeDialogs {
             .withWidth(TextInputDialog.BRANCH_NAME_WIDTH);
 
     /**
-     * Asks where the new worktree goes, starting out where a template leads, or next to the main worktree (ADR 134).
+     * Asks where the new worktree goes, starting out where a template leads, or next to the main worktree.
      * Without a template, it says which key of the git configuration would set one. A blank location keeps it open.
      */
     public static final TextInputDialog.Spec<NewWorktreePopup> NEW_WORKTREE = TextInputDialog.Spec.confirming(

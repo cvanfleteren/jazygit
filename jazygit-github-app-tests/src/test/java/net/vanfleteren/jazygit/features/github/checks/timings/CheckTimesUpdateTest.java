@@ -50,7 +50,7 @@ import net.vanfleteren.jazygit.kernel.state.Update.Next;
 import org.junit.jupiter.api.Test;
 
 /**
- * Learning how long the checks of the repository take, from what is read of them (ADR 32).
+ * Learning how long the checks of the repository take, from what is read of them.
  */
 class CheckTimesUpdateTest {
 

@@ -12,7 +12,7 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.Update;
 
 /**
- * Learning how long the checks of a repository take (ADR 32).
+ * Learning how long the checks of a repository take.
  */
 public sealed interface CheckTimesMsg extends Msg {
 

@@ -53,7 +53,7 @@ record OnThread(PrFiles view, ReviewThread thread) {
     }
 
     /**
-     * This, unless the first comment of its thread is being deleted, which a reply goes to (ADR 64).
+     * This, unless the first comment of its thread is being deleted, which a reply goes to.
      */
     Either<Why, OnThread> firstNotDeleted() {
         return thread.comments().headOption().exists(this::deleting) ? Either.left(Why.DELETING) : Either.right(this);

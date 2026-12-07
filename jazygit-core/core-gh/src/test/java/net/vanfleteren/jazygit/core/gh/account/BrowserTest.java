@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Opening a review comment in the browser gh would open it in, which jazygit starts itself (ADR 85).
+ * Opening a review comment in the browser gh would open it in, which jazygit starts itself.
  */
 class BrowserTest {
 

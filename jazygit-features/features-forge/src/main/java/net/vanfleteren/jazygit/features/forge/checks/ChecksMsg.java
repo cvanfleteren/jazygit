@@ -13,7 +13,7 @@ import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Showing the checks on the tip of a branch on a forge one by one (ADR 32, 209).
+ * Showing the checks on the tip of a branch on a forge one by one (ADR 209).
  */
 public sealed interface ChecksMsg extends Msg {
 

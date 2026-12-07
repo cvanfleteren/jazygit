@@ -21,7 +21,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.HintedDialog;
 import net.vanfleteren.jazygit.kernel.ui.widgets.SubmittableTextArea;
 
 /**
- * What the popups that write a comment on a pull request have alike (ADR 5, ADR 60): the lines the comment is about,
+ * What the popups that write a comment on a pull request have alike (ADR 60): the lines the comment is about,
  * dimmed, a text area where Enter adds a line, Ctrl+S sends it, Ctrl+O opens it in the editor and Escape goes back,
  * and why sending it failed, under it. The comment lives in the {@link Model}, as a
  * {@link ComposePopup}, which every change is sent to as a {@link ComposeMsg}

@@ -23,7 +23,7 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
 
 /**
  * The check runs on the last commit of the pull requests merged last, and on the last commits of the default branch,
- * to learn how long checks take from (ADR 32, 42).
+ * to learn how long checks take from (ADR 42).
  */
 final class RecentChecksQuery {
 

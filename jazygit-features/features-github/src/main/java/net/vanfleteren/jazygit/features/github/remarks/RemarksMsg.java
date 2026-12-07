@@ -14,7 +14,7 @@ import net.vanfleteren.jazygit.kernel.state.diff.Collapsed;
 import net.vanfleteren.jazygit.lib.image.Picture;
 
 /**
- * What happened to the review threads of the pull request whose files are listed (ADR 55, 171).
+ * What happened to the review threads of the pull request whose files are listed (ADR 55, ADR 171).
  */
 public sealed interface RemarksMsg extends Msg {
 
@@ -25,14 +25,14 @@ public sealed interface RemarksMsg extends Msg {
 
     /**
      * The review threads of pull request {@code number} were read (ADR 55), after what was sent for the threads
-     * {@code settled} (ADR 60), by a read started at {@code version} of them (ADR 64).
+     * {@code settled} (ADR 60), by a read started at {@code version} of them.
      */
     record Loaded(PrNumber number, ReviewRemarks remarks, Set<ReviewThread.Id> settled, int version)
             implements RemarksMsg {}
 
     /**
      * Reading the review threads of pull request {@code number} failed, after what was sent for the threads
-     * {@code settled}, by a read started at {@code version} of them (ADR 64).
+     * {@code settled}, by a read started at {@code version} of them.
      */
     record Failed(PrNumber number, Failure failure, Set<ReviewThread.Id> settled, int version) implements RemarksMsg {}
 

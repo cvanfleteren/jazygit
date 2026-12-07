@@ -80,7 +80,7 @@ public final class AddWorktreeUpdate {
 
     /**
      * Asks where the new worktree that checks out {@code source} goes, starting out at {@link #location}, once the
-     * template of where it starts out is read (ADR 134). The error shown is cleared now, as the user asks, not once
+     * template of where it starts out is read. The error shown is cleared now, as the user asks, not once
      * the read is back.
      */
     public static Next ask(Model model, WorktreeSource source) {
@@ -140,8 +140,7 @@ public final class AddWorktreeUpdate {
      * Asks where to check out {@code branch}, a known branch that no operation runs on, in a new worktree, starting
      * out at {@link #location}, once {@code catchUp} is done to it; once added, the app switches to it without asking
      * when {@code switching} (ADR 68). The branch checked out here git keeps from being checked out twice, so a new
-     * branch made from it is asked for instead, as for the branch rebased here, which git takes as in use here (ADR
-     * 197); one that another worktree has checked out git would refuse too, which is said.
+     * branch made from it is asked for instead, as for the branch rebased here, which git takes as in use here (ADR 197); one that another worktree has checked out git would refuse too, which is said.
      */
     public static Next forBranch(Model model, BranchName branch, CatchUp catchUp, boolean switching) {
         WorktreeSource source = new WorktreeSource.Existing(branch, catchUp);
@@ -228,7 +227,7 @@ public final class AddWorktreeUpdate {
 
     /**
      * Where the new worktree that checks out {@code source} starts out: where {@code template} leads, as
-     * {@link WorktreeTemplate#location} works it out (ADR 134). A location a worktree has already gets a number
+     * {@link WorktreeTemplate#location} works it out. A location a worktree has already gets a number
      * appended. Empty while the worktrees are not read, unless the template leads to an absolute location.
      */
     static String location(Model model, WorktreeSource source, Option<String> template) {
@@ -245,7 +244,7 @@ public final class AddWorktreeUpdate {
 
     /**
      * What the variables of a template of where the worktree that checks out {@code source} starts out stand for,
-     * but for {@code {repo}}, which {@link WorktreeTemplate#location} knows (ADR 134): those it has no value for are
+     * but for {@code {repo}}, which {@link WorktreeTemplate#location} knows: those it has no value for are
      * left out. The repository on the host of the remotes is the one the source is of, as a pull request, or else
      * the one the features name, as the one GitHub's pull requests were read for (ADR 169).
      */

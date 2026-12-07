@@ -209,7 +209,7 @@ public final class CommentsDialog implements PopupView {
     }
 
     /**
-     * The repository of the pull request, which a reference to an issue or pull request without one is to (ADR 98):
+     * The repository of the pull request, which a reference to an issue or pull request without one is to:
      * as its details were read, else as it was listed.
      */
     private static Option<MarkdownAutolinks.Repository> repository(CommentsPopup popup) {
@@ -375,7 +375,7 @@ public final class CommentsDialog implements PopupView {
     }
 
     /**
-     * The wheel scrolls the comment; a left click on a link opens it (ADR 96).
+     * The wheel scrolls the comment; a left click on a link opens it.
      */
     private EventResult commentMouse(MouseEvent event) {
         if (event.kind() != MouseEventKind.PRESS || !event.isLeftButton()) {

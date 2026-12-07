@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffCursorAt;
 
 /**
- * Deleting a comment of a review thread of the diff of a pull request's files, from its cursor, after asking (ADR 64).
+ * Deleting a comment of a review thread of the diff of a pull request's files, from its cursor, after asking.
  */
 public sealed interface DeleteCommentMsg extends Msg {
 
@@ -19,7 +19,7 @@ public sealed interface DeleteCommentMsg extends Msg {
     }
 
     /**
-     * The user asked to delete the comment of the cursor {@code at} (ADR 64).
+     * The user asked to delete the comment of the cursor {@code at}.
      */
     record DeleteAsked(DiffCursorAt at) implements DeleteCommentMsg {}
 

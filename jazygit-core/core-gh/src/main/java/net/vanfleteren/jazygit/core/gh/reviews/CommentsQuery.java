@@ -27,7 +27,7 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
 
 /**
  * The conversation on a pull request, read with {@code gh pr view --json}: its description first, then its comments
- * and reviews, the oldest first (ADR 6, 42).
+ * and reviews, the oldest first (ADR 42).
  */
 final class CommentsQuery {
 
@@ -54,8 +54,7 @@ final class CommentsQuery {
 
     /*
      * A comment, hidden for the reason GitHub gives when it is minimized. gh gives no rights of it, only whether the
-     * viewer wrote it, who may then edit and delete it (ADR 64); nor whether they may react, which they are taken to
-     * (ADR 86).
+     * viewer wrote it, who may then edit and delete it; nor whether they may react, which they are taken to.
      */
     static final Decoder<PullRequestComment> COMMENT = map7(
             field("id", string()),

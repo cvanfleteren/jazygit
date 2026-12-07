@@ -52,7 +52,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Legend;
 
 /**
  * The GitHub operations: showing a pull request and what is done from there, showing the checks and the builds of a branch,
- * creating a pull request, checking one out, the stacks of pull requests and what is done with them (ADR 72, 73, 99),
+ * creating a pull request, checking one out, the stacks of pull requests and what is done with them (ADR 72, ADR 73, ADR 99),
  * and opening a branch or pull request in the browser. Adding an operation is adding its subpackage, and listing its
  * action here.
  */
@@ -94,8 +94,7 @@ public final class GitHubFeature {
                     'p', "github.help.global.screen", () -> new ScreenMsg.Toggled(PrOverview.SCREEN))));
 
     /**
-     * The operations, in the order their keys are listed in a panel, and how gh runs in the settings panel (ADR
-     * 163). It reads from GitHub as the timers say, and as what
+     * The operations, in the order their keys are listed in a panel, and how gh runs in the settings panel (ADR 163). It reads from GitHub as the timers say, and as what
      * happens in the kernel makes it do, shows how each branch is doing on GitHub in the branches pane (ADR 167), with
      * what that means in its help, and brings the screens of the pull requests (ADR 168) and of the builds (ADR 212).
      */
@@ -123,9 +122,9 @@ public final class GitHubFeature {
             .withSettings(GitHubSettingsDialogs.SECTION)
             .every(OVERVIEW_INTERVAL, PrOverviewMsg.Tick::new)
             .every(OVERVIEW_INTERVAL, BuildsScreenMsg.Tick::new)
-            // The builds screen reads its newest runs again while one of them runs, as the checks are (ADR 34, 212).
+            // The builds screen reads its newest runs again while one of them runs, as the checks are (ADR 212).
             .every(CheckTimings.READ_WHILE_PENDING, BuildsScreenMsg.RunningTick::new)
-            // The dialogs that list checks read them only while one is not done, or once a minute (ADR 34).
+            // The dialogs that list checks read them only while one is not done, or once a minute.
             .every(CheckTimings.READ_WHILE_PENDING, PullRequestMsg.Tick::new)
             .every(CheckTimings.READ_WHILE_PENDING, () -> new ChecksMsg.Tick(GitHubChecksPort.PORT))
             .every(MERGE_CHECK_INTERVAL, PullRequestMsg.MergeTick::new)

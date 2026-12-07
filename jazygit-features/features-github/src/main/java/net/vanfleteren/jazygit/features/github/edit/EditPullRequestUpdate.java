@@ -26,7 +26,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.ListCursor;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupUpdate;
 
 /**
- * Editing the pull request that is shown (ADR 59): its title, body, base and whether it is a draft, in a popup of its
+ * Editing the pull request that is shown: its title, body, base and whether it is a draft, in a popup of its
  * own, which starts out from the details read last and stays open until what was changed is saved, so an edit that
  * fails to save is not lost. Only what was changed is saved; once it is, the pull request dialog comes back and reads
  * its details again.
@@ -140,7 +140,7 @@ public final class EditPullRequestUpdate {
 
     /**
      * Back on the pull request dialog once saved. A read of the pull request that started before it was saved is not
-     * taken; the one started now is the dialog's own, read quietly (ADR 34).
+     * taken; the one started now is the dialog's own, read quietly.
      */
     private static Next saved(Model model, SavePullRequest cmd, List<ExecutedCommand> commands) {
         Next back = OperationUpdate.succeeded(model, cmd, commands)

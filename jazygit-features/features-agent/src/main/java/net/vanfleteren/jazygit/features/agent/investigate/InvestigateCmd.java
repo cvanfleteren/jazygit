@@ -13,7 +13,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
  * Starts {@code agent} in the worktree at {@code worktree}, asking it to investigate {@code build} (ADR 161), as an
- * editor is started (ADR 110): with the terminal handed over to it, after which the repository is read again, like
+ * editor is started: with the terminal handed over to it, after which the repository is read again, like
  * after any operation, as the agent may have changed it; or started and left running. The prompt tells it the account
  * the repository uses on its forge, as that is only known as it runs (ADR 162).
  */

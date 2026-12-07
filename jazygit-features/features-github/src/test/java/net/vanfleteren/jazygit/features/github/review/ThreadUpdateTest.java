@@ -27,7 +27,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import org.junit.jupiter.api.Test;
 
 /**
- * Collapsing a review thread or a comment of the diff of a pull request's files, or opening it again (ADR 62, ADR 63), and opening a comment on GitHub (ADR 85).
+ * Collapsing a review thread or a comment of the diff of a pull request's files, or opening it again (ADR 62, ADR 63), and opening a comment on GitHub.
  */
 class ThreadUpdateTest {
 

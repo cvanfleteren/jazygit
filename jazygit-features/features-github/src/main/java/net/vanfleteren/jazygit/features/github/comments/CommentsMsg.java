@@ -49,7 +49,7 @@ public sealed interface CommentsMsg extends Msg {
     record OpenChosen() implements CommentsMsg {}
 
     /**
-     * The user clicked on a link to {@code url} in the comment (ADR 96).
+     * The user clicked on a link to {@code url} in the comment.
      */
     record LinkChosen(String url) implements CommentsMsg {}
 

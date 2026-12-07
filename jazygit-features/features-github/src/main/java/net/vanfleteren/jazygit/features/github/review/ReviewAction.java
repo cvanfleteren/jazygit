@@ -13,8 +13,8 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.ConfirmDialog;
 
 /**
  * Commenting on the lines of the diff of a pull request's files from its cursor (ADR 60): the keys of that diff, the
- * popup that writes or edits a comment (ADR 65), the one that asks to delete one (ADR 64), and the one that picks a
- * reaction to one (ADR 86).
+ * popup that writes or edits a comment, the one that asks to delete one, and the one that picks a
+ * reaction to one.
  */
 public final class ReviewAction {
 

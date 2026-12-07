@@ -182,7 +182,7 @@ final class RemarkLines {
                 ? List.of(styled(" · " + Messages.get("content.remarks.sending"), Theme.Classes.DIM, styles))
                 : List.empty();
         if (style.collapsed().thread(thread)) {
-            // Collapsed, it is its first comment, which may be being deleted (ADR 64).
+            // Collapsed, it is its first comment, which may be being deleted.
             List<Span> deleting =
                     thread.remarks().headOption().exists(style::deletes) ? List.of(deleting(styles)) : List.empty();
             return List.of(List.of(Line.from(List.of(
@@ -262,7 +262,7 @@ final class RemarkLines {
      * A comment: a header after {@code branch} that says who wrote it and how long ago, on the background of
      * {@link Theme.Classes#DIFF_THREAD_HEADER} to the end of the block, then its text; only the header when it is
      * {@code collapsed}, with its first line, or why it is hidden, dimmed after it (ADR 62). How long ago it was
-     * written is told at the time of {@code style}, and that it is being deleted after it (ADR 64).
+     * written is told at the time of {@code style}, and that it is being deleted after it.
      */
     private static List<Line> comment(
             Remark comment,
@@ -300,7 +300,7 @@ final class RemarkLines {
 
     /**
      * The reactions given to a comment, on a line of their own under its text after {@code rule}: each with how often,
-     * those the viewer gave standing out from the others (ADR 86). No line when nobody reacted.
+     * those the viewer gave standing out from the others. No line when nobody reacted.
      */
     private static List<Line> reactions(List<Remark.Reaction> reactions, List<Span> rule, Theme.SpanStyles styles) {
         return reactions.isEmpty()
@@ -375,14 +375,14 @@ final class RemarkLines {
     }
 
     /**
-     * What follows a comment while it is being deleted (ADR 64).
+     * What follows a comment while it is being deleted.
      */
     private static Span deleting(Theme.SpanStyles styles) {
         return styled(" · " + Messages.get("content.remarks.deleting"), Theme.Classes.DIM, styles);
     }
 
     /**
-     * A review thread as it is drawn, in the order the cursor stops on its parts (ADR 60, 62).
+     * A review thread as it is drawn, in the order the cursor stops on its parts (ADR 60, ADR 62).
      */
     record DrawnThread(List<Stop> stops) {
 
@@ -406,7 +406,7 @@ final class RemarkLines {
      *
      * @param collapsed which threads and comments are collapsed (ADR 62)
      * @param sending   the ids of the threads a reply or a resolving is sent for (ADR 60)
-     * @param deleting  the ids of the comments being deleted (ADR 64)
+     * @param deleting  the ids of the comments being deleted
      * @param now       the time it is
      * @param pictures  the pictures of the images that were read, by where they are (ADR 84)
      */

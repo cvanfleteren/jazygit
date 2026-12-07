@@ -22,7 +22,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.OperationUpdate;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupUpdate;
 
 /**
- * Reacting to a comment of a review thread of the diff of a pull request's files, from its cursor (ADR 86): the
+ * Reacting to a comment of a review thread of the diff of a pull request's files, from its cursor: the
  * reaction is chosen in a popup, and given, or taken back when the viewer gave it. Reacting does not number a line: it
  * is done at whatever commits, on a merged pull request too. What GitHub did is known, so the threads are not read
  * again.
@@ -42,7 +42,7 @@ public final class ReactUpdate {
 
     /**
      * Reacting to the comment of the cursor {@code at} asked for: the reaction is chosen first. Reacting does not
-     * number a line: it is done at whatever commits, on a merged pull request too (ADR 86).
+     * number a line: it is done at whatever commits, on a merged pull request too.
      */
     private static Next reactAsked(Model model, DiffCursorAt at) {
         return reactable(model, at.cursor())
@@ -67,7 +67,7 @@ public final class ReactUpdate {
     }
 
     /**
-     * {@code cmd} reacted to its comment. Not read again: what GitHub did is known, as for an edit (ADR 65).
+     * {@code cmd} reacted to its comment. Not read again: what GitHub did is known, as for an edit.
      */
     private static Next reacted(Model model, React cmd, List<ExecutedCommand> commands) {
         return OperationUpdate.succeeded(model, cmd, commands)
@@ -80,7 +80,7 @@ public final class ReactUpdate {
 
     /**
      * {@code cmd} failed to react to its comment. A comment GitHub no longer has was deleted, as by someone else: it
-     * leaves the threads, as one deleted here does (ADR 64), and the failure says so.
+     * leaves the threads, as one deleted here does, and the failure says so.
      */
     private static Next reactFailed(Model model, React cmd, Failure failure) {
         Next failed = OperationUpdate.update(model, new OperationMsg.Failed(cmd, failure))
@@ -94,8 +94,8 @@ public final class ReactUpdate {
     }
 
     /**
-     * The comment the cursor {@code on} is on, with its thread and the files listed, if the viewer may react to it now
-     * (ADR 86): chosen as for an edit or a delete, and not while a reaction to it is sent, which a second one, chosen
+     * The comment the cursor {@code on} is on, with its thread and the files listed, if the viewer may react to it
+     * now: chosen as for an edit or a delete, and not while a reaction to it is sent, which a second one, chosen
      * from what was read before, could undo.
      */
     private static Either<Why, OnComment> reactable(Model model, Anchor on) {

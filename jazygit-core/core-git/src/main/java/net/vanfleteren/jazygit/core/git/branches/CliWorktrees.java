@@ -46,7 +46,7 @@ public final class CliWorktrees implements Worktrees {
     /**
      * Runs {@code git worktree list --porcelain -z}: the worktrees, {@code worktree}, the one that is current, first,
      * then the others as git lists them, the main one first. Each one with its HEAD detached has the branch it rebases
-     * or bisects, read from its git directory (ADR 110); each one that is there, what it is in the middle of, with its
+     * or bisects, read from its git directory; each one that is there, what it is in the middle of, with its
      * conflicts (ADR 197).
      */
     @Override

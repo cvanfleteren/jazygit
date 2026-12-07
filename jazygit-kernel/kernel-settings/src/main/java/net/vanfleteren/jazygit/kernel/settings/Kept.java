@@ -14,7 +14,7 @@ public enum Kept {
      */
     WHEN_CHANGED,
     /**
-     * Never: only the user writes it, and saving leaves it as it is in the file, as the editors are (ADR 110).
+     * Never: only the user writes it, and saving leaves it as it is in the file, as the editors are.
      */
     NEVER
 }

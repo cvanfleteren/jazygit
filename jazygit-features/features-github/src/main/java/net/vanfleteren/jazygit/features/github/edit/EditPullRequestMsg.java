@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.popup.ListCursor;
 
 /**
- * Editing the pull request that is shown: its title, its body, its base and whether it is a draft (ADR 59).
+ * Editing the pull request that is shown: its title, its body, its base and whether it is a draft.
  */
 public sealed interface EditPullRequestMsg extends Msg {
 

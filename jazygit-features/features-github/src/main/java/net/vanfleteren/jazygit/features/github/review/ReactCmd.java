@@ -16,7 +16,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Giving a reaction to a comment of a review thread, or taking it back (ADR 86). It keeps no branch busy: it does not
+ * Giving a reaction to a comment of a review thread, or taking it back. It keeps no branch busy: it does not
  * touch one.
  */
 public sealed interface ReactCmd extends Cmd {
@@ -28,7 +28,7 @@ public sealed interface ReactCmd extends Cmd {
 
     /**
      * Gives {@code reaction} to the comment with the id {@code comment} of the thread with the id {@code thread} of
-     * pull request {@code number} when {@code given}, else takes it back (ADR 86).
+     * pull request {@code number} when {@code given}, else takes it back.
      */
     record React(
             PrNumber number, ReviewThread.Id thread, ReviewThread.Comment.Id comment, Reaction reaction, boolean given)

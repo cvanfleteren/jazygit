@@ -350,7 +350,7 @@ public final class PullRequestDialog implements PopupView {
     /**
      * How many checks failed, are running and passed, and when they are expected to be done; a bar of how far they
      * are together, {@code progress}, as in the checks popup; then the failed ones by name, and the ones not done: the
-     * running ones before the queued ones, each the soonest done first (ADR 32). While one is not done, each has a bar
+     * running ones before the queued ones, each the soonest done first. While one is not done, each has a bar
      * of how far it is after its name, and how long it runs of how long it is expected to take, or how long it took,
      * lined up on the right as in the checks popup.
      */
@@ -450,7 +450,7 @@ public final class PullRequestDialog implements PopupView {
     }
 
     /**
-     * The number of the pull request; then a spinner while it is read again as the user asked (ADR 34), or a mark
+     * The number of the pull request; then a spinner while it is read again as the user asked, or a mark
      * when a read failed.
      */
     private String title(PullRequestPopup popup) {

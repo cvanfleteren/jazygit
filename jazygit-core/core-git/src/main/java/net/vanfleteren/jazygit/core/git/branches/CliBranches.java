@@ -394,7 +394,7 @@ public final class CliBranches implements Branches {
     /**
      * The branches in {@code raw}, as {@link #parseAll(String, Map)} reads them, with a branch that another worktree
      * rebases or bisects, as {@code inUse} has it, in that worktree: its HEAD is detached meanwhile, so
-     * {@code %(worktreepath)} does not name it, but git takes it as in use there (ADR 110).
+     * {@code %(worktreepath)} does not name it, but git takes it as in use there.
      */
     static Either<UnexpectedOutput, AllBranches> parseAll(
             String raw, Map<BranchName, Creation> created, Map<BranchName, Path> inUse) {

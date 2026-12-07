@@ -5,7 +5,7 @@ import io.vavr.collection.List;
 import io.vavr.control.Option;
 
 /**
- * An editor the user set in the settings file: one that opens a worktree (ADR 110), a file at a line (ADR 145), or
+ * An editor the user set in the settings file: one that opens a worktree, a file at a line (ADR 145), or
  * both, each by a command of its own.
  *
  * @param name        what the menus and the messages call it

@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Opens the worktree at {@code worktree} in {@code editor}, which runs there (ADR 110): a terminal editor with the
+ * Opens the worktree at {@code worktree} in {@code editor}, which runs there: a terminal editor with the
  * terminal handed over to it, after which the repository is read again, like after any operation; any other started
  * and left running, as a browser is.
  */

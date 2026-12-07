@@ -21,7 +21,7 @@ import net.vanfleteren.jazygit.kernel.state.Update.Next;
 import org.junit.jupiter.api.Test;
 
 /**
- * Reacting to a comment of a review thread of the diff of a pull request's files (ADR 86).
+ * Reacting to a comment of a review thread of the diff of a pull request's files.
  */
 class ReactUpdateTest {
 

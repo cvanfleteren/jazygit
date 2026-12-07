@@ -41,7 +41,7 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
 
 /**
  * The builds on the commits of a branch, some commits at a time: the workflow runs on each, with their check runs as
- * jobs (ADR 42, 131).
+ * jobs (ADR 42, ADR 131).
  */
 final class BuildsQuery {
 
@@ -94,7 +94,7 @@ final class BuildsQuery {
             .map(checks -> checks.toList().flatMap(nodes -> nodes).flatMap(check -> check));
 
     // A workflow run that waits to start, as one held back by its concurrency group, which has no check run until it
-    // starts (ADR 35): a build without a job yet. None when its id or its start cannot be read.
+    // starts: a build without a job yet. None when its id or its start cannot be read.
     static final Decoder<Option<Held>> HELD = map6(
             field("databaseId", nullable(longValue())),
             field("createdAt", nullable(instant())),

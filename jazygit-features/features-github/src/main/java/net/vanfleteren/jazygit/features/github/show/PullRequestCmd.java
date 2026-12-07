@@ -288,7 +288,7 @@ public sealed interface PullRequestCmd extends Cmd {
 
     /**
      * Reads the details of pull request {@code number}, which the user is waiting for, as read {@code read}: what it
-     * brings is only taken while no later read was, nor a change made since it started (ADR 34).
+     * brings is only taken while no later read was, nor a change made since it started.
      */
     record LoadPullRequestDetails(PrNumber number, long read) implements PullRequestCmd {
 

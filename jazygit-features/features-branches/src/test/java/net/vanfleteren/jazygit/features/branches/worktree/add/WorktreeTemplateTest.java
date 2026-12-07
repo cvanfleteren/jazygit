@@ -12,7 +12,7 @@ import net.vanfleteren.jazygit.core.repo.Worktree;
 import org.junit.jupiter.api.Test;
 
 /**
- * Where a new worktree starts out, worked out from a template (ADR 134).
+ * Where a new worktree starts out, worked out from a template.
  */
 class WorktreeTemplateTest {
 

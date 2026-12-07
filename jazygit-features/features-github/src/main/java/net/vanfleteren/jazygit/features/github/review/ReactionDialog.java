@@ -8,7 +8,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.ChoiceDialog.Choice;
 
 /**
  * Popup asking which reaction to give to a comment of a review thread, as GitHub's site offers them, each chosen by
- * its number (ADR 86). One the viewer gave already says so, and choosing it takes it back.
+ * its number. One the viewer gave already says so, and choosing it takes it back.
  */
 public final class ReactionDialog {
 

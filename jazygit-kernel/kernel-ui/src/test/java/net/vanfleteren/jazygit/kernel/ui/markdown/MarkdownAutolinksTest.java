@@ -6,7 +6,7 @@ import io.vavr.control.Option;
 import org.junit.jupiter.api.Test;
 
 /**
- * References to issues and pull requests, and bare URLs, as links in the text of a comment (ADR 98).
+ * References to issues and pull requests, and bare URLs, as links in the text of a comment.
  */
 class MarkdownAutolinksTest {
 
@@ -50,7 +50,7 @@ class MarkdownAutolinksTest {
 
     @Test
     void aRepositoryWithADotInItsNameIsOne() {
-        // As a path with an anchor is, docs/file.md#12: GitHub links only a repository that is there (ADR 98).
+        // As a path with an anchor is, docs/file.md#12: GitHub links only a repository that is there.
         assertEquals(
                 "Like [vercel/next.js#123](<https://github.com/vercel/next.js/issues/123>)",
                 linked("Like vercel/next.js#123"));

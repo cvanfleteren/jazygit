@@ -52,8 +52,8 @@ final class AreaKeys {
     /**
      * What {@code event} does before the area is left on it: the line above the area of one of its {@code tools} takes
      * the keys while it is open; else Escape, and Left where it leaves as Escape does, drop an open range, then what a
-     * tool drops on it, as a search kept (ADR 60, 126). Left held down at the left edge stops there: only pressing it
-     * again leaves (ADR 118). Unhandled, the area has let go of what the title said, and the tools of what they waited
+     * tool drops on it, as a search kept (ADR 60, ADR 126). Left held down at the left edge stops there: only pressing it
+     * again leaves. Unhandled, the area has let go of what the title said, and the tools of what they waited
      * for.
      */
     static Reaction beforeLeaving(AreaState state, Viewport view, KeyEvent event, Seq<AreaTool> tools) {
@@ -80,7 +80,7 @@ final class AreaKeys {
 
     /**
      * Whether {@code event} leaves the area, if nothing before that acts on it: Escape, or Left once the area is
-     * scrolled all the way left, as Right in its pane moves into it (ADR 118).
+     * scrolled all the way left, as Right in its pane moves into it.
      */
     static boolean leaving(AreaState state, KeyEvent event) {
         return event.isCancel() || atLeftEdge(state, event);
@@ -131,7 +131,7 @@ final class AreaKeys {
                 .orElse(Option.when(event.matches(Actions.PAGE_DOWN), cursor::pageDown))
                 .orElse(Option.when(event.matches(Actions.HOME), cursor::home))
                 .orElse(Option.when(event.matches(Actions.END), cursor::end))
-                // In the split view, on a line: to the old or the new side; on a marker, more lines (ADR 77, 138).
+                // In the split view, on a line: to the old or the new side; on a marker, more lines (ADR 77, ADR 138).
                 .orElse(() -> Option.when(event.isChar(OLD_SIDE), () -> cursor.toSide(DiffSide.OLD))
                         .flatMap(to -> to))
                 .orElse(() -> Option.when(event.isChar(NEW_SIDE), () -> cursor.toSide(DiffSide.NEW))
