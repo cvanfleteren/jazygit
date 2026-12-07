@@ -97,11 +97,11 @@ public final class CoreRules {
             .haveRawParameterTypes(anyElementThat(javaUtilCollection()));
 
     /**
-     * What a value holds is named, as in the application ({@code AppRules.whatAValueHoldsIsNamed}): what gh's GraphQL
+     * What a value holds is named, as in the application ({@code AppImmutabilityRules.whatAValueHoldsIsNamed}): what gh's GraphQL
      * and Forgejo's JSON decode to through a {@code Decoder} may be a tuple, a step the query then names.
      */
     @ArchTest
-    static final ArchRule whatAValueHoldsIsNamed = classes().should(AppRules.holdWhatTheyNameOnly());
+    static final ArchRule whatAValueHoldsIsNamed = classes().should(AppImmutabilityRules.holdWhatTheyNameOnly());
 
     private CoreRules() {}
 

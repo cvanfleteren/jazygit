@@ -11,7 +11,7 @@ import io.vavr.control.Option;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link AppRules#whatAValueHoldsIsNamed} finds a tuple or an {@code Option<Option<…>>} wherever a signature holds it,
+ * {@link AppImmutabilityRules#whatAValueHoldsIsNamed} finds a tuple or an {@code Option<Option<…>>} wherever a signature holds it,
  * its type arguments too, and leaves a tuple within a method alone.
  */
 class WhatAValueHoldsIsNamedTest {
@@ -37,7 +37,7 @@ class WhatAValueHoldsIsNamedTest {
     }
 
     private static boolean violated(Class<?> type) {
-        return AppRules.whatAValueHoldsIsNamed
+        return AppImmutabilityRules.whatAValueHoldsIsNamed
                 .evaluate(new ClassFileImporter().importClasses(type))
                 .hasViolation();
     }
