@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.state.Update.Next;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationUpdate;
 
 /**
- * Opening a worktree in an editor the user set (ADR 110): at once with only one set, else after choosing it in a
+ * Opening a worktree in an editor the user set: at once with only one set, else after choosing it in a
  * menu of them. Where there is nothing to open, it says why.
  */
 public final class OpenInEditorUpdate {
@@ -34,7 +34,7 @@ public final class OpenInEditorUpdate {
 
     /**
      * Opens the worktree that works on {@code branch}, the one shown or another: that has it checked out, or rebases
-     * or bisects it (ADR 110). It is in none, which is said; nothing is done before the worktrees are read.
+     * or bisects it. It is in none, which is said; nothing is done before the worktrees are read.
      */
     private static Next branch(Model model, BranchName branch) {
         return model.repo()

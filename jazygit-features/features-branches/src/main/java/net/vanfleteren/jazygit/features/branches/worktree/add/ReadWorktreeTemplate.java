@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Reads where the new worktree that checks out {@code source} starts out, from the git configuration, before the
- * popup asks where it goes (ADR 134). For a pull request, its own key holds, and the one for every worktree when it
+ * popup asks where it goes. For a pull request, its own key holds, and the one for every worktree when it
  * is not set; each is read as git reads it, so that it can be set for one repository, for all, or for the
  * repositories in a directory. A blank one is none. A leading {@code ~} is the home directory. That a key could not
  * be read is not worth telling: it is then none, and the debug log says why.

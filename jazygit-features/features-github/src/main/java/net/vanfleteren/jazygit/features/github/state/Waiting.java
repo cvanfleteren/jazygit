@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.core.gh.model.CheckRun;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.Check;
 
 /**
- * That the checks of a branch that are not done all wait to start, as the branches pane shows it (ADR 35).
+ * That the checks of a branch that are not done all wait to start, as the branches pane shows it.
  *
  * @param since when the first of them started to wait: when its workflow run was created; none when they are all of
  *              re-runs, as GitHub does not say when an attempt started

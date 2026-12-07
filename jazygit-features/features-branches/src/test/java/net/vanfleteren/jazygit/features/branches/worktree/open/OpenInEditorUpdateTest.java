@@ -31,7 +31,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
 import org.junit.jupiter.api.Test;
 
 /**
- * Opening a worktree in an editor the user set, from the worktrees or the branches (ADR 110).
+ * Opening a worktree in an editor the user set, from the worktrees or the branches.
  */
 class OpenInEditorUpdateTest {
 

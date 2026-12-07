@@ -33,7 +33,7 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
  */
 public final class CheckFragment {
 
-    // What there is to know of a check run of a workflow, when it ran and where it links to, in GraphQL (ADR 32): all
+    // What there is to know of a check run of a workflow, when it ran and where it links to, in GraphQL: all
     // that CHECK reads of a check run.
     public static final String CHECK_RUN_FIELDS = """
             databaseId name status conclusion startedAt completedAt detailsUrl \
@@ -143,7 +143,7 @@ public final class CheckFragment {
 
     /**
      * The field {@code name}, decoded, none when its value cannot be: for when a check ran, which is shown when it can
-     * be read and left out when it cannot, as the check itself still counts (ADR 32). The field missing still fails,
+     * be read and left out when it cannot, as the check itself still counts. The field missing still fails,
      * as that is a query and its decoder that went apart (ADR 42).
      */
     private static <T> Decoder<Option<T>> lenientField(String name, Decoder<T> decoder) {

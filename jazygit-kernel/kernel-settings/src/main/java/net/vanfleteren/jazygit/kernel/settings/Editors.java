@@ -6,7 +6,7 @@ import io.vavr.control.Option;
 
 /**
  * The editors the user set in the settings file, as its {@code [[editors]]} tables list them, in their order:
- * those that open a worktree (ADR 110), and those that open a file (ADR 145). Only read: the app never writes them.
+ * those that open a worktree, and those that open a file (ADR 145). Only read: the app never writes them.
  *
  * @param all the editors, in the order of the file
  */
@@ -26,7 +26,7 @@ public record Editors(List<EditorProgram> all) {
     private static final String FILE_COMMAND = "file-command";
 
     /**
-     * What ADR 110 called the command that opens a worktree, read when there is no {@link #DIR_COMMAND}.
+     * What  called the command that opens a worktree, read when there is no {@link #DIR_COMMAND}.
      */
     private static final String FORMER_DIR_COMMAND = "command";
 

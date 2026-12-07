@@ -61,7 +61,7 @@ public sealed interface AddWorktreeMsg extends Msg {
 
     /**
      * Where the new worktree that checks out {@code source} starts out was read: {@code template}, or empty for none
-     * (ADR 134); the app switches to it once it is added when {@code switching} (ADR 68).
+     *; the app switches to it once it is added when {@code switching} (ADR 68).
      */
     record LocationTemplateRead(WorktreeSource source, boolean switching, Option<String> template)
             implements AddWorktreeMsg {}

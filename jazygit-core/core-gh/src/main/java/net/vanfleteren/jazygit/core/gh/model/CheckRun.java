@@ -4,8 +4,8 @@ import io.vavr.control.Option;
 import java.time.Instant;
 
 /**
- * A check run of a GitHub Actions workflow, with when it ran (ADR 32); or a workflow run that waits to start, which
- * has no check run yet, as one that is queued (ADR 35).
+ * A check run of a GitHub Actions workflow, with when it ran; or a workflow run that waits to start, which
+ * has no check run yet, as one that is queued.
  *
  * @param id           its id on GitHub, which tells it apart from every other run of the same check; 0 for a workflow
  *                     run that waits to start

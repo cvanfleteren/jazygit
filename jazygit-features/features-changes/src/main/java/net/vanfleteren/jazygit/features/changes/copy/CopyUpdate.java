@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.state.diff.DiffCursorAt;
 import net.vanfleteren.jazygit.kernel.state.diff.Version;
 
 /**
- * Copying what the cursor of a rich diff is on (ADR 94): its line, the lines of its range, or the path of the file
+ * Copying what the cursor of a rich diff is on: its line, the lines of its range, or the path of the file
  * whose bar it is on; and the sha of a commit.
  */
 public final class CopyUpdate {

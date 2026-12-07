@@ -18,7 +18,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Writing the body of a pull request in the editor, and saving what was changed of it (ADR 59).
+ * Writing the body of a pull request in the editor, and saving what was changed of it.
  */
 public sealed interface EditPullRequestCmd extends Cmd {
 

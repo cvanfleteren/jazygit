@@ -24,13 +24,13 @@ import net.vanfleteren.jazygit.kernel.state.Env;
 import net.vanfleteren.jazygit.kernel.state.Failure;
 
 /**
- * A new worktree of {@code pullRequest}, of the repository, on the branch gh makes for it (ADR 68, 169): gh checks it
+ * A new worktree of {@code pullRequest}, of the repository, on the branch gh makes for it (ADR 68, ADR 169): gh checks it
  * out in the new worktree, which starts out on no branch; when gh fails, the worktree is removed again.
  */
 public record PullRequestWorktree(PullRequestSummary pullRequest) implements WorktreeSource {
 
     /**
-     * The key of the git configuration that holds where a new worktree for a pull request starts out (ADR 134).
+     * The key of the git configuration that holds where a new worktree for a pull request starts out.
      */
     public static final String TEMPLATE_KEY = "jazygit.pullRequestWorktreeTemplate";
 

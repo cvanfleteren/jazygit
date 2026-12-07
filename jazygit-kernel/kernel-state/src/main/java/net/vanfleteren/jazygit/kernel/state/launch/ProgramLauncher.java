@@ -8,7 +8,7 @@ import net.vanfleteren.jazygit.kernel.settings.Program;
 import net.vanfleteren.jazygit.kernel.state.Terminal;
 
 /**
- * Starts the programs the user set in the settings file, as an editor (ADR 110) or an agent (ADR 161) is: run without
+ * Starts the programs the user set in the settings file, as an editor or an agent (ADR 161) is: run without
  * a shell, in a directory, either handed the terminal until it exits, or started and left running (ADR 183). Starting
  * one is not git's business, so a feature asks this, not git.
  */
@@ -43,7 +43,7 @@ public interface ProgramLauncher {
     Either<ProgramFailure, ExecutedCommand> run(Path directory, List<String> commandLine);
 
     /**
-     * Starts {@code commandLine} in {@code directory} and leaves it running, as a browser is (ADR 85): it gets no
+     * Starts {@code commandLine} in {@code directory} and leaves it running, as a browser is: it gets no
      * input, and its output is thrown away. It fails only when it cannot be started, or exits with an error before it
      * is taken to have started (ADR 146).
      */

@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.features.forge.checks;
 
 /**
- * Whether the checks shown are read again, and why (ADR 34).
+ * Whether the checks shown are read again, and why.
  */
 public enum Reading {
     /** They are not. */

@@ -6,7 +6,7 @@ import net.vanfleteren.jazygit.kernel.state.Failure;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 
 /**
- * Asks the terminal to copy {@code text} to the clipboard (ADR 94); {@code copied} tells the user what it was, once it
+ * Asks the terminal to copy {@code text} to the clipboard; {@code copied} tells the user what it was, once it
  * could ask.
  */
 public record CopyCmd(String text, CopyNotice copied) implements Cmd {

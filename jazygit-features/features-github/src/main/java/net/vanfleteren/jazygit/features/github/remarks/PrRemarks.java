@@ -19,18 +19,18 @@ import net.vanfleteren.jazygit.kernel.state.diff.StatedRemarks;
 import net.vanfleteren.jazygit.lib.image.Picture;
 
 /**
- * The review threads of the pull request whose files are listed, as GitHub's part keeps them (ADR 55, 171).
+ * The review threads of the pull request whose files are listed, as GitHub's part keeps them (ADR 55, ADR 171).
  *
  * @param number   the number of the pull request
  * @param remarks  its review threads, as they are read
  * @param threads  those threads as the kernel's, made once when they change, as the kernel asks for them at each frame
  * @param sending  the ids of the review threads a reply or a resolving is sent for, until the threads are read again
  *                 after it was sent, or the send failed (ADR 60)
- * @param deleting the ids of the comments of review threads being deleted, until GitHub took it or refused (ADR 64)
+ * @param deleting the ids of the comments of review threads being deleted, until GitHub took it or refused
  * @param reacting the ids of the comments of review threads a reaction is sent for, until GitHub took it or refused
- *                 (ADR 86)
+ *
  * @param version  how often the review threads were changed here rather than read, as when a comment was deleted: a
- *                 read started before is older than they are, and is read again (ADR 64)
+ *                 read started before is older than they are, and is read again
  * @param pictures the images of the review threads that are read to be shown, by where they are: none while one is
  *                 read, or when it could not be (ADR 84)
  */
@@ -122,7 +122,7 @@ public record PrRemarks(
     }
 
     /**
-     * These without the comment with the id {@code comment}, which GitHub deleted, as it would read them now (ADR 64):
+     * These without the comment with the id {@code comment}, which GitHub deleted, as it would read them now:
      * the next comment of its thread is then its first, and the thread is gone with its last, unless GitHub has more of
      * it than were read. Changed so, they are of a newer version, which a read started before is older than.
      */
@@ -138,7 +138,7 @@ public record PrRemarks(
 
     /**
      * These with the comment with the id {@code comment} saying {@code body}, as GitHub holds it once it is edited
-     * (ADR 65). Changed so, they are of a newer version, which a read started before is older than.
+     *. Changed so, they are of a newer version, which a read started before is older than.
      */
     public PrRemarks withEdited(ReviewThread.Comment.Id comment, String body) {
         return withComment(comment, each -> each.withBody(body));
@@ -146,7 +146,7 @@ public record PrRemarks(
 
     /**
      * These with {@code reaction} given to the comment with the id {@code comment} by the viewer when {@code given},
-     * else taken back, as GitHub holds it once it took that (ADR 86). Changed so, they are of a newer version, which a
+     * else taken back, as GitHub holds it once it took that. Changed so, they are of a newer version, which a
      * read started before is older than.
      */
     public PrRemarks withReacted(ReviewThread.Comment.Id comment, Reaction reaction, boolean given) {
@@ -155,7 +155,7 @@ public record PrRemarks(
 
     /**
      * These with the comment with the id {@code comment} as {@code change} makes it, as GitHub holds it once it took
-     * what was sent for it, at a newer version, which a read started before is older than (ADR 64); these as they are
+     * what was sent for it, at a newer version, which a read started before is older than; these as they are
      * when no thread read has it.
      */
     private PrRemarks withComment(

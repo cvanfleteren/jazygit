@@ -8,7 +8,7 @@ import net.vanfleteren.jazygit.kernel.ui.text.NoticeText;
 import org.junit.jupiter.api.Test;
 
 /**
- * What the user is told of a copy to the clipboard (ADR 94).
+ * What the user is told of a copy to the clipboard.
  */
 class CopyNoticeTest {
 

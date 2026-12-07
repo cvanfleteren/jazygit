@@ -6,7 +6,7 @@ import io.vavr.collection.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The reactions to a comment, as the viewer gives one or takes it back (ADR 86).
+ * The reactions to a comment, as the viewer gives one or takes it back.
  */
 class ReactionsTest {
 

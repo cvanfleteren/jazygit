@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.Update;
 
 /**
- * Opening a worktree in an editor the user set (ADR 110).
+ * Opening a worktree in an editor the user set.
  */
 public sealed interface OpenInEditorMsg extends Msg {
 

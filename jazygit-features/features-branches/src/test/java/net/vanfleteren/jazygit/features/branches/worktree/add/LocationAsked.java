@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.Update.Next;
 
 /**
- * Asking where a new worktree goes in tests: the reading of where it starts out that the popup waits for (ADR 134).
+ * Asking where a new worktree goes in tests: the reading of where it starts out that the popup waits for.
  */
 public final class LocationAsked {
 

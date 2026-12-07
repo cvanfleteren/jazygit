@@ -20,7 +20,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.OperationUpdate;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupUpdate;
 
 /**
- * Deleting a comment of a review thread of the diff of a pull request's files, from its cursor (ADR 64). It is asked
+ * Deleting a comment of a review thread of the diff of a pull request's files, from its cursor. It is asked
  * about first, and asked again as the comment is once confirmed. It is deleted at any commits, and taken out of the
  * threads once GitHub took it, without reading them again.
  */
@@ -60,7 +60,7 @@ public final class DeleteCommentUpdate {
     }
 
     /**
-     * {@code cmd} deleted its comment. Not read again: what GitHub did is known (ADR 64). The cursor on it goes to its
+     * {@code cmd} deleted its comment. Not read again: what GitHub did is known. The cursor on it goes to its
      * thread, or its line. Unless it was the last comment read of a thread GitHub has more of: which of those is its
      * first now, that a reply goes to, is not known until the threads are read again.
      */
@@ -86,7 +86,7 @@ public final class DeleteCommentUpdate {
 
     /**
      * The comment the cursor {@code on} is on, of the files listed, with its thread and those files, if the viewer may
-     * delete it now (ADR 64).
+     * delete it now.
      */
     private static Either<Why, OnComment> deletable(Model model, Anchor on) {
         return chosen(model, on).filterOrElse(found -> found.comment().rights().delete(), found -> Why.NO_DELETE);

@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Scope;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 
 /**
- * The keys of the checks popup (ADR 32, 135, 160), as bindings, so that the keys other features add to a failed build
+ * The keys of the checks popup (ADR 135, ADR 160), as bindings, so that the keys other features add to a failed build
  * are among them (ADR 161). Scrolling and closing stay the popup's own. Each forge's dialog has a scope of its own, so
  * that the keys of a forge that is off are not listed beside those of the one that is on.
  */

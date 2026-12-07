@@ -20,7 +20,7 @@ public interface Terminal {
     <T> T handOver(Supplier<T> program);
 
     /**
-     * Asks the terminal to copy {@code text} to the clipboard (ADR 94), and says how that went: whether the terminal
+     * Asks the terminal to copy {@code text} to the clipboard, and says how that went: whether the terminal
      * did copy cannot be told. One the app does not own copies nothing.
      */
     default Copy copy(String text) {
@@ -28,7 +28,7 @@ public interface Terminal {
     }
 
     /**
-     * How asking the terminal to copy went (ADR 94).
+     * How asking the terminal to copy went.
      */
     enum Copy {
         /**

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The workflow runs of a commit that wait to start, as {@link SuiteFragment} finds them in its check suites
- * (ADR 35).
+ *.
  */
 class SuiteFragmentTest {
 

@@ -23,7 +23,7 @@ import net.vanfleteren.jazygit.kernel.state.load.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Deleting a comment of a review thread of the diff of a pull request's files, after asking (ADR 64).
+ * Deleting a comment of a review thread of the diff of a pull request's files, after asking.
  */
 class DeleteCommentUpdateTest {
 
@@ -63,7 +63,7 @@ class DeleteCommentUpdateTest {
                 .model();
 
         assertEquals(List.of("R1"), comments(deleted, "T1"));
-        // A reply goes to the comment that is first now (ADR 64).
+        // A reply goes to the comment that is first now.
         Model replying = Update.update(deleted, new ReviewMsg.ReplyAsked(at(onThread("T1"))))
                 .model();
         assertEquals(

@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Commenting on the lines of the diff of a pull request's files from its cursor (ADR 60), and editing a comment of it
- * (ADR 65).
+ *.
  */
 class ReviewUpdateTest {
 
@@ -452,7 +452,7 @@ class ReviewUpdateTest {
         // Under the comment before it, on the lines of its thread.
         assertEquals(List.of("bob:", "Why?", "Really?"), popup.quoted());
         assertEquals(Option.of(new ReviewPopup.Lines(2, 2)), popup.where().lines());
-        // Not changed yet, it does not stop a quit (ADR 65).
+        // Not changed yet, it does not stop a quit.
         assertFalse(popup.holdsInput());
 
         Model typed = Update.update(asked, new ComposeMsg.Edited("Yes, see #3")).model();

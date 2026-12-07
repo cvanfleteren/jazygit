@@ -15,7 +15,7 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
 
 /**
  * Starting a review thread on a pull request, replying to one, resolving it, editing or deleting a comment of it, and
- * reacting to one (ADR 60, ADR 64, ADR 65, ADR 86). A thread is started and
+ * reacting to one (ADR 60). A thread is started and
  * replied to with REST's review comments, which GitHub publishes at once, as its "Add single comment" does: GraphQL's
  * {@code addPullRequestReviewThread} and {@code addPullRequestReviewThreadReply} add them to the viewer's pending
  * review instead, which only they see until it is submitted. A thread is resolved with GraphQL, which REST cannot,
@@ -133,7 +133,7 @@ final class ReviewThreadMutations {
 
     /**
      * The command that gives {@code reaction} to the comment with node id {@code comment} when {@code given}, else
-     * takes it back (ADR 86).
+     * takes it back.
      */
     static GhCommand react(ReviewThread.Comment.Id comment, Reaction reaction, boolean given) {
         return gh(List.of(

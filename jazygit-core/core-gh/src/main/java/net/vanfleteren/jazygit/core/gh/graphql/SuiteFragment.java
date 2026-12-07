@@ -17,7 +17,7 @@ import net.vanfleteren.jazygit.lib.json.Decoder;
 
 /**
  * The check suites of a commit, in GraphQL and as they are decoded, to find its workflow runs that wait to start, as
- * those have no check run yet (ADR 35, 42).
+ * those have no check run yet (ADR 42).
  */
 public final class SuiteFragment {
 

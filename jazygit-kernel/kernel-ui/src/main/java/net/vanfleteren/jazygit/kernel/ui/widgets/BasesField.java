@@ -21,7 +21,7 @@ import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The list of the branches a pull request can merge into, in the popups of each forge that create one (ADR 18) and
- * edit one (ADR 59): about 5 rows high, the highlighted one the base, which its border names. The arrows move the highlight, and
+ * edit one: about 5 rows high, the highlighted one the base, which its border names. The arrows move the highlight, and
  * typing filters the list straight away. Enter goes on to the next field; Escape clears the filter while there is
  * one. Where the user is in it lives in the model's {@code ListCursor}, which every move is sent to.
  *

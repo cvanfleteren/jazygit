@@ -21,7 +21,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
  * Sending a comment on the lines of a pull request, resolving a thread (ADR 60), and saving the edit of a comment
- * (ADR 65). None keeps a branch busy: they do not touch one.
+ *. None keeps a branch busy: they do not touch one.
  */
 public sealed interface ReviewCmd extends Cmd {
 
@@ -37,7 +37,7 @@ public sealed interface ReviewCmd extends Cmd {
     Operation EDIT_COMMENT =
             Operation.of("github.log.title.editReviewComment", "github.error.editReviewComment.failed");
 
-    // Saving the edit of a comment with GitHub (ADR 65).
+    // Saving the edit of a comment with GitHub.
     Operation UPDATE_COMMENT =
             Operation.of("github.log.title.updateReviewComment", "github.error.updateReviewComment.failed");
 

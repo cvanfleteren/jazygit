@@ -6,7 +6,7 @@ import net.vanfleteren.jazygit.kernel.state.Phrase;
 import net.vanfleteren.jazygit.kernel.state.operation.Notice;
 
 /**
- * What the user is told of a copy to the clipboard (ADR 94): what the terminal was asked to copy, or why nothing was.
+ * What the user is told of a copy to the clipboard: what the terminal was asked to copy, or why nothing was.
  */
 public sealed interface CopyNotice extends Notice.Phrased {
 

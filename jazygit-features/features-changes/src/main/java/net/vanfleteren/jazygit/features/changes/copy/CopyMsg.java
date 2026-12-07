@@ -14,7 +14,7 @@ public sealed interface CopyMsg extends Msg {
     }
 
     /**
-     * The user asked to copy what the cursor {@code at} is on (ADR 94).
+     * The user asked to copy what the cursor {@code at} is on.
      */
     record Asked(DiffCursorAt at) implements CopyMsg {}
 

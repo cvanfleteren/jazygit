@@ -16,14 +16,14 @@ import net.vanfleteren.jazygit.kernel.state.Failure;
 import net.vanfleteren.jazygit.kernel.state.Part;
 
 /**
- * Forgejo's part of the model for its pull requests (ADR 157, 176): the open ones of the home (ADR 177), by the
+ * Forgejo's part of the model for its pull requests (ADR 157, ADR 176): the open ones of the home (ADR 177), by the
  * branch of a remote they merge, the reads of a pull request given out, the merges that failed (ADR 180), and how
  * those jazygit scheduled are to be merged (ADR 181).
  *
  * @param home         the home they were read of
  * @param open         the open pull requests, by the branch they merge; none until they are first read
  * @param failure      why they could not be read the last time, if they could not
- * @param reads        the last read of a pull request given out, which a dialog waits for (ADR 34)
+ * @param reads        the last read of a pull request given out, which a dialog waits for
  * @param failedMerges the last merge that failed of each pull request, by its number, while it is open
  * @param scheduled    what is kept of each merge scheduled for when the checks succeed, by the number of its pull
  *                     request, while it is open: the style jazygit scheduled it as, or that Forgejo dropped it

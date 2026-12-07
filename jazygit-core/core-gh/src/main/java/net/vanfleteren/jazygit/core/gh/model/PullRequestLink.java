@@ -5,7 +5,7 @@ import net.vanfleteren.jazygit.core.repo.PrNumber;
 import net.vanfleteren.jazygit.core.repo.RepoSlug;
 
 /**
- * Where a pull request, or a review comment of it, is on GitHub's site (ADR 85).
+ * Where a pull request, or a review comment of it, is on GitHub's site.
  *
  * @param host       the host its repository is on, like {@code github.com}; empty when not known
  * @param repository the repository it is of, as {@code owner/name}

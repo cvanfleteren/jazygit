@@ -29,7 +29,7 @@ import net.vanfleteren.jazygit.core.repo.Sha;
  * @param stack        where it sits in its stack, if it is stacked
  * @param repository   the repository it is of, as {@code owner/name}; empty when not known
  * @param url          the URL of that repository, which names the host it is on; empty when not known
- * @param body         its description, which may be empty; read to edit it from (ADR 59), not shown
+ * @param body         its description, which may be empty; read to edit it from, not shown
  * @param merging      whether GitHub can merge it now, and its auto-merge (ADR 112)
  */
 @With

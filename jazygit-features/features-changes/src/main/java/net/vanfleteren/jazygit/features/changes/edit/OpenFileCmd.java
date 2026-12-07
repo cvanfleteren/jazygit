@@ -14,7 +14,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
  * Opens {@code file}, of the working tree or elsewhere on disk, at {@code line} in {@code editor}, one the user set to
  * open files, which runs in the working tree (ADR 145): a terminal editor with the terminal handed over to it, after
  * which the repository is read again, like after any operation; any other started and left running, as one that
- * opens a worktree is (ADR 110).
+ * opens a worktree is.
  */
 public record OpenFileCmd(EditorProgram editor, EditedFile file, int line) implements OperationCmd {
 

@@ -43,7 +43,7 @@ import net.vanfleteren.jazygit.kernel.state.view.*;
  * is resolved at once. Each is sent on its own, and the review threads are read again once it is, the cursor then on
  * the thread started. Nothing is sent for a pull request whose threads were read at other commits than its files, nor
  * for a merged one; nor twice for a thread while something is sent for it. A comment is edited in the same popup as a
- * reply, at any commits, and takes what GitHub holds once it is saved, without reading the threads again (ADR 65).
+ * reply, at any commits, and takes what GitHub holds once it is saved, without reading the threads again.
  * Writing the comment, in that popup or in the editor, is a {@link ComposeUpdate}'s (ADR 115); deleting one a {@link
  * DeleteCommentUpdate}'s, reacting to one a {@link ReactUpdate}'s, and collapsing or opening one a {@link
  * ThreadUpdate}'s.
@@ -117,7 +117,7 @@ public final class ReviewUpdate {
 
     /**
      * Sending what {@code popup} holds, asked for. A blank comment is not sent, as GitHub refuses it; a blank edit says
-     * that deleting it is what empties it, and an edit that changed nothing closes the popup, sending nothing (ADR 65).
+     * that deleting it is what empties it, and an edit that changed nothing closes the popup, sending nothing.
      */
     static Next confirm(Model model, ReviewPopup popup) {
         return switch (popup.target()) {
@@ -135,7 +135,7 @@ public final class ReviewUpdate {
      */
     private static Next send(Model model, ReviewPopup popup) {
         // An edit does not mark its thread as being sent, as a reply does: the popup takes every key while it is
-        // saved, so nothing else is sent for the thread meanwhile (ADR 65).
+        // saved, so nothing else is sent for the thread meanwhile.
         Model sending = model.clearError().openPopup(popup.withSending(true));
         return OperationUpdate.start(
                 popup.target() instanceof Target.Reply(ReviewThread.Id thread, var comment)
@@ -209,7 +209,7 @@ public final class ReviewUpdate {
                 .flatMap(OnThread::firstNotDeleted)
                 .filterOrElse(on -> on.thread().rights().reply(), on -> Why.NO_REPLY)
                 // A thread whose comments read were all deleted has no first comment to reply to until it is read
-                // again, which it is (ADR 64).
+                // again, which it is.
                 .flatMap(on -> on.thread()
                         .comments()
                         .headOption()
@@ -228,7 +228,7 @@ public final class ReviewUpdate {
     }
 
     /**
-     * The popup that edits the comment of the cursor {@code at}, opened on its body (ADR 65): under the lines of its
+     * The popup that edits the comment of the cursor {@code at}, opened on its body: under the lines of its
      * thread, as starting it showed them, or under the comment before it.
      */
     private static Either<Why, ReviewPopup> edit(Model model, DiffCursorAt at) {
@@ -334,7 +334,7 @@ public final class ReviewUpdate {
 
     /**
      * The edit {@code cmd} saved, as GitHub holds it, {@code body}: the popup closes, and the comment says it, at a
-     * newer version, without the threads read again (ADR 65). The cursor stays on it.
+     * newer version, without the threads read again. The cursor stays on it.
      */
     private static Next edited(Model model, Send cmd, String body, List<ExecutedCommand> commands) {
         return OperationUpdate.succeeded(model, cmd, commands)

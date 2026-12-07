@@ -4,7 +4,7 @@ import java.time.Duration;
 import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 
 /**
- * How long checks took or run, written the same by every forge (ADR 32): to the second, from an hour on to the minute.
+ * How long checks took or run, written the same by every forge: to the second, from an hour on to the minute.
  */
 public final class CheckDurations {
 

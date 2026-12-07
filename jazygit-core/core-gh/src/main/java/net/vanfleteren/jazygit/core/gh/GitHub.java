@@ -21,7 +21,7 @@ import net.vanfleteren.jazygit.core.gh.stacks.Stacks;
  * @param checks       how the CI checks are doing on the branches, how long they take, and which branches are
  *                     protected
  * @param stacks       making stacks of pull requests on GitHub and taking them apart (ADR 73)
- * @param account      the account gh runs as, and what it opens in the browser set for that account (ADR 85, 88)
+ * @param account      the account gh runs as, and what it opens in the browser set for that account (ADR 88)
  */
 public record GitHub(
         @With PullRequests pullRequests,

@@ -6,7 +6,7 @@ import net.vanfleteren.jazygit.core.repo.PrNumber;
 import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 
 /**
- * Asking to confirm deleting a comment of a review thread of the diff of a pull request's files (ADR 64).
+ * Asking to confirm deleting a comment of a review thread of the diff of a pull request's files.
  *
  * @param number  the number of the pull request
  * @param thread  the id of the thread the comment is of

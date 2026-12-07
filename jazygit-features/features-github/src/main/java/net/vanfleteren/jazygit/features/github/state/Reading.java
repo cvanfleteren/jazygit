@@ -2,7 +2,7 @@ package net.vanfleteren.jazygit.features.github.state;
 
 /**
  * Whether a dialog reads what it shows again, while that stays shown, and why: only a read the user asked for shows a
- * spinner in its title (ADR 34).
+ * spinner in its title.
  */
 public enum Reading {
     /**

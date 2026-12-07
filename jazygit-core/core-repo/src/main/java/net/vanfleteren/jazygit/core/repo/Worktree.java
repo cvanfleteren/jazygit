@@ -10,12 +10,12 @@ import java.nio.file.Path;
  * @param head     the branch or the commit it has checked out; none when git cannot resolve its HEAD, as while
  *                 {@code git worktree add} sets it up, or when its HEAD file is broken. The commit of a branch is
  *                 where the branch was when the worktrees were listed: a commit on it does not list them again
- *                 (ADR 56)
+ * (ADR 56)
  * @param main     whether it is the main worktree, the one the repository lives in, which cannot be removed
  * @param current  whether it is the one the app shows
  * @param locked   why it is locked, which keeps git from removing it, if it is; empty when no reason was given
  * @param prunable whether its directory is gone, so that git only remembers it
- * @param busyWith the branch it rebases or bisects, with its HEAD detached meanwhile, if it does (ADR 110)
+ * @param busyWith the branch it rebases or bisects, with its HEAD detached meanwhile, if it does
  * @param midway   what it is in the middle of, if anything, with its conflicts (ADR 197)
  */
 public record Worktree(
@@ -59,7 +59,7 @@ public record Worktree(
 
     /**
      * The branch it works on: the one it has checked out, or while its HEAD is detached, the one it rebases or bisects
-     * (ADR 110). Git takes that branch as in use there, as this does.
+     *. Git takes that branch as in use there, as this does.
      */
     public Option<BranchName> workingOn() {
         return branch().orElse(busyWith);

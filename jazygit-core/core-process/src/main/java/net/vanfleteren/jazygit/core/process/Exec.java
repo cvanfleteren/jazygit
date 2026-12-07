@@ -228,7 +228,7 @@ public final class Exec {
     }
 
     /**
-     * Starts {@code commandLine} in {@code directory} and leaves it running, like a browser (ADR 85): with its input
+     * Starts {@code commandLine} in {@code directory} and leaves it running, like a browser: with its input
      * closed and its output thrown away, so it takes nothing from the terminal. It is waited for only {@code settle}:
      * still running by then, it is taken to have started well. It runs in a session of its own where it can, so that it
      * outlives the terminal jazygit runs in (ADR 196).

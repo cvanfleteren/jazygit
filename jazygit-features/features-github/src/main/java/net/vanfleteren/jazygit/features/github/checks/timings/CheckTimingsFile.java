@@ -13,7 +13,7 @@ import net.vanfleteren.jazygit.core.repo.RepoSlug;
 import net.vanfleteren.jazygit.kernel.settings.RepositoryTable;
 
 /**
- * How long the checks took, in a file of each repository, as it changes whenever checks are done (ADR 32, 63): when
+ * How long the checks took, in a file of each repository, as it changes whenever checks are done (ADR 63): when
  * its checks were last topped up from GitHub, and a table with the runs of each check, so no check can clash with
  * {@code topped-up}:
  *

@@ -51,8 +51,7 @@ public interface WorktreeSource {
     }
 
     /**
-     * The keys of the git configuration that hold where its worktree starts out, the first that is set taken (ADR
-     * 134): the one for every new worktree, by default.
+     * The keys of the git configuration that hold where its worktree starts out, the first that is set taken: the one for every new worktree, by default.
      */
     default List<String> templateKeys() {
         return List.of(ReadWorktreeTemplate.KEY);
@@ -60,7 +59,7 @@ public interface WorktreeSource {
 
     /**
      * The repository on the host of the remotes it is of, as {@code owner/name}, if it knows: a pull request of
-     * another repository does. Without it, the template takes the one the features name (ADR 134, 169).
+     * another repository does. Without it, the template takes the one the features name (ADR 169).
      */
     default Option<RepoSlug> repository() {
         return Option.none();
@@ -68,7 +67,7 @@ public interface WorktreeSource {
 
     /**
      * What the variables of a template stand for that only it has a value for, as {@code {number}} for a pull
-     * request (ADR 134); none by default.
+     * request; none by default.
      */
     default Map<String, String> values() {
         return LinkedHashMap.empty();

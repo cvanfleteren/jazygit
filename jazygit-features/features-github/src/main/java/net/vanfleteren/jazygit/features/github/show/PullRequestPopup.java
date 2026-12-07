@@ -34,7 +34,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.Popup;
  * @param refreshFailed why reading it again failed the last time, so the details shown are stale; nothing once a
  *                      read succeeds
  * @param readAt        when the last read of it started
- * @param read          the id of the last read of it that it started, which it waits for while it reads (ADR 34)
+ * @param read          the id of the last read of it that it started, which it waits for while it reads
  * @param filesWanted   whether the files it changes are shown in its place once its details are read, as f on its
  *                      branch asks; the read it waits for, taken or not, ends that
  * @param reached       how far its checks were shown to be when its details were last read again, or what was
@@ -83,7 +83,7 @@ public record PullRequestPopup(
      * apart from the rest and can fail alone: the count shown stays when the pull request is still open at the same
      * commit on the same base, where the base can only have moved on further. Only the read it waits for changes it:
      * one it did not start, like one of the dialog before it was opened again, is left to the pull requests listed
-     * (ADR 34).
+     *.
      */
     public PullRequestPopup with(Either<Failure, PullRequestDetails> result, long id) {
         return id != read
@@ -114,7 +114,7 @@ public record PullRequestPopup(
     }
 
     /**
-     * The popup once read {@code id} came back too late to be taken (ADR 34): what it shows stays, and when that is
+     * The popup once read {@code id} came back too late to be taken: what it shows stays, and when that is
      * the read it waits for, it no longer reads.
      */
     PullRequestPopup notTaken(long id) {
@@ -185,8 +185,8 @@ public record PullRequestPopup(
     /**
      * Whether its details are due to be read again by themselves at {@code now}: one of its checks is not done, as far
      * as the last read that did not fail tells, or the last read started {@link CheckTimings#READ_WHEN_DONE} ago or
-     * more. After a read failed, the details shown are stale, so they are read every minute, as ADR 19 has a failing
-     * read do (ADR 34).
+     * more. After a read failed, the details shown are stale, so they are read every minute, as  has a failing
+     * read do.
      */
     public boolean dueByItself(Instant now) {
         return refreshFailed.isEmpty()

@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.kernel.state.popup;
 
 /**
- * The list of the checks on the tip of a branch in its popup, as every forge shows it (ADR 32, 160, 195): how many
+ * The list of the checks on the tip of a branch in its popup, as every forge shows it (ADR 160, ADR 195): how many
  * are shown at once, and how far it scrolls to show the one picked. How far it is scrolled is the line of the
  * popup's list cursor: the first check shown (ADR 2).
  */

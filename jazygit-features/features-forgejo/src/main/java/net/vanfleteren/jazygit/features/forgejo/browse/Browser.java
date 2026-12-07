@@ -60,7 +60,7 @@ public interface Browser {
 
     private static Either<Failure, ExecutedCommand> launch(Path directory, String browser, String url) {
         List<String> commandLine = CommandLine.words(browser).append(url);
-        // One still running after two seconds is taken to have opened the link, as gh's are (ADR 85).
+        // One still running after two seconds is taken to have opened the link, as gh's are.
         return Exec.launch(directory, commandLine, Duration.ofSeconds(2))
                 .mapLeft(failure -> new ForgejoFailure.BrowserFailed(browser));
     }

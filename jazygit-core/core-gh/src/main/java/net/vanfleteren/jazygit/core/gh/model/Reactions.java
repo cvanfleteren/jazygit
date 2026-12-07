@@ -3,7 +3,7 @@ package net.vanfleteren.jazygit.core.gh.model;
 import io.vavr.collection.List;
 
 /**
- * The reactions to a comment, in the order of {@link Reaction}, only those someone gave (ADR 86).
+ * The reactions to a comment, in the order of {@link Reaction}, only those someone gave.
  *
  * @param groups each reaction given, with how often, and whether the viewer gave it
  */

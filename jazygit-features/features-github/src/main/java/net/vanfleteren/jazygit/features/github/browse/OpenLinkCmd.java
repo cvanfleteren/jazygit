@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.kernel.state.operation.Operation;
 import net.vanfleteren.jazygit.kernel.state.operation.OperationCmd;
 
 /**
- * Opens {@code url}, a link in what someone wrote, in the browser of the repository's account (ADR 96).
+ * Opens {@code url}, a link in what someone wrote, in the browser of the repository's account.
  */
 public record OpenLinkCmd(String url) implements OperationCmd {
 

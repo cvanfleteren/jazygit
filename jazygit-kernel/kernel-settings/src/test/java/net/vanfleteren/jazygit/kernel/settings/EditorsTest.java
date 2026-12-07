@@ -7,7 +7,7 @@ import io.vavr.control.Option;
 import org.junit.jupiter.api.Test;
 
 /**
- * The editors of the settings file, which a worktree is opened in (ADR 110), or a file (ADR 145).
+ * The editors of the settings file, which a worktree is opened in, or a file (ADR 145).
  */
 class EditorsTest {
 

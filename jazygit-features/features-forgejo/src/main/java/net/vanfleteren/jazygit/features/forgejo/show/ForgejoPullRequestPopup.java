@@ -20,7 +20,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.Popup;
  * @param asked         whether it is being read again as the user asked, while {@code details} stay shown
  * @param refreshFailed why reading it again failed the last time, so the details shown are stale; nothing once a
  *                      read succeeds
- * @param read          the read of it it waits for (ADR 34)
+ * @param read          the read of it it waits for
  */
 public record ForgejoPullRequestPopup(
         BranchName local,

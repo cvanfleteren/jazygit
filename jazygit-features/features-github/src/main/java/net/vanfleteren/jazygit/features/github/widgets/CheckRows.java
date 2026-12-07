@@ -23,7 +23,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.CheckSymbols;
 import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;
 
 /**
- * What the dialogs that list checks one by one have in common (ADR 32): how many are in each state, in which order
+ * What the dialogs that list checks one by one have in common: how many are in each state, in which order
  * they are listed, and how each is doing, with when it is expected to be done as far as was learned.
  */
 public final class CheckRows {
@@ -90,7 +90,7 @@ public final class CheckRows {
     /**
      * How wide the column {@link #filling} shows how {@code listed}, some of the checks {@code all} of a commit, are
      * doing in is: as wide as the widest, and while one runs as wide as one that runs can get, so the names do not move
-     * as the seconds do (ADR 34). How long those done took counts when {@code took}.
+     * as the seconds do. How long those done took counts when {@code took}.
      */
     public static int doingWidth(
             List<Check> listed, List<Check> all, Option<CheckTimes> times, Instant now, boolean took) {

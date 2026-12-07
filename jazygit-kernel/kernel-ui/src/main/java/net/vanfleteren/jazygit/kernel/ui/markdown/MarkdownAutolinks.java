@@ -16,7 +16,7 @@ import org.commonmark.parser.IncludeSourceSpans;
 import org.commonmark.parser.Parser;
 
 /**
- * What GitHub links in the text of a comment that Markdown does not (ADR 98): a reference to an issue or pull request,
+ * What GitHub links in the text of a comment that Markdown does not: a reference to an issue or pull request,
  * {@code #381} or {@code owner/repo#381}, and a URL that is only text. Each becomes a Markdown link that shows it as it
  * is written. Only text is linked, as commonmark reads it: not code, HTML, a link or the text of an image.
  */

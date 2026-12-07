@@ -8,7 +8,7 @@ import net.vanfleteren.jazygit.core.gh.model.CheckRun;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.Check;
 
 /**
- * When a check, or the checks of a commit together, are expected to be done (ADR 32).
+ * When a check, or the checks of a commit together, are expected to be done.
  */
 public sealed interface Eta {
 
@@ -40,7 +40,7 @@ public sealed interface Eta {
     /**
      * When the checks {@code all} of a commit are expected to be done together: done when they all are, not known
      * when one that is not done is not known, as they are not done before it is. A workflow run with a check that is
-     * not done also waits for the checks it has that GitHub did not make yet (ADR 36).
+     * not done also waits for the checks it has that GitHub did not make yet.
      */
     static Eta of(List<Check> all, CheckHistory history) {
         List<Eta> pending = all.filter(check -> !check.done()).map(check -> of(check, all, history));

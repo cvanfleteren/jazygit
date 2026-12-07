@@ -72,7 +72,7 @@ final class ReviewThreadsQuery {
             CommentRights::new);
 
     // One reaction: GitHub lists each kind, also those nobody gave. None for a kind jazygit does not know, as one
-    // GitHub adds later: an unknown kind is left out rather than failing the read of every thread (ADR 86).
+    // GitHub adds later: an unknown kind is left out rather than failing the read of every thread.
     static final Decoder<Option<Reactions.Group>> REACTION_GROUP = map3(
             field("content", string()).map(ReviewThreadsQuery::reaction),
             at("reactors.totalCount", integer()),

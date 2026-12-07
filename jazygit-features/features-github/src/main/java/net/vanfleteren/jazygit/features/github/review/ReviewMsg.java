@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.kernel.state.diff.DiffCursorAt;
 
 /**
  * Commenting on the lines of the diff of a pull request's files, from its cursor (ADR 60): starting a review thread,
- * replying to one, resolving it, and editing a comment of it (ADR 65). Deleting a comment is a {@link
+ * replying to one, resolving it, and editing a comment of it. Deleting a comment is a {@link
  * DeleteCommentMsg}, reacting to one a {@link ReactMsg}, and collapsing or opening one a {@link ThreadMsg}.
  */
 public sealed interface ReviewMsg extends Msg {
@@ -47,7 +47,7 @@ public sealed interface ReviewMsg extends Msg {
     record Sent(ReviewCmd.Send cmd, List<ExecutedCommand> commands) implements ReviewMsg {}
 
     /**
-     * The edit of a comment was saved by running {@code commands}, and GitHub holds it as {@code body} (ADR 65).
+     * The edit of a comment was saved by running {@code commands}, and GitHub holds it as {@code body}.
      */
     record CommentEdited(ReviewCmd.Send cmd, String body, List<ExecutedCommand> commands) implements ReviewMsg {}
 
@@ -67,7 +67,7 @@ public sealed interface ReviewMsg extends Msg {
     record ResolveFailed(ReviewCmd.Resolve cmd, Failure failure) implements ReviewMsg {}
 
     /**
-     * The user asked to edit the comment of the cursor {@code at} (ADR 65).
+     * The user asked to edit the comment of the cursor {@code at}.
      */
     record EditAsked(DiffCursorAt at) implements ReviewMsg {}
 }

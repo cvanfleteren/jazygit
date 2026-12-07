@@ -19,7 +19,7 @@ import net.vanfleteren.jazygit.kernel.state.Label;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 
 /**
- * Learning how long the checks of a repository take (ADR 32). They run in the background, as nobody waits for them.
+ * Learning how long the checks of a repository take. They run in the background, as nobody waits for them.
  */
 public sealed interface CheckTimesCmd extends Cmd {
 

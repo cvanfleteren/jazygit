@@ -23,7 +23,7 @@ import net.vanfleteren.jazygit.kernel.state.view.*;
 /**
  * Looking at the review threads of the diff of a pull request's files, from its cursor: collapsing a thread or a
  * comment, or opening it again, which is kept for the next session (ADR 62, ADR 63), and opening a comment on GitHub
- * (ADR 85). Neither sends anything to GitHub, so neither needs the threads read at the commits of the files, nor a pull
+ *. Neither sends anything to GitHub, so neither needs the threads read at the commits of the files, nor a pull
  * request that is not merged.
  */
 public final class ThreadUpdate {
@@ -55,7 +55,7 @@ public final class ThreadUpdate {
 
     /**
      * The comment of the cursor {@code at} opened on GitHub. Opening only reads: it is never refused, whatever the pull
-     * request or its threads are at (ADR 85).
+     * request or its threads are at.
      */
     private static Next openAsked(Model model, DiffCursorAt at) {
         return pullRequestFiles(model)
@@ -86,7 +86,7 @@ public final class ThreadUpdate {
 
     /**
      * Where the pull request {@code view} lists the files of is on GitHub, on the comment the cursor {@code on} is on,
-     * if any: the reply it names, or the first of its thread (ADR 85).
+     * if any: the reply it names, or the first of its thread.
      */
     private static Option<PullRequestLink> link(PrFiles view, Anchor on) {
         return view.of() instanceof Changes.OfPullRequest(PullRequestCommits commits, var _)

@@ -12,7 +12,7 @@ import net.vanfleteren.jazygit.core.repo.PrNumber;
 
 /**
  * The gh that runs, the accounts it is logged in to and the one it runs as, and everything it opens in the browser,
- * which is chosen by that account (ADR 85, 88, 114).
+ * which is chosen by that account (ADR 88, ADR 114).
  */
 public interface Account {
 
@@ -43,7 +43,7 @@ public interface Account {
 
     /**
      * The browser gh would open a link to {@code host} in, and what chose it; none when gh would leave it to the
-     * system (ADR 85).
+     * system.
      */
     Option<ChosenBrowser> ghBrowser(String host);
 
@@ -60,7 +60,7 @@ public interface Account {
     /**
      * Opens the pull request, or the review comment, {@code link} is to in the browser set for the account the
      * repository uses (ADR 88), else the one gh would open it in, started by jazygit, as gh drops the anchor of a link
-     * (ADR 85). Without a browser set, on another system than Linux, gh opens the pull request, without the anchor;
+     *. Without a browser set, on another system than Linux, gh opens the pull request, without the anchor;
      * so does it when the host is not known.
      */
     Either<GhFailure, List<ExecutedCommand>> openInBrowser(PullRequestLink link);
@@ -68,7 +68,7 @@ public interface Account {
     /**
      * Opens {@code url}, a link to anywhere, in the browser set for the account the repository uses (ADR 88), else the
      * one gh would open a link to the repository's host in, else the one the desktop is set to, started by jazygit
-     * (ADR 96). gh opens no link of its own choosing, so on a system without a desktop it knows it fails with
+     *. gh opens no link of its own choosing, so on a system without a desktop it knows it fails with
      * {@link GhError.NoBrowser}.
      */
     Either<GhFailure, List<ExecutedCommand>> openLink(String url);
@@ -80,7 +80,7 @@ public interface Account {
 
     /**
      * Opens the workflow run {@code runId} of the repository in the browser set for the account it uses, as a pull
-     * request opens (ADR 88, 212): the browser gh would choose may not be logged in to that account.
+     * request opens (ADR 88, ADR 212): the browser gh would choose may not be logged in to that account.
      */
     Either<GhFailure, List<ExecutedCommand>> openRun(long runId);
 }

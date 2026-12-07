@@ -15,7 +15,7 @@ import net.vanfleteren.jazygit.core.repo.BranchRef;
 
 /**
  * The branch a worktree rebases or bisects, with its HEAD detached meanwhile, so that neither {@code %(worktreepath)}
- * nor {@code git worktree list} names it (ADR 110). Git still takes such a branch as in use there, and refuses to check
+ * nor {@code git worktree list} names it. Git still takes such a branch as in use there, and refuses to check
  * it out in another worktree; it reads that from the files it keeps in the git directory of the worktree, as this does,
  * without running git. The one rule, {@link #busyWith}, serves both the worktrees ({@link #busyIn}) and the branches
  * ({@link #elsewhere}).

@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffCursorAt;
 
 /**
- * Reacting to a comment of a review thread of the diff of a pull request's files, from its cursor (ADR 86).
+ * Reacting to a comment of a review thread of the diff of a pull request's files, from its cursor.
  */
 public sealed interface ReactMsg extends Msg {
 
@@ -20,7 +20,7 @@ public sealed interface ReactMsg extends Msg {
     }
 
     /**
-     * The user asked to react to the comment of the cursor {@code at} (ADR 86).
+     * The user asked to react to the comment of the cursor {@code at}.
      */
     record ReactAsked(DiffCursorAt at) implements ReactMsg {}
 

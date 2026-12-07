@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 
 /**
  * Asking which reaction to give to a comment of a review thread of the diff of a pull request's files, or to take back
- * (ADR 86).
+ *.
  *
  * @param number    the number of the pull request
  * @param thread    the id of the thread the comment is of

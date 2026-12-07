@@ -97,7 +97,7 @@ public record Settings(Map<String, Held<?>> held) {
      */
     public static final SettingKey<Boolean> AUTO_FETCH = SettingKey.of("git.auto-fetch", true, Codec.bool());
     /**
-     * The editors the user keeps, the programs that open files and worktrees (ADR 110, 206). An entry that is wrong is
+     * The editors the user keeps, the programs that open files and worktrees (ADR 206). An entry that is wrong is
      * left out, and reported; the others still apply. Only editors that are no array at all are not valid as a whole.
      */
     public static final SettingKey<Editors> EDITORS =

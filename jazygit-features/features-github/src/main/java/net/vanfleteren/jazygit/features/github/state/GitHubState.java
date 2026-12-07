@@ -44,19 +44,19 @@ import net.vanfleteren.jazygit.kernel.state.StatedBases;
  * @param merges              the merges GitHub was asked for, by the number of their pull request, kept apart from
  *                            what is read so a read does not wipe how they went; only in memory (ADR 24)
  * @param checkTimes          how long the checks of the repository took, as far as it was learned; none until a read
- *                            told which repository it is (ADR 32)
+ *                            told which repository it is
  * @param pendingChecks       the checks one by one, with their timing, of the branches on GitHub whose checks are
- *                            pending; none until they were read once (ADR 32)
+ *                            pending; none until they were read once
  * @param nextRead            the id the next read of the details of a pull request, or of the open pull requests, gets,
- *                            higher than every one given out before (ADR 34, 119)
+ *                            higher than every one given out before (ADR 119)
  * @param listRead            the id of the read of the open pull requests that runs, or ran last: one at a time runs
- *                            (ADR 119)
+ * (ADR 119)
  * @param readsFrom           by the number of a pull request, the lowest id of a read of its details that is still
  *                            taken: past the last one taken, and past every one given out before a change to it, so a
- *                            read that started earlier does not show the change undone (ADR 34)
+ *                            read that started earlier does not show the change undone
  * @param failing             the reads that keep failing, which the timers start again only once they waited longer the
  *                            more they failed: a repository without a remote on GitHub, gh logged out or offline
- *                            (ADR 58)
+ * (ADR 58)
  * @param stackChange         a change made to the stacks that the pull requests read may not show yet, which they are
  *                            read again for until they do (ADR 73)
  * @param repository          the repository on GitHub, as {@code owner/name}, once its pull requests were read
@@ -110,7 +110,7 @@ public record GitHubState(
     public static final Part<GitHubState> PART = Part.of("github.state", NOT_READ)
             .stating(GitHubState::bases)
             .naming(GitHubState::repository)
-            // F on a branch with a pull request lists the files of that (ADR 61, 171).
+            // F on a branch with a pull request lists the files of that (ADR 61, ADR 171).
             .listingFiles((state, branch) ->
                     state.pullRequest(branch).map(pullRequest -> new PullRequestMsg.FilesRequested(branch.name())))
             // Another worktree of the repository has the same branches on GitHub (ADR 182).
@@ -251,7 +251,7 @@ public record GitHubState(
     }
 
     /**
-     * What GitHub says the branches are built on (ADR 72, 169): by the branch an open pull request merges from, the
+     * What GitHub says the branches are built on (ADR 72, ADR 169): by the branch an open pull request merges from, the
      * branch below it in its stack, else the base it merges into; and the protected branches, which are roots, as the
      * main branch is. All are branches as GitHub names them, so that this changes only when GitHub's answer does.
      */
@@ -349,7 +349,7 @@ public record GitHubState(
 
     /**
      * When the checks on the branch {@code branch} follows on GitHub are expected to be done, while they are pending
-     * and were read one by one (ADR 32).
+     * and were read one by one.
      */
     public Option<Eta> eta(Branch branch) {
         return branch.remoteUpstream().flatMap(this::eta);
@@ -357,7 +357,7 @@ public record GitHubState(
 
     /**
      * When the checks on {@code remote}, a branch on GitHub, are expected to be done, while they are pending and were
-     * read one by one (ADR 32).
+     * read one by one.
      */
     public Option<Eta> eta(RemoteBranch remote) {
         return checks(remote)
@@ -373,7 +373,7 @@ public record GitHubState(
 
     /**
      * That the checks on the branch {@code branch} follows on GitHub all wait to start, while they are pending and
-     * were read one by one (ADR 35).
+     * were read one by one.
      */
     public Option<Waiting> waiting(Branch branch) {
         return branch.remoteUpstream().flatMap(this::waiting);
@@ -381,7 +381,7 @@ public record GitHubState(
 
     /**
      * That the checks on {@code remote}, a branch on GitHub, that are not done all wait to start, while they are
-     * pending and were read one by one (ADR 35): none while one of them runs.
+     * pending and were read one by one: none while one of them runs.
      */
     public Option<Waiting> waiting(RemoteBranch remote) {
         return checks(remote)

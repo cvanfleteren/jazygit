@@ -15,7 +15,7 @@ import net.vanfleteren.jazygit.kernel.state.Terminal;
 record ProcessLauncher(Terminal terminal) implements ProgramLauncher {
 
     // How long a program that is left running is waited for: one still running by then is taken to have started, as
-    // a browser is (ADR 85).
+    // a browser is.
     static final Duration SETTLE = Duration.ofSeconds(2);
 
     @Override

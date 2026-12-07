@@ -31,13 +31,13 @@ import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 
 /**
- * Popup listing the checks on the tip of a branch on GitHub one by one (ADR 32), in the frame every forge lists them in
- * (ADR 195, 209): how many are in each state and when they are expected to be done; when they started and ended, and
- * how long they took together (ADR 32); a bar of how far they are together (ADR 89); then each, the failed ones first,
+ * Popup listing the checks on the tip of a branch on GitHub one by one, in the frame every forge lists them in
+ * (ADR 195, ADR 209): how many are in each state and when they are expected to be done; when they started and ended, and
+ * how long they took together; a bar of how far they are together (ADR 89); then each, the failed ones first,
  * then the running, the queued and the passed ones, with how long it took, or runs and is expected to take still;
  * while one is not done, with a bar of how far each is after its name, and how long it runs of how long it is expected
  * to take. It scrolls when they do not all fit. While they are read again, they stay shown, with a spinner in the title
- * when the user asked for that (ADR 34); when that fails, the title says they are stale.
+ * when the user asked for that; when that fails, the title says they are stale.
  */
 public final class ChecksDialog implements PopupView {
 

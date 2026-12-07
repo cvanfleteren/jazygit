@@ -96,14 +96,14 @@ public final class PullRequestSymbols {
     }
 
     /**
-     * As {@link #checks(Checks)}, but waiting to start when they run and {@code waiting}: they all wait (ADR 35).
+     * As {@link #checks(Checks)}, but waiting to start when they run and {@code waiting}: they all wait.
      */
     public static Option<Symbol> checks(Checks checks, boolean waiting) {
         return waiting && checks == Checks.PENDING ? Option.of(QUEUED) : checks(checks);
     }
 
     /**
-     * How one check is doing: as {@link #checks(Checks)}, but waiting to start while it is queued (ADR 32).
+     * How one check is doing: as {@link #checks(Checks)}, but waiting to start while it is queued.
      */
     public static Option<Symbol> check(Check check) {
         return check.queued() ? Option.of(QUEUED) : checks(check.state());

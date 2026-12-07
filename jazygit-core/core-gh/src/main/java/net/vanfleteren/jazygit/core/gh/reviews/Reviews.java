@@ -29,13 +29,13 @@ public interface Reviews {
 
     /**
      * Deletes the comment of the conversation on a pull request with node id {@code comment}; one that is gone already
-     * counts as deleted (ADR 64).
+     * counts as deleted.
      */
     Either<GhFailure, List<ExecutedCommand>> deleteComment(PullRequestComment.Id comment);
 
     /**
      * Changes the comment of the conversation on a pull request with node id {@code comment} to {@code body}
-     * (ADR 65).
+     *.
      */
     Either<GhFailure, Edited> editComment(PullRequestComment.Id comment, String body);
 
@@ -71,18 +71,18 @@ public interface Reviews {
 
     /**
      * Deletes the comment of a review thread with node id {@code comment}; one that is gone already counts as deleted
-     * (ADR 64).
+     *.
      */
     Either<GhFailure, List<ExecutedCommand>> deleteRemark(ReviewThread.Comment.Id comment);
 
     /**
      * Gives {@code reaction} to the comment of a review thread with node id {@code comment} when {@code given}, else
-     * takes it back (ADR 86); a comment GitHub no longer has fails as {@link GhError.Gone}.
+     * takes it back; a comment GitHub no longer has fails as {@link GhError.Gone}.
      */
     Either<GhFailure, List<ExecutedCommand>> react(ReviewThread.Comment.Id comment, Reaction reaction, boolean given);
 
     /**
-     * Changes the comment of a review thread with node id {@code comment} to {@code body} (ADR 65).
+     * Changes the comment of a review thread with node id {@code comment} to {@code body}.
      */
     Either<GhFailure, Edited> editRemark(ReviewThread.Comment.Id comment, String body);
 

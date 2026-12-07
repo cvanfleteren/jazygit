@@ -53,7 +53,7 @@ public final class PullRequestUpdate {
             case PullRequestMsg.SummaryRequested(var pullRequest) -> summaryRequested(model, pullRequest);
             case PullRequestMsg.SummaryFilesRequested(var pullRequest) -> summaryFilesRequested(model, pullRequest);
             // A read that a later one was taken before, or that started before a change, is not taken: it would show
-            // older details, or the change undone, here and on the branch; failing, it says nothing of them (ADR 34).
+            // older details, or the change undone, here and on the branch; failing, it says nothing of them.
             case PullRequestMsg.DetailsLoaded(PrNumber number, long read, var details)
             when !model.part(GitHubState.PART).current(number, read) -> Next.of(notTaken(model, number, read));
             case PullRequestMsg.DetailsFailed(PrNumber number, long read, var failure)
@@ -116,7 +116,7 @@ public final class PullRequestUpdate {
     /**
      * Shows the details read {@code read} brought of pull request {@code number}. The branches pane shows the pull
      * request as it was just read too, also when the dialog is closed. How long its checks take is learned from them
-     * too (ADR 32).
+     * too.
      */
     private static Next detailsLoaded(Model model, PrNumber number, long read, PullRequestDetails details) {
         return filesIfWanted(
@@ -206,7 +206,7 @@ public final class PullRequestUpdate {
 
     /**
      * Done like any operation, which reads the pull requests again; then the pull request shown is read again, as
-     * GitHub tells what it now merges by itself. A read of it that started before is not taken (ADR 34). Turning
+     * GitHub tells what it now merges by itself. A read of it that started before is not taken. Turning
      * auto-merge on forgets how an earlier merge of it went, as a new merge replaces it (ADR 112).
      */
     private static Next autoMergeSet(Model model, AutoMergeCmd cmd, List<ExecutedCommand> commands) {
@@ -269,7 +269,7 @@ public final class PullRequestUpdate {
 
     /**
      * Done like any operation, which reads the pull requests again. The dialog shows the change at once, and a read
-     * of it that started before is not taken (ADR 34).
+     * of it that started before is not taken.
      */
     private static Next draftSet(Model model, SetDraft cmd, List<ExecutedCommand> commands) {
         return PrOverviewUpdate.reloadIfShown(OperationUpdate.succeeded(model, cmd, commands)
@@ -335,7 +335,7 @@ public final class PullRequestUpdate {
      * Whether the pull request {@code popup} shows can be turned into a draft, or marked ready for review: it is
      * open, and its branch is not busy, e.g. with doing that already. Nor while it is read again as the user asked,
      * which would show a spinner and then not be taken. A read that started before the change is not taken once it is
-     * done (ADR 34).
+     * done.
      */
     public static boolean draftChangeable(Model model, PullRequestPopup popup) {
         return popup.open() && popup.reading() != Reading.ASKED && !busy(model, popup);
@@ -367,7 +367,7 @@ public final class PullRequestUpdate {
 
     /**
      * What {@code then} makes of {@code model} giving out the next read of the details of pull request {@code number},
-     * and of that read (ADR 34).
+     * and of that read.
      */
     public static <R> R read(Model model, PrNumber number, BiFunction<Model, LoadPullRequestDetails, R> then) {
         return then.apply(

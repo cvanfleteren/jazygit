@@ -40,13 +40,12 @@ public final class ForgejoFeature {
 
     /**
      * The pull request of a branch (ADR 176), and the badges of the branches, read as the timer says and after a fetch,
-     * from Forgejo's API, with fj's token; on when the kernel chose Forgejo as the forge of the repository (ADR
-     * 177).
+     * from Forgejo's API, with fj's token; on when the kernel chose Forgejo as the forge of the repository (ADR 177).
      */
     public static final Feature FEATURE = Feature.of(
                     ShowPullRequestAction.ACTION, ForgejoCreatePullRequestAction.ACTION, ShowChecksAction.ACTION)
             .every(READ_INTERVAL, BuildsMsg.Tick::new)
-            // The checks shown read again while one runs, as GitHub's are (ADR 34, 195).
+            // The checks shown read again while one runs, as GitHub's are (ADR 195).
             .every(READ_INTERVAL, () -> new ChecksMsg.Tick(ForgejoChecksPort.PORT))
             .reacting(ForgejoReactions::to)
             .reacting(PullRequestReactions::to)

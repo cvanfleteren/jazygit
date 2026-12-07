@@ -142,7 +142,7 @@ public final class VerdictUpdate {
 
     /**
      * {@code cmd} sent: the popup closes. Back on the dialog, its details are read again, so its review and reviewers
-     * are current, quietly (ADR 34); from the diff, its remarks are read again, as {@code R} reads them.
+     * are current, quietly; from the diff, its remarks are read again, as {@code R} reads them.
      */
     private static Next sent(Model model, SubmitReview cmd, List<ExecutedCommand> commands) {
         Next done = OperationUpdate.succeeded(model, cmd, commands)

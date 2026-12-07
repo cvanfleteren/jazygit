@@ -41,7 +41,7 @@ class PullRequestRefreshUpdateTest {
 
     /**
      * {@code model} a minute after the pull request was read, when it is read again by itself also with its checks
-     * done (ADR 34).
+     * done.
      */
     private static Model aMinuteOn(Model model) {
         return model.withNow(model.now().plus(CheckTimings.READ_WHEN_DONE));

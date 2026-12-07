@@ -98,7 +98,7 @@ public sealed interface WorktreeError extends AppError {
 
     /**
      * The worktree of {@code branch} was asked to be opened in an editor, but no worktree has it checked out, nor
-     * rebases or bisects it (ADR 110).
+     * rebases or bisects it.
      */
     record NotInWorktree(BranchName branch) implements WorktreeError {
 
@@ -109,7 +109,7 @@ public sealed interface WorktreeError extends AppError {
     }
 
     /**
-     * A worktree was asked to be opened in an editor, but the settings file sets none (ADR 110).
+     * A worktree was asked to be opened in an editor, but the settings file sets none.
      */
     record NoEditorSet() implements WorktreeError {
 

@@ -199,7 +199,7 @@ class PullRequestReadsTest {
 
     @Test
     void aReadKeepsTheRepositoryOnGitHubWhichAFailedReadLeavesAsItWas() {
-        // The templates of where a worktree starts out name it by its owner and name (ADR 134, ADR 168).
+        // The templates of where a worktree starts out name it by its owner and name (ADR 168).
         Model read = PullRequestReads.loaded(loaded(), List.of(FEATURE_PR), new RepoSlug("octo/repo"))
                 .model();
         Model failed = PullRequestReads.failed(read, refused("offline")).model();

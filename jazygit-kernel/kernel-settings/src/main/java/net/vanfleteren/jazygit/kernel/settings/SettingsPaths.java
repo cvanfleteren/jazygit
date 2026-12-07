@@ -134,8 +134,7 @@ public final class SettingsPaths {
     }
 
     /**
-     * Where how long the checks took was kept, of the user running this, before it was kept per repository (ADR 32,
-     * 63): it is only deleted.
+     * Where how long the checks took was kept, of the user running this, before it was kept per repository (ADR 63): it is only deleted.
      */
     public static Path formerCheckTimingsFile() {
         return formerCheckTimingsFile(stateFile());

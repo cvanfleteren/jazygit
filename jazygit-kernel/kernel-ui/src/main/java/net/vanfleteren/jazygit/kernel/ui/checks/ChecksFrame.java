@@ -40,7 +40,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.DialogFrame;
 import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;
 
 /**
- * The popup that lists the checks on the tip of a branch one by one, drawn the same by every forge (ADR 32, 195): the
+ * The popup that lists the checks on the tip of a branch one by one, drawn the same by every forge (ADR 195): the
  * counts, when they started and ended, a bar of how far they are together (ADR 89), a note, and the checks that fit,
  * the one picked marked (ADR 160); a click on one picks it. It scrolls with the arrows, j/k and the page keys; Enter
  * and Escape close it; its other keys are those of its scope, which hosts the keys other features add to a failed
@@ -144,7 +144,7 @@ public final class ChecksFrame<P> {
     }
 
     /**
-     * {@code title}, then a spinner at {@code spinnerAt} while the checks are read again as the user asked (ADR 34),
+     * {@code title}, then a spinner at {@code spinnerAt} while the checks are read again as the user asked,
      * or a mark when the last read of them failed, so they are stale.
      */
     public static String title(String title, boolean asked, boolean stale, Instant spinnerAt) {
@@ -265,8 +265,7 @@ public final class ChecksFrame<P> {
     }
 
     /**
-     * {@code row}, a check's row drawn after {@code symbols} symbols, with its name in bold: the check picked (ADR
-     * 160).
+     * {@code row}, a check's row drawn after {@code symbols} symbols, with its name in bold: the check picked (ADR 160).
      */
     public static List<StyledElement<?>> picked(int symbols, List<StyledElement<?>> row) {
         return symbols < row.size() ? row.update(symbols, row.get(symbols).addClass(Theme.Classes.BOLD)) : row;

@@ -67,7 +67,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.ListCursor;
 import org.junit.jupiter.api.Test;
 
 /**
- * Editing the pull request that is shown: its title, body, base and whether it is a draft (ADR 59).
+ * Editing the pull request that is shown: its title, body, base and whether it is a draft.
  */
 class EditPullRequestUpdateTest {
 

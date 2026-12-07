@@ -38,7 +38,7 @@ public final class PullRequestFixtures {
 
     /**
      * The id of the last read of the details of a pull request given out in {@code model}: the one a dialog that just
-     * started a read waits for (ADR 34).
+     * started a read waits for.
      */
     public static long lastRead(Model model) {
         return model.part(GitHubState.PART).nextRead() - 1;

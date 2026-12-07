@@ -28,7 +28,7 @@ final class ReviewLookup {
 
     /**
      * The comment the cursor {@code on} is on, of the files listed, with its thread and those files, if it may be
-     * deleted or edited now, as the viewer's rights allow (ADR 64, ADR 65): the comment of the cursor, or the first of
+     * deleted or edited now, as the viewer's rights allow: the comment of the cursor, or the first of
      * a thread, which its stop is; on a collapsed thread only when it has no other, as which is meant is not shown. Not
      * one being deleted, nor of a thread something is sent for, as a reply to its first comment, whatever the commits
      * it was read at.
@@ -53,7 +53,7 @@ final class ReviewLookup {
 
     /**
      * {@code model} once the comment {@code comment} of the thread {@code thread} of pull request {@code number} is
-     * gone from GitHub: taken out of the threads without reading them again (ADR 64). Unless it was the last comment
+     * gone from GitHub: taken out of the threads without reading them again. Unless it was the last comment
      * read of a thread GitHub has more of: which of those is its first now, that a reply goes to, is not known until
      * the threads are read again.
      */

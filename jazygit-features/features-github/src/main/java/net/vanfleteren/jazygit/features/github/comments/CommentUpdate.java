@@ -39,7 +39,7 @@ public final class CommentUpdate {
                                 .orElse(() -> model.popup(CommentsPopup.class))
                                 .map(CommentPopup::on));
             // A read of the pull request that started before the comment was sent is not taken; the one started now is
-            // the dialog's own, read quietly (ADR 34).
+            // the dialog's own, read quietly.
             case CommentMsg.Sent(AddComment cmd, var commands) -> {
                 Next done = OperationUpdate.succeeded(model, cmd, commands)
                         .map(succeeded ->

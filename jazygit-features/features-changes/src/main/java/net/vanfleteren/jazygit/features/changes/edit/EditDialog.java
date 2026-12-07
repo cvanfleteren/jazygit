@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog.Cell;
 
 /**
- * The menu of the editors a file can be opened in (ADR 145), as that of a worktree is (ADR 110): each with the letter
+ * The menu of the editors a file can be opened in (ADR 145), as that of a worktree is: each with the letter
  * that chooses it and its name. Escape goes back to the popup under it, if any (ADR 206).
  */
 public final class EditDialog {

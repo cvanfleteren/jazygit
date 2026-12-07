@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog.Cell;
 
 /**
- * The menu of the editors a worktree can be opened in (ADR 110): each with the letter that chooses it and its name.
+ * The menu of the editors a worktree can be opened in: each with the letter that chooses it and its name.
  * Not its command, which is noise in a menu.
  */
 public final class OpenInEditorDialog {

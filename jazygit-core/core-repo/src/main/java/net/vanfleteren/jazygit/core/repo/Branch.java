@@ -19,7 +19,7 @@ import java.time.Instant;
  * @param pushRemote where it is pushed when it follows nothing: the remote set for it, else
  *                  {@code remote.pushDefault}, else the base remote (ADR 215); none when the repository has no remote
  * @param worktree  the root of the other worktree it is checked out in, if it is, or that rebases or bisects it
- *                  (ADR 110): git checks a branch out in one worktree at a time, so it can be neither checked out
+ *: git checks a branch out in one worktree at a time, so it can be neither checked out
  *                  nor deleted here
  */
 public record Branch(

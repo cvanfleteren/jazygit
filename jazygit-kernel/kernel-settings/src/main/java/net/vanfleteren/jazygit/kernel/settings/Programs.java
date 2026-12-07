@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What the lists of programs in the settings file share, the editors (ADR 110) and the agents (ADR 161): how an entry
+ * What the lists of programs in the settings file share, the editors and the agents (ADR 161): how an entry
  * is read, how a program gets its letter in a menu, and how the placeholders of its command are filled in.
  */
 public final class Programs {

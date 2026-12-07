@@ -8,7 +8,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.TextPopup;
  * Asking where the new worktree that checks out {@code source} goes.
  *
  * @param location  where it goes, as far as it was typed; it starts out where a template leads, or next to the main
- *                  worktree (ADR 134)
+ *                  worktree
  * @param switching whether the app switches to it once it is added, without asking, as when it was chosen to check
  *                  something out in (ADR 68)
  * @param templated whether it started out where a template of the git configuration leads; if not, the dialog says

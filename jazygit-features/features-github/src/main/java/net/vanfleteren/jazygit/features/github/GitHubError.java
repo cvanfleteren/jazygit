@@ -171,31 +171,31 @@ public sealed interface GitHubError extends AppError {
              */
             IN_VERSION,
             /**
-             * GitHub does not let the viewer delete the comment (ADR 64).
+             * GitHub does not let the viewer delete the comment.
              */
             NO_DELETE,
             /**
-             * The comment is being deleted, or the first comment of the thread, which a reply goes to (ADR 64).
+             * The comment is being deleted, or the first comment of the thread, which a reply goes to.
              */
             DELETING,
             /**
-             * A collapsed thread of several comments does not say which of them to delete (ADR 64), or edit (ADR 65).
+             * A collapsed thread of several comments does not say which of them to delete, or edit.
              */
             COLLAPSED,
             /**
-             * GitHub does not let the viewer edit the comment (ADR 65).
+             * GitHub does not let the viewer edit the comment.
              */
             NO_EDIT,
             /**
-             * An edit does not empty a comment: deleting it does (ADR 65).
+             * An edit does not empty a comment: deleting it does.
              */
             EMPTY,
             /**
-             * GitHub does not let the viewer react to the comment, as on a locked conversation (ADR 86).
+             * GitHub does not let the viewer react to the comment, as on a locked conversation.
              */
             NO_REACT,
             /**
-             * A reaction to the comment is being sent (ADR 86).
+             * A reaction to the comment is being sent.
              */
             REACTING,
             /**

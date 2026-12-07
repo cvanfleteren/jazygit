@@ -254,7 +254,7 @@ class RerunUpdateTest {
                 List.of(new LoadChecks(FEATURE)),
                 Update.update(stillFailed.withNow(ASKED.plusSeconds(10)), new ChecksMsg.Tick(GitHubChecksPort.PORT))
                         .cmds());
-        // A minute on, the checks are done and were read a minute ago, which reads them anyway (ADR 34).
+        // A minute on, the checks are done and were read a minute ago, which reads them anyway.
         assertTrue(checks(stillFailed).rerunAwaited(ASKED.plusSeconds(59)));
         assertFalse(checks(stillFailed).rerunAwaited(ASKED.plusSeconds(60)));
 

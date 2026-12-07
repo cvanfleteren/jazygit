@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.core.gh.timing.Eta;
 import net.vanfleteren.jazygit.core.repo.RepoSlug;
 
 /**
- * How long the checks of the repository took, as far as it was learned (ADR 32).
+ * How long the checks of the repository took, as far as it was learned.
  *
  * @param repository the repository, as {@code owner/name}
  * @param history    how long its checks took

@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * What GitHub reads of the files of a pull request besides them: its review threads, their images, and which of them
- * were collapsed in an earlier session (ADR 55, 63, 84).
+ * were collapsed in an earlier session (ADR 55, ADR 63, ADR 84).
  */
 public sealed interface RemarksCmd extends Cmd {
 
@@ -29,13 +29,13 @@ public sealed interface RemarksCmd extends Cmd {
      * Reads the review threads of pull request {@code number}, with the commits its changes are diffed between
      * (ADR 55). It runs in the background, as it talks to GitHub. It is read for the threads {@code settled} too:
      * those something was sent for, which it is read after (ADR 60). It is read at {@code version} of the threads,
-     * which it gives back: one changed since, as by a comment deleted, is newer than what it read (ADR 64).
+     * which it gives back: one changed since, as by a comment deleted, is newer than what it read.
      */
     record LoadReviewRemarks(PrNumber number, Set<ReviewThread.Id> settled, int version) implements RemarksCmd {
 
         /**
          * The read of the review threads of pull request {@code number} after what was sent for the threads
-         * {@code settled}, at the version GitHub's part in {@code model} has them at, if it keeps them (ADR 64).
+         * {@code settled}, at the version GitHub's part in {@code model} has them at, if it keeps them.
          */
         public static LoadReviewRemarks after(Model model, PrNumber number, Set<ReviewThread.Id> settled) {
             return new LoadReviewRemarks(

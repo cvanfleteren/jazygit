@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.core.repo.RepoSlug;
 import net.vanfleteren.jazygit.kernel.state.Env;
 
 /**
- * Where how long the checks of each repository took is kept, from one session to the next (ADR 32). It is state
+ * Where how long the checks of each repository took is kept, from one session to the next. It is state
  * that jazygit keeps by itself rather than settings: failing to read it gives none, and failing to write it is not
  * worth telling.
  */
@@ -32,7 +32,7 @@ public interface CheckTimingsStore {
     };
 
     /**
-     * Where how long the checks took is kept (ADR 32, 169): nowhere until one is given.
+     * Where how long the checks took is kept (ADR 169): nowhere until one is given.
      */
     Env.Service<CheckTimingsStore> SERVICE = Env.Service.of("github.checkTimings", NONE);
 

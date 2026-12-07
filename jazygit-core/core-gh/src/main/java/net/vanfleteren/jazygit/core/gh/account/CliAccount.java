@@ -36,7 +36,7 @@ public final class CliAccount implements Account {
     private final Supplier<String> host;
     // The browser set for an account, if any (ADR 88).
     private final Function<GhAccount, Option<String>> browsers;
-    // The environment and the system the browser is chosen by, as gh chooses it (ADR 85).
+    // The environment and the system the browser is chosen by, as gh chooses it.
     private final Function<String, Option<String>> environment;
     private final String os;
 

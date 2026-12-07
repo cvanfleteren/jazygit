@@ -10,7 +10,7 @@ import java.util.Comparator;
 import java.util.function.Function;
 
 /**
- * How long the checks of one repository took, as learned from their runs that passed (ADR 32).
+ * How long the checks of one repository took, as learned from their runs that passed.
  *
  * @param samples the runs of each check, by {@link CheckSample#key}, the newest first
  */
@@ -59,7 +59,7 @@ public record CheckHistory(Map<String, List<CheckSample>> samples) {
 
     /**
      * The checks of {@code workflow} that its runs started by {@code event} have, by {@link CheckSample#key}: those
-     * with at least {@link CheckTimings#MIN_SAMPLES} runs started by it (ADR 36).
+     * with at least {@link CheckTimings#MIN_SAMPLES} runs started by it.
      */
     public List<String> checksOf(String workflow, String event) {
         String prefix = CheckSample.key(workflow, "");

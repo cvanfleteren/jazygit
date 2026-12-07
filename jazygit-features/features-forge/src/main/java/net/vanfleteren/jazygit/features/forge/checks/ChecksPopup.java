@@ -15,7 +15,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.CheckList;
 import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 
 /**
- * Showing the checks on the tip of a branch on a forge one by one (ADR 32, 209), read again every so often (ADR 34),
+ * Showing the checks on the tip of a branch on a forge one by one (ADR 209), read again every so often,
  * running the failed ones again (ADR 135), and opening the log of the one picked (ADR 160).
  *
  * @param port          the forge the checks are on
@@ -205,7 +205,7 @@ public record ChecksPopup(
      * Whether the checks are due to be read again by themselves at {@code now}: one of them is not done, as far as the
      * last read that did not fail tells, or failed ones were asked to run again and are not seen to yet (ADR 135), or
      * the last read started {@link #READ_WHEN_DONE} ago or more. After a read failed, the checks shown are stale, so
-     * they are read every minute, as ADR 19 has a failing read do (ADR 34).
+     * they are read every minute, as  has a failing read do.
      */
     public boolean dueByItself(Instant now) {
         return refreshFailed.isEmpty() && checksRead().exists(check -> !check.done())

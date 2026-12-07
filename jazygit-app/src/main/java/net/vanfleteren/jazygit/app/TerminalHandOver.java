@@ -115,7 +115,7 @@ final class TerminalHandOver implements Terminal {
 
     /**
      * {@code screen}, with the images of {@code shown} it has cells of sent to the terminal first, when it draws them
-     * itself, or painted with Sixel once it is written; as it is, in half blocks, elsewhere (ADR 84, 191).
+     * itself, or painted with Sixel once it is written; as it is, in half blocks, elsewhere (ADR 84, ADR 191).
      */
     Element withImages(Element screen, Traversable<Sharp> shown) {
         return switch (PictureMode.CURRENT) {
@@ -161,7 +161,7 @@ final class TerminalHandOver implements Terminal {
 
     /**
      * Asks the terminal to copy {@code text} with OSC 52, on the render thread between two frames, and waits for that
-     * to be written; called on the thread of a command (ADR 94). Without a backend of its own, nothing is written.
+     * to be written; called on the thread of a command. Without a backend of its own, nothing is written.
      */
     @Override
     public Copy copy(String text) {

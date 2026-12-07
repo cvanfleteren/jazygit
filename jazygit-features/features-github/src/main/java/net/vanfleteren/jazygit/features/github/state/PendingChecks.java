@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.RepoSlug;
 
 /**
- * The checks, one by one and with their timing, on branches on GitHub (ADR 32): those whose checks are pending, for
+ * The checks, one by one and with their timing, on branches on GitHub: those whose checks are pending, for
  * the branches pane, or the one the checks popup shows, whatever its checks are.
  *
  * @param repository the repository, as {@code owner/name}

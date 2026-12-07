@@ -12,9 +12,9 @@ import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
 
 /**
- * How long checks have run and are expected to take still (ADR 32). In the dialogs how long they ran, which is
- * exact, is shown to the second, from an hour on to the minute (ADR 32); what is left, an estimate, to the nearest 5s
- * while that is under 5m, else to the nearest minute (ADR 34). In the branches pane, which has no room for seconds, in
+ * How long checks have run and are expected to take still. In the dialogs how long they ran, which is
+ * exact, is shown to the second, from an hour on to the minute; what is left, an estimate, to the nearest 5s
+ * while that is under 5m, else to the nearest minute. In the branches pane, which has no room for seconds, in
  * whole minutes.
  */
 public final class CheckTimesText {
@@ -65,7 +65,7 @@ public final class CheckTimesText {
 
     /**
      * How long checks have waited to start, {@code since}, in the branches pane: in whole minutes, rounded down as it
-     * is exact, {@code 3m}, {@code 1h 5m}, or {@code <1m} (ADR 35).
+     * is exact, {@code 3m}, {@code 1h 5m}, or {@code <1m}.
      */
     public static String waited(Duration since) {
         return since.toSeconds() < 60
@@ -231,7 +231,7 @@ public final class CheckTimesText {
 
     /**
      * How long {@code check}, which is queued, has been queued at {@code now}: since its workflow run was created,
-     * "queued 3m 20s"; only "queued" for a re-run, as GitHub does not say when an attempt started (ADR 35).
+     * "queued 3m 20s"; only "queued" for a re-run, as GitHub does not say when an attempt started.
      */
     private static String queued(Check check, Instant now) {
         return check.run()

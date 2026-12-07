@@ -231,7 +231,7 @@ public final class ForgejoPullRequestDialog implements PopupView {
     }
 
     /**
-     * The number of the pull request; then a spinner while it is read again as the user asked (ADR 34), or a mark
+     * The number of the pull request; then a spinner while it is read again as the user asked, or a mark
      * when a read failed.
      */
     private String title(ForgejoPullRequestPopup popup) {

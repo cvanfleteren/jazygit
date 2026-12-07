@@ -14,7 +14,7 @@ import java.time.Instant;
  * @param edited whether it was changed after it was written
  * @param hidden why GitHub hides it, as GitHub says it (e.g. {@code outdated}), or an empty reason; none when shown
  * @param rights what the viewer may do with it: with a comment, what they may with what they wrote, as
- *               {@code gh pr view} says no more; with the description or a review, nothing (ADR 64)
+ *               {@code gh pr view} says no more; with the description or a review, nothing
  */
 public record PullRequestComment(
         Id id,

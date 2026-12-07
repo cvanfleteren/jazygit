@@ -30,7 +30,7 @@ class CliChecksTest {
 
     @Test
     void theSuitesOfACommitAreReadWhereverItsChecksAre() {
-        // Without them, a workflow that waits to start reads as no checks (ADR 35).
+        // Without them, a workflow that waits to start reads as no checks.
         List.of(BranchesQuery.QUERY, BranchCheckRunsQuery.query(1))
                 .forEach(query -> assertTrue(query.contains("checkSuites(first: 20)"), query));
     }

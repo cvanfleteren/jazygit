@@ -23,7 +23,7 @@ import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 import net.vanfleteren.jazygit.kernel.ui.widgets.TitleField;
 
 /**
- * Popup editing the pull request that is shown (ADR 59), laid out and keyed as the one that creates one: the list of
+ * Popup editing the pull request that is shown, laid out and keyed as the one that creates one: the list of
  * branches it can merge into, its title, its body, and whether it is a draft. Tab goes from one part to the next; the
  * focus starts in the title. A base or draft box that cannot be changed is shown dimmed, and Tab goes past it. Enter
  * in the title, or Ctrl+S anywhere, saves what was changed; Ctrl+O opens the body in the editor; Escape clears the
