@@ -35,11 +35,11 @@ import net.vanfleteren.jazygit.features.changes.reflog.ReflogMsg;
 import net.vanfleteren.jazygit.features.chrome.help.HelpPopup;
 import net.vanfleteren.jazygit.features.forge.checks.ChecksMsg;
 import net.vanfleteren.jazygit.features.github.GitHubServices;
-import net.vanfleteren.jazygit.features.github.builds.screen.BuildsScreenMsg;
 import net.vanfleteren.jazygit.features.github.prs.PrOverview;
 import net.vanfleteren.jazygit.features.github.prs.PrOverviewMsg;
 import net.vanfleteren.jazygit.features.github.show.PullRequestMsg;
 import net.vanfleteren.jazygit.features.github.stack.StackMsg;
+import net.vanfleteren.jazygit.features.githubbuilds.screen.BuildsScreenMsg;
 import net.vanfleteren.jazygit.kernel.state.Env;
 import net.vanfleteren.jazygit.kernel.state.FeatureMsg;
 import net.vanfleteren.jazygit.kernel.state.Msg;
@@ -296,12 +296,13 @@ class JazygitAppWiringTest {
                         Tuple.of(Timers.REFRESH_INTERVAL, UnpushedMsg.Tick.class),
                         Tuple.of(Timers.REFRESH_INTERVAL, ReflogMsg.Tick.class),
                         Tuple.of(Duration.ofMinutes(1), PrOverviewMsg.Tick.class),
-                        Tuple.of(Duration.ofMinutes(1), BuildsScreenMsg.Tick.class),
-                        Tuple.of(Duration.ofSeconds(10), BuildsScreenMsg.RunningTick.class),
                         Tuple.of(Duration.ofSeconds(10), PullRequestMsg.Tick.class),
                         Tuple.of(Duration.ofSeconds(10), ChecksMsg.Tick.class),
                         Tuple.of(Duration.ofSeconds(2), PullRequestMsg.MergeTick.class),
                         Tuple.of(Duration.ofSeconds(2), StackMsg.Tick.class),
+                        // The builds screen is a part of GitHub's feature, listed after it (ADR 224).
+                        Tuple.of(Duration.ofMinutes(1), BuildsScreenMsg.Tick.class),
+                        Tuple.of(Duration.ofSeconds(10), BuildsScreenMsg.RunningTick.class),
                         Tuple.of(Duration.ofMinutes(1), FetchMsg.Tick.class)),
                 Timers.ALL.map(timer ->
                         Tuple.of(timer.interval(), owned(timer.msg().get()).getClass())));

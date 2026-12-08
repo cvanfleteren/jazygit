@@ -80,6 +80,7 @@ These ADRs explain how jazygit is structured: modules, layers, dependency rules,
 | 210 | [The forges reach the branches pane and the fetch through the kernel](0210-the-forges-reach-the-branches-pane-and-the-fetch-through-the-kernel.md) | ⭐⭐⭐ |
 | 211 | [A feature brings a pane to a screen](0211-a-feature-brings-a-pane-to-a-screen.md) | ⭐⭐⭐ |
 | 212 | [The builds get a screen of their own](0212-the-builds-get-a-screen-of-their-own.md) | ⭐⭐ |
+| 224 | [GitHub's builds screen is a module of its own](0224-githubs-builds-screen-is-a-module-of-its-own.md) | ⭐⭐ |
 
 ### Safety and correctness
 

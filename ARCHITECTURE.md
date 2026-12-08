@@ -51,7 +51,8 @@ named from under their group's: `state.*` is `net.vanfleteren.jazygit.kernel.sta
 | ↳ `features-changes` | `changes.*`: stage, files, discard, commit, ahead, cherrypick, stash, edit, copy, diff, fetch; `changes.panes.commits`, `changes.panes.stash` and `changes.panes.files`, the commits, stash and files panes (ADR 158). | ui |
 | ↳ `features-branches` | `branches.*`: branch, worktree, forcedelete, repos, start, tag, remote; `branches.panes.branches`, the branches pane (ADR 158). | changes |
 | ↳ `features-forge` | `forge.*`: the flows every forge has, which name no forge: each forge gives what is its own through a port (`ChecksPort`), as the checks popup of a branch and running its failed jobs again (`forge.checks`, ADR 209). | — |
-| ↳ `features-github` | `github.*`: pull requests, reviews, checks, builds, and how gh runs in the settings panel; the only module of the application that names gh. Deleting it, with `core-gh`, leaves jazygit working, without GitHub (ADR 171). | forge, branches, changes, gh |
+| ↳ `features-github` | `github.*`: pull requests, reviews, checks, and how gh runs in the settings panel; with `features-github-builds`, the only modules of the application that name gh. Deleting them, with `core-gh`, leaves jazygit working, without GitHub (ADR 171, 224). | forge, branches, changes, gh |
+| ↳ `features-github-builds` | `githubbuilds.*`: GitHub's builds screen (ADR 212), the workflows of a repository, their runs and jobs; a part of GitHub's feature in a module of its own, on while GitHub is (`Feature.partOf`, ADR 224). | github, gh |
 | ↳ `features-forgejo` | `forgejo.*`: how the last build of each branch on Forgejo went, as a badge in the branches pane (ADR 174), and the pull request of a branch, read from the home of the pull requests (ADR 177) and matched by its head, in a dialog of its own (`pulls`, ADR 176); the only module of the application that names `core-forgejo`. Deleting it, with `core-forgejo`, leaves jazygit working, without Forgejo. | forge, branches, forgejo |
 | ↳ `features-chrome` | `chrome.*`: help, error, theme, layout, the settings panel. | changes |
 | ↳ `features-agent` | `agent.*`: handing a failed build to a coding agent (ADR 161); it knows no forge, and reaches the build only through the keys a forge's views host. | — |
@@ -146,7 +147,7 @@ it reaches through them. `lens` and `image` are below `settings` and `state`, an
   no diff is a `ScrolledContent.Other` of its source, and an area says what is opened in it, which takes the focus from
   its pane (ADR 155). Nothing in `kernel-content` asks which kind of `Other` a value is (`ContentArchitectureTest`).
 - **A feature keeps its content in a `content` package**: what a feature shows in the content panel, its source, body
-  and text, is in a `content` package of the feature, as the builds of a branch in `github.builds.content` (ADR 157).
+  and text, is in a `content` package of the feature, as the builds of a branch in `githubbuilds.content` (ADR 157).
   The rules take its classes for views, as they take the dialogs.
 - **A feature keeps its part of the model**: what a feature keeps in the model beyond a popup is a value under a
   `state.Part` it declares in its own package, as the builds of a branch under `BuildsView.PART`; the `Model` holds
@@ -393,10 +394,10 @@ sequenceDiagram
   app's keymap): those are in `jazygit-app`, in the package of what they test, and those of them that need GitHub in
   `jazygit-github-app-tests`, as `XxxGitHubTest` beside the app's `XxxTest`. `kernel-state`, `kernel-ui`,
   `features-branches`, `features-github` and the app share their test helpers as test-jars.
-- **Without a forge**: `ForgesDeletableTest` checks that nothing but a forge's modules (`features-github`, `core-gh`
-  and `jazygit-github-app-tests`; `features-forgejo` and `core-forgejo`) and one line of `Features.ALL` names it, in
-  the classes and the poms, and the app's own tests run without the forges (`jazygit.without`), so that deleting one
-  leaves an app that works (ADR 171, 173, 174).
+- **Without a forge**: `ForgesDeletableTest` checks that nothing but a forge's modules (`features-github`,
+  `features-github-builds`, `core-gh` and `jazygit-github-app-tests`; `features-forgejo` and `core-forgejo`) and a
+  line of `Features.ALL` for each of its features names it, in the classes and the poms, and the app's own tests run
+  without the forges (`jazygit.without`), so that deleting one leaves an app that works (ADR 171, 173, 174, 224).
 - **Update functions** are pure: build a `Model` (`TestModels`), apply a `Msg`, assert on the next model and its
   commands. No git involved.
 - **`ProgramTest`** runs the real loop with queue executors and `StubGit`.

@@ -27,5 +27,8 @@ class ForgejoArchitectureTest {
             .resideInAPackage("net.vanfleteren.jazygit.features.forgejo..")
             .should()
             .dependOnClassesThat()
-            .resideInAnyPackage("net.vanfleteren.jazygit.core.gh..", "net.vanfleteren.jazygit.features.github..");
+            .resideInAnyPackage(
+                    "net.vanfleteren.jazygit.core.gh..",
+                    "net.vanfleteren.jazygit.features.github..",
+                    "net.vanfleteren.jazygit.features.githubbuilds..");
 }

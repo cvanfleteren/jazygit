@@ -13,7 +13,7 @@
     <artifactId>features-github</artifactId>
 
     <name>features-github</name>
-    <description>What is done on GitHub: pull requests, reviews, checks and builds</description>
+    <description>What is done on GitHub: pull requests, reviews and checks; its builds screen is features-github-builds</description>
 
     <dependencies>
         <!-- The checks flow both forges have, to which each gives its calls (ADR 209). -->

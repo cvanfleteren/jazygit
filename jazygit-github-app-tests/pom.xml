@@ -14,7 +14,7 @@
 
     <name>jazygit-github-app-tests</name>
     <description>The tests of the whole app with GitHub in it (ADR 171): test code only. GitHub is deleted with this
-        module, features-github and core-gh.</description>
+        module, features-github, features-github-builds and core-gh.</description>
 
     <dependencies>
         <dependency>
@@ -33,6 +33,11 @@
         <dependency>
             <groupId>net.vanfleteren</groupId>
             <artifactId>features-github</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.vanfleteren</groupId>
+            <artifactId>features-github-builds</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

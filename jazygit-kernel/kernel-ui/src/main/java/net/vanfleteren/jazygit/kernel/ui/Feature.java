@@ -346,7 +346,28 @@ public record Feature(
                 legends,
                 fills,
                 running,
-                Option.of(new Applying(id, detect)));
+                Option.of(new Applying(id, Option.of(detect))));
+    }
+
+    /**
+     * This feature, a part of the feature {@code id} that lives in a module of its own (ADR 224): on for a repository
+     * exactly while that one is, which decides whether it applies, with its keys among that one's, and left out with
+     * it by {@code --without}. It detects nothing itself.
+     */
+    public Feature partOf(FeatureId id) {
+        return new Feature(
+                actions,
+                contents,
+                settingKeys,
+                settings,
+                timers,
+                reactions,
+                screens,
+                panes,
+                legends,
+                fills,
+                running,
+                Option.of(new Applying(id, Option.none())));
     }
 
     /**
@@ -360,12 +381,7 @@ public record Feature(
 
     private Feature gated(Applying applying) {
         FeatureId id = applying.id();
-        // A worktree of the repository shown before opens on the forge decided there (ADR 182).
-        Reaction detecting =
-                (model, event) -> event instanceof KernelEvent.RepositoryOpened && !ForgeUpdate.known(model)
-                        ? ForgeUpdate.opening(FeatureUpdate.off(model, id), id)
-                                .and(applying.detect().apply(model))
-                        : Update.Next.of(model);
+        List<Reaction> gatedReactions = reactions.map(reaction -> new GatedReaction(id, reaction));
         return new Feature(
                 actions,
                 contents.map(source -> (ContentSource) new GatedSource(id, source)),
@@ -374,15 +390,25 @@ public record Feature(
                 timers.map(timer -> new Timer(
                         timer.interval(),
                         () -> new FeatureMsg.Owned(id, timer.msg().get()))),
-                reactions
-                        .map(reaction -> (Reaction) new GatedReaction(id, reaction))
-                        .prepend(detecting),
+                applying.detect()
+                        .map(detect -> gatedReactions.prepend(detecting(id, detect)))
+                        .getOrElse(gatedReactions),
                 screens,
                 panes.map(pane -> pane.gated(model -> model.on(id))),
                 legends.map(legend -> legend.of(id)),
                 fills.gated(model -> model.on(id)),
                 running,
                 Option.of(applying));
+    }
+
+    /**
+     * What switches the feature {@code id} off as a repository opens, and finds out with {@code detect} whether it
+     * applies; a worktree of the repository shown before opens on the forge decided there (ADR 182).
+     */
+    private static Reaction detecting(FeatureId id, Function<Model, Cmd> detect) {
+        return (model, event) -> event instanceof KernelEvent.RepositoryOpened && !ForgeUpdate.known(model)
+                ? ForgeUpdate.opening(FeatureUpdate.off(model, id), id).and(detect.apply(model))
+                : Update.Next.of(model);
     }
 
     /**
@@ -433,13 +459,15 @@ public record Feature(
             Path cacheDir) {}
 
     /**
-     * How a forge tells which remotes of a repository are on it, from which the kernel decides whether it applies to
-     * the repository (ADR 171, 177).
+     * How a feature is on or off for a repository: a forge tells which remotes of a repository are on it, from which
+     * the kernel decides whether it applies to the repository (ADR 171, 177); a part of a forge's feature is on with
+     * it (ADR 224).
      *
      * @param id     its id, by which the model keeps whether it is on
-     * @param detect what finds out in a model which remotes are on it, and answers with {@code FeatureMsg.Claimed}
+     * @param detect what finds out in a model which remotes are on it, and answers with {@code FeatureMsg.Claimed};
+     *               none for a part of the feature {@code id}, which decides nothing itself
      */
-    public record Applying(FeatureId id, Function<Model, Cmd> detect) {}
+    public record Applying(FeatureId id, Option<Function<Model, Cmd>> detect) {}
 
     /**
      * {@code source}, of the feature {@code id}, which shows nothing while that is off.

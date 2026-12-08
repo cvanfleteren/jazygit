@@ -27,7 +27,7 @@ import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.PrNumber;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.github.GitHubServices;
-import net.vanfleteren.jazygit.features.github.builds.screen.BuildsScreen;
+import net.vanfleteren.jazygit.features.githubbuilds.screen.BuildsScreen;
 import net.vanfleteren.jazygit.kernel.state.Env;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
@@ -134,7 +134,7 @@ class JazygitAppBuildsScreenTest {
             awaitModel(
                     testRunner,
                     app,
-                    model -> model.popup(net.vanfleteren.jazygit.features.github.builds.screen.FilterPopup.class)
+                    model -> model.popup(net.vanfleteren.jazygit.features.githubbuilds.screen.FilterPopup.class)
                             .isDefined());
             pilot.press('d');
             awaitModel(

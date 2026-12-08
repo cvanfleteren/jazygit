@@ -28,6 +28,7 @@ public final class AppTypesRules {
         "..jazygit.features.branches..",
         "..jazygit.features.forge..",
         "..jazygit.features.github..",
+        "..jazygit.features.githubbuilds..",
         "..jazygit.features.forgejo..",
         "..jazygit.features.chrome.."
     };

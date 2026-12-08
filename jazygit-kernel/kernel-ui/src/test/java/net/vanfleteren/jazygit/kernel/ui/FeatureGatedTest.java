@@ -102,6 +102,27 @@ class FeatureGatedTest {
                 FEATURE.gated().timers().head().msg().get());
     }
 
+    @Test
+    void aPartOfAFeatureDetectsNothingAndIsOnAndOffWithIt() {
+        Feature part = Feature.of()
+                .reacting((model, event) -> Next.of(model, new Run("reacted")))
+                .filling(KEY, model -> Option.of("part"))
+                .partOf(new FeatureId("f"))
+                .gated();
+        Model on = TestModels.loaded();
+        Model off = FeatureUpdate.off(on, new FeatureId("f"));
+        KernelEvent opened = new KernelEvent.RepositoryOpened();
+
+        assertEquals(1, part.reactions().size());
+        assertEquals(
+                List.of(new Run("reacted")),
+                part.reactions().head().to(on, opened).cmds());
+        assertEquals(off, part.reactions().head().to(off, opened).model());
+        assertEquals(List.empty(), part.reactions().head().to(off, opened).cmds());
+        assertEquals(Option.of("part"), part.fills().of(KEY, on));
+        assertEquals(Option.none(), part.fills().of(KEY, off));
+    }
+
     private record Probe(String name) implements Msg {
 
         @Override
