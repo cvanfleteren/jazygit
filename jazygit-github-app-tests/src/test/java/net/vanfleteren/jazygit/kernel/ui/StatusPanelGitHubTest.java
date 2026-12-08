@@ -59,11 +59,12 @@ class StatusPanelGitHubTest {
 
         assertEquals(
                 Messages.get("screen.repository") + " │ " + pullRequests + " ●2 │ "
-                        + Messages.get("github.screen.builds"),
+                        + Messages.get("githubbuilds.screen.builds"),
                 StatusPanel.title(Screen.REPOSITORY, names(2), Theme.SpanStyles.NONE)
                         .rawContent());
         assertEquals(
-                Messages.get("screen.repository") + " │ " + pullRequests + " │ " + Messages.get("github.screen.builds"),
+                Messages.get("screen.repository") + " │ " + pullRequests + " │ "
+                        + Messages.get("githubbuilds.screen.builds"),
                 StatusPanel.title(Screen.REPOSITORY, names(0), Theme.SpanStyles.NONE)
                         .rawContent());
         assertEquals(Option.of(PrOverview.SCREEN), StatusPanel.screenAt(start + pullRequests.length() + 2, names(2)));

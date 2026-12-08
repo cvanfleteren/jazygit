@@ -31,6 +31,7 @@ import net.vanfleteren.jazygit.features.chrome.settings.SettingsFeature;
 import net.vanfleteren.jazygit.features.chrome.theme.ThemeFeature;
 import net.vanfleteren.jazygit.features.forgejo.ForgejoFeature;
 import net.vanfleteren.jazygit.features.github.GitHubFeature;
+import net.vanfleteren.jazygit.features.githubbuilds.GitHubBuildsFeature;
 import net.vanfleteren.jazygit.features.midway.inprogress.InProgressFeature;
 import net.vanfleteren.jazygit.features.midway.plan.PlanFeature;
 import net.vanfleteren.jazygit.features.midway.resolve.ResolveFeature;
@@ -71,6 +72,7 @@ public final class Features {
                     BranchFeature.FEATURE,
                     ForceDeleteFeature.FEATURE,
                     GitHubFeature.FEATURE,
+                    GitHubBuildsFeature.FEATURE,
                     ForgejoFeature.FEATURE,
                     AgentFeature.FEATURE,
                     WorktreeFeature.FEATURE,

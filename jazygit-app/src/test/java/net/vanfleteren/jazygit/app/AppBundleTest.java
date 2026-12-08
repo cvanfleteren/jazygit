@@ -26,7 +26,17 @@ class AppBundleTest {
 
     private static final List<String> ROOTS =
             // GitHub's and Forgejo's, unless they were deleted (ADR 171).
-            List.of("ui", "state", "content", "changes", "branches", "github", "forgejo", "chrome", "app")
+            List.of(
+                            "ui",
+                            "state",
+                            "content",
+                            "changes",
+                            "branches",
+                            "github",
+                            "githubbuilds",
+                            "forgejo",
+                            "chrome",
+                            "app")
                     .filter(Bundles::exists);
 
     @Test

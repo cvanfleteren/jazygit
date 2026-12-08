@@ -21,7 +21,7 @@ import net.vanfleteren.jazygit.lib.lens.Lens;
  * every part constant.
  *
  * @param name    the name the part is kept under; it starts with the root package of the feature's module
- *                ({@code github.builds})
+ *                ({@code githubbuilds.buildsScreen})
  * @param initial its value before the feature set it
  * @param hooks   what the kernel asks of it; nothing by default
  * @param <S>     the type of its value, a value as the rest of the model is

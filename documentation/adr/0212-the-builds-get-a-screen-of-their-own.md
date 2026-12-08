@@ -88,3 +88,5 @@ Since ADR 168 and 211 a feature brings a screen and its panes, as the pull reque
   that "mine" shows all of them.
 - `BuildsView` is the screen's state, a `Part` of `features-github` (ADR 157), and draws one workflow's runs as they
   are given; it no longer knows tabs or a branch.
+
+Amended by ADR 224: the builds screen is a module of its own, `features-github-builds`, a part of GitHub's feature.

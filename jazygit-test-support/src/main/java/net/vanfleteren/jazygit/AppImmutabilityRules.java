@@ -42,6 +42,7 @@ public final class AppImmutabilityRules {
         "..jazygit.features.branches..",
         "..jazygit.features.forge..",
         "..jazygit.features.github..",
+        "..jazygit.features.githubbuilds..",
         "..jazygit.features.forgejo..",
         "..jazygit.features.chrome.."
     };
@@ -55,6 +56,7 @@ public final class AppImmutabilityRules {
         "..jazygit.features.branches..",
         "..jazygit.features.forge..",
         "..jazygit.features.github..",
+        "..jazygit.features.githubbuilds..",
         "..jazygit.features.forgejo..",
         "..jazygit.features.chrome..",
         "..jazygit.kernel.settings..",
@@ -71,6 +73,7 @@ public final class AppImmutabilityRules {
         "..jazygit.features.branches..",
         "..jazygit.features.forge..",
         "..jazygit.features.github..",
+        "..jazygit.features.githubbuilds..",
         "..jazygit.features.forgejo..",
         "..jazygit.features.chrome..",
         "..jazygit.lib.lens.."
@@ -78,7 +81,7 @@ public final class AppImmutabilityRules {
 
     /**
      * The packages in which a feature keeps what it shows in the content panel, its source and its body, which are
-     * views as its dialogs are (ADR 157): a {@code content} package in a feature, as {@code github.builds.content};
+     * views as its dialogs are (ADR 157): a {@code content} package in a feature, as {@code githubbuilds.content};
      * the panes a group of features draws, in its {@code panes} package, as {@code changes.panes.commits}
      * (ADR 158); and what its dialogs and panes draw with, in its {@code widgets} package, as {@code github.widgets}
      * (ADR 168).
@@ -87,11 +90,13 @@ public final class AppImmutabilityRules {
         "..jazygit.features.changes..content..",
         "..jazygit.features.branches..content..",
         "..jazygit.features.github..content..",
+        "..jazygit.features.githubbuilds..content..",
         "..jazygit.features.chrome..content..",
         "..jazygit.features.midway..content..",
         "..jazygit.features.changes.panes..",
         "..jazygit.features.branches.panes..",
         "..jazygit.features.github.panes..",
+        "..jazygit.features.githubbuilds.panes..",
         "..jazygit.features.chrome.panes..",
         "..jazygit.features.changes.widgets..",
         "..jazygit.features.branches.widgets..",

@@ -93,3 +93,5 @@ home, or asks the user which it is.
 
 Amended by ADR 202: a feature says it spins and which times its popups show by filling `KernelSlots.SPINNING` and
 `KernelSlots.CLOCKING`; `Feature.spinning` and `Feature.clocking` are gone.
+
+Amended by ADR 224: GitHub is deleted with `features-github-builds` too, whose feature is a part of GitHub's.

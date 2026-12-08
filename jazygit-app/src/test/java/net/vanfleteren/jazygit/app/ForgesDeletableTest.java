@@ -56,14 +56,22 @@ class ForgesDeletableTest {
      *
      * @param name      how its classes are named, as {@code GitHub} in {@code GitHubFeature}
      * @param id        the id of its feature, which {@link Features#WITHOUT} names
+     * @param features  its features, by their class under the root package: its own, then those that are a part of
+     *                  it in a module of their own (ADR 224), in the order {@link Features} lists them
      * @param packages  the packages of its classes
      * @param modules   its modules, by their artifact id
      * @param locations where its modules are, from the root of the repository
      */
-    record Forge(String name, String id, List<String> packages, Set<String> modules, List<Path> locations) {
+    record Forge(
+            String name,
+            String id,
+            List<String> features,
+            List<String> packages,
+            Set<String> modules,
+            List<Path> locations) {
 
-        String feature() {
-            return "net.vanfleteren.jazygit." + packages.head() + "." + name + "Feature";
+        List<String> featureClasses() {
+            return features.map(each -> "net.vanfleteren.jazygit." + each);
         }
 
         String[] archPackages() {
@@ -85,15 +93,22 @@ class ForgesDeletableTest {
                         new Forge(
                                 "GitHub",
                                 "github",
-                                List.of("features.github", "core.gh"),
-                                HashSet.of("features-github", "core-gh", "jazygit-github-app-tests"),
+                                List.of("features.github.GitHubFeature", "features.githubbuilds.GitHubBuildsFeature"),
+                                List.of("features.github", "features.githubbuilds", "core.gh"),
+                                HashSet.of(
+                                        "features-github",
+                                        "features-github-builds",
+                                        "core-gh",
+                                        "jazygit-github-app-tests"),
                                 List.of(
                                         Path.of("jazygit-features", "features-github"),
+                                        Path.of("jazygit-features", "features-github-builds"),
                                         Path.of("jazygit-core", "core-gh"),
                                         Path.of("jazygit-github-app-tests"))),
                         new Forge(
                                 "Forgejo",
                                 "forgejo",
+                                List.of("features.forgejo.ForgejoFeature"),
                                 List.of("features.forgejo", "core.forgejo"),
                                 HashSet.of("features-forgejo", "core-forgejo"),
                                 List.of(
@@ -151,7 +166,12 @@ class ForgesDeletableTest {
         List<String> naming = List.ofAll(Files.readAllLines(source.resolve("Features.java"), StandardCharsets.UTF_8))
                 .map(String::strip)
                 .filter(line -> line.contains(forge.name()));
-        assertEquals(List.of("import " + forge.feature() + ";", forge.name() + "Feature.FEATURE,"), naming);
+        assertEquals(
+                forge.featureClasses()
+                        .map(feature -> "import " + feature + ";")
+                        .appendAll(forge.featureClasses()
+                                .map(feature -> feature.substring(feature.lastIndexOf('.') + 1) + ".FEATURE,")),
+                naming);
     }
 
     @ParameterizedTest
@@ -196,7 +216,8 @@ class ForgesDeletableTest {
     }
 
     private static ArchCondition<JavaClass> useOnlyThroughItsFeature(Forge forge) {
-        return new ArchCondition<>("use " + forge.name() + " only by reading " + forge.feature() + ".FEATURE") {
+        return new ArchCondition<>("use " + forge.name() + " only by reading the FEATURE of "
+                + forge.featureClasses().mkString(", ")) {
             @Override
             public void check(JavaClass type, ConditionEvents events) {
                 List<Dependency> forges = List.ofAll(type.getDirectDependenciesFromSelf())
@@ -213,8 +234,9 @@ class ForgesDeletableTest {
     }
 
     private static boolean readsTheFeature(Forge forge, Dependency dependency) {
-        return dependency.getTargetClass().getName().equals(forge.feature())
-                && dependency.getDescription().contains("gets field <" + forge.feature() + ".FEATURE>");
+        return forge.featureClasses()
+                .exists(feature -> dependency.getTargetClass().getName().equals(feature)
+                        && dependency.getDescription().contains("gets field <" + feature + ".FEATURE>"));
     }
 
     /**

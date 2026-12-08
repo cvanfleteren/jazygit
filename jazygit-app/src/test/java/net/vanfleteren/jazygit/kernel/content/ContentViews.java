@@ -6,7 +6,7 @@ import net.vanfleteren.jazygit.kernel.ui.content.Shown;
 
 /**
  * What the content panel shows, for the tests of a feature's content in another package, as the builds of a branch in
- * {@code github.builds}: {@link ContentView} is the content panel's own.
+ * {@code githubbuilds}: {@link ContentView} is the content panel's own.
  */
 public final class ContentViews {
 

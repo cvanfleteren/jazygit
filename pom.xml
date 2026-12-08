@@ -220,6 +220,11 @@
             </dependency>
             <dependency>
                 <groupId>net.vanfleteren</groupId>
+                <artifactId>features-github-builds</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.vanfleteren</groupId>
                 <artifactId>features-chrome</artifactId>
                 <version>${project.version}</version>
             </dependency>
