@@ -5,8 +5,22 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.tamboui.toolkit.app.ToolkitTestRunner;
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.MouseButton;
+import dev.tamboui.widgets.spinner.SpinnerStyle;
+import io.vavr.collection.HashMap;
+import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.vanfleteren.jazygit.core.git.model.*;
 import net.vanfleteren.jazygit.core.git.model.SampleData;
 import net.vanfleteren.jazygit.core.repo.*;
@@ -15,7 +29,10 @@ import net.vanfleteren.jazygit.features.branches.branch.commits.BranchCommitsMsg
 import net.vanfleteren.jazygit.features.branches.branch.delete.DeleteBranchCmd;
 import net.vanfleteren.jazygit.features.branches.branch.newbranch.NewBranchMsg;
 import net.vanfleteren.jazygit.features.branches.branch.pull.PullCmd;
+import net.vanfleteren.jazygit.features.branches.branch.pull.PullMsg;
 import net.vanfleteren.jazygit.features.branches.branch.push.PushCmd;
+import net.vanfleteren.jazygit.features.branches.branch.push.PushMsg;
+import net.vanfleteren.jazygit.features.branches.branch.rename.RenameBranchMsg;
 import net.vanfleteren.jazygit.features.branches.branch.upstream.UpstreamMsg;
 import net.vanfleteren.jazygit.features.branches.remote.RemotesMsg;
 import net.vanfleteren.jazygit.features.branches.remote.edit.EditRemoteMsg;
@@ -26,6 +43,7 @@ import net.vanfleteren.jazygit.features.branches.worktree.add.AddWorktreeMsg;
 import net.vanfleteren.jazygit.features.branches.worktree.remove.RemoveWorktreeMsg;
 import net.vanfleteren.jazygit.features.branches.worktree.switchto.SwitchWorktreeMsg;
 import net.vanfleteren.jazygit.features.changes.diff.CommitFilesMsg;
+import net.vanfleteren.jazygit.features.chrome.help.HelpMsg;
 import net.vanfleteren.jazygit.kernel.state.*;
 import net.vanfleteren.jazygit.kernel.state.diff.Changes;
 import net.vanfleteren.jazygit.kernel.state.load.*;
@@ -34,9 +52,11 @@ import net.vanfleteren.jazygit.kernel.state.view.*;
 import net.vanfleteren.jazygit.kernel.state.view.ViewMsg;
 import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
 import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
+import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import net.vanfleteren.jazygit.kernel.ui.text.Placeholders;
 import org.junit.jupiter.api.Test;
@@ -57,14 +77,14 @@ class BranchesPanelTest {
         return model.mapRepoView(repoView -> repoView.withBranchesTab(BranchesTab.WORKTREES))
                 .mapRepo(repo -> repo.withWorktrees(new Loadable.Loaded<>(List.of(
                         new Worktree(
-                                java.nio.file.Path.of("/repos/app"),
+                                Path.of("/repos/app"),
                                 Option.of(new Head.OnBranch(new BranchName("main"), Option.of(new Sha("1")))),
                                 true,
                                 true,
                                 Option.none(),
                                 false),
                         new Worktree(
-                                java.nio.file.Path.of("/repos/app-feature"),
+                                Path.of("/repos/app-feature"),
                                 Option.of(new Head.OnBranch(new BranchName("feature"), Option.of(new Sha("2")))),
                                 false,
                                 false,
@@ -87,19 +107,14 @@ class BranchesPanelTest {
                 .mapRepo(repo -> repo.withRemoteSetup(new RemoteSetup(
                         Option.of(ORIGIN),
                         Option.none(),
-                        io.vavr.collection.HashMap.empty(),
-                        io.vavr.collection.HashSet.of(ORIGIN, UPSTREAM),
-                        io.vavr.collection.HashMap.of(
-                                ORIGIN, RemoteAddress.of(new RemoteUrl("https://example.com/me/app.git"))))))
+                        HashMap.empty(),
+                        HashSet.of(ORIGIN, UPSTREAM),
+                        HashMap.of(ORIGIN, RemoteAddress.of(new RemoteUrl("https://example.com/me/app.git"))))))
                 .mapRepo(repo -> repo.withRemoteBranches(new Loadable.Loaded<>(List.of(
                         new RemoteRef(
-                                new RemoteBranch("origin", new BranchName("feature")),
-                                new Sha("2"),
-                                java.time.Instant.EPOCH),
+                                new RemoteBranch("origin", new BranchName("feature")), new Sha("2"), Instant.EPOCH),
                         new RemoteRef(
-                                new RemoteBranch("upstream", new BranchName("main")),
-                                new Sha("1"),
-                                java.time.Instant.EPOCH)))));
+                                new RemoteBranch("upstream", new BranchName("main")), new Sha("1"), Instant.EPOCH)))));
     }
 
     private static Model with(Model model, List<Branch> branches) {
@@ -108,14 +123,13 @@ class BranchesPanelTest {
 
     @Test
     void theAgeOfABranchChangesTheMomentItsShownTimeSays() throws Exception {
-        java.time.Instant committed = java.time.Instant.parse("2026-11-14T10:00:00Z");
-        java.time.Instant now = committed.plusSeconds(3 * 60 + 20);
+        Instant committed = Instant.parse("2026-11-14T10:00:00Z");
+        Instant now = committed.plusSeconds(3 * 60 + 20);
         Model model = with(
                         TestModels.loaded(SampleData.git()),
                         List.of(MAIN, Fixtures.branch(new BranchName("recent"), false, new Sha("4"), committed, false)))
                 .withNow(now);
-        java.time.Instant next =
-                ShownTime.next(BranchesPanel.shownTimes(model), now).get();
+        Instant next = ShownTime.next(BranchesPanel.shownTimes(model), now).get();
         String shown;
         String justBefore;
         String changed;
@@ -183,7 +197,7 @@ class BranchesPanelTest {
     @Test
     void theKeysOfABranchDoNothingOnADetachedHead() throws Exception {
         Model detached = detachedAt(new Sha("89eeda75aaaaaaaa"));
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(detached, Scopes.BRANCHES.pane()))) {
@@ -317,14 +331,10 @@ class BranchesPanelTest {
 
     @Test
     void spinnerFramesBounceAsTimePasses() {
-        java.util.Set<String> frames = java.util.stream.IntStream.range(0, 20)
-                .mapToObj(i -> net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(
-                        java.time.Instant.ofEpochMilli(i * 120L)))
-                .collect(java.util.stream.Collectors.toSet());
-        assertEquals(
-                java.util.Set.copyOf(
-                        java.util.Arrays.asList(dev.tamboui.widgets.spinner.SpinnerStyle.BOUNCING_BAR.frames())),
-                frames);
+        Set<String> frames = IntStream.range(0, 20)
+                .mapToObj(i -> TimeText.spinnerFrame(Instant.ofEpochMilli(i * 120L)))
+                .collect(Collectors.toSet());
+        assertEquals(Set.copyOf(Arrays.asList(SpinnerStyle.BOUNCING_BAR.frames())), frames);
     }
 
     @Test
@@ -333,9 +343,8 @@ class BranchesPanelTest {
                 TestModels.busy(before, new BranchRef.Local(new BranchName("feature")), PushCmd.PUSH),
                 new BranchRef.Local(new BranchName("main")),
                 PullCmd.PULL);
-        String frame = net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(java.time.Instant.EPOCH);
-        BranchesPanel panel =
-                new BranchesPanel(msg -> {}, java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC));
+        String frame = TimeText.spinnerFrame(Instant.EPOCH);
+        BranchesPanel panel = new BranchesPanel(msg -> {}, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(busy, Scopes.BRANCHES.pane()))) {
             String screen = RenderedText.of(testRunner, () -> panel.render(busy, Scopes.BRANCHES.pane()));
@@ -348,9 +357,8 @@ class BranchesPanelTest {
     void aBranchBeingDeletedShowsOnlyTheSpinner() throws Exception {
         Model deleting =
                 TestModels.busy(before, new BranchRef.Local(new BranchName("feature")), DeleteBranchCmd.DELETE_BRANCH);
-        String frame = net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(java.time.Instant.EPOCH);
-        BranchesPanel panel =
-                new BranchesPanel(msg -> {}, java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC));
+        String frame = TimeText.spinnerFrame(Instant.EPOCH);
+        BranchesPanel panel = new BranchesPanel(msg -> {}, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(deleting, Scopes.BRANCHES.pane()))) {
             String screen = RenderedText.of(testRunner, () -> panel.render(deleting, Scopes.BRANCHES.pane()));
@@ -361,16 +369,16 @@ class BranchesPanelTest {
 
     @Test
     void ageIsShownInTheLargestFittingUnit() {
-        assertEquals("now", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofSeconds(45)));
-        assertEquals("1m", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofSeconds(60)));
-        assertEquals("2m", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofSeconds(150)));
-        assertEquals("5m", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(5)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofHours(3)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(181)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(210)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(239)));
-        assertEquals("4h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(240)));
-        assertEquals("2d", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofDays(2)));
+        assertEquals("now", TimeText.age(Duration.ofSeconds(45)));
+        assertEquals("1m", TimeText.age(Duration.ofSeconds(60)));
+        assertEquals("2m", TimeText.age(Duration.ofSeconds(150)));
+        assertEquals("5m", TimeText.age(Duration.ofMinutes(5)));
+        assertEquals("3h", TimeText.age(Duration.ofHours(3)));
+        assertEquals("3h", TimeText.age(Duration.ofMinutes(181)));
+        assertEquals("3h", TimeText.age(Duration.ofMinutes(210)));
+        assertEquals("3h", TimeText.age(Duration.ofMinutes(239)));
+        assertEquals("4h", TimeText.age(Duration.ofMinutes(240)));
+        assertEquals("2d", TimeText.age(Duration.ofDays(2)));
     }
 
     @Test
@@ -403,7 +411,7 @@ class BranchesPanelTest {
 
     @Test
     void shiftRAsksForANewNameForTheHighlightedBranch() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -415,15 +423,12 @@ class BranchesPanelTest {
             SettledPilot.of(testRunner).quit();
         }
 
-        assertEquals(
-                java.util.List.of(new net.vanfleteren.jazygit.features.branches.branch.rename.RenameBranchMsg.Requested(
-                        new BranchName("feature"))),
-                dispatched);
+        assertEquals(java.util.List.of(new RenameBranchMsg.Requested(new BranchName("feature"))), dispatched);
     }
 
     @Test
     void nAsksForANewBranchStartingAtTheHighlightedBranch() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -440,7 +445,7 @@ class BranchesPanelTest {
 
     @Test
     void shiftPPushesTheHighlightedBranch() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -452,15 +457,12 @@ class BranchesPanelTest {
             SettledPilot.of(testRunner).quit();
         }
 
-        assertEquals(
-                java.util.List.of(new net.vanfleteren.jazygit.features.branches.branch.push.PushMsg.Requested(
-                        new BranchName("feature"))),
-                dispatched);
+        assertEquals(java.util.List.of(new PushMsg.Requested(new BranchName("feature"))), dispatched);
     }
 
     @Test
     void pPullsTheHighlightedBranch() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -472,15 +474,12 @@ class BranchesPanelTest {
             SettledPilot.of(testRunner).quit();
         }
 
-        assertEquals(
-                java.util.List.of(new net.vanfleteren.jazygit.features.branches.branch.pull.PullMsg.Requested(
-                        new BranchName("feature"))),
-                dispatched);
+        assertEquals(java.util.List.of(new PullMsg.Requested(new BranchName("feature"))), dispatched);
     }
 
     @Test
     void questionMarkAsksForTheKeybindingsOfThePanel() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -493,12 +492,8 @@ class BranchesPanelTest {
 
         assertEquals(1, dispatched.size());
         assertTrue(
-                dispatched.getFirst()
-                                instanceof
-                                net.vanfleteren.jazygit.features.chrome.help.HelpMsg.Requested(
-                                        String scopeId,
-                                        var actions)
-                        && scopeId.equals(net.vanfleteren.jazygit.kernel.ui.keys.Scopes.BRANCHES.id())
+                dispatched.getFirst() instanceof HelpMsg.Requested(String scopeId, var actions)
+                        && scopeId.equals(Scopes.BRANCHES.id())
                         && actions.head().isDefined(),
                 dispatched.toString());
     }
@@ -579,7 +574,7 @@ class BranchesPanelTest {
         BranchesPanel panel = new BranchesPanel(msg -> {});
         Model two = withWorktrees(before);
         Worktree added = new Worktree(
-                java.nio.file.Path.of("/repos/app-other"),
+                Path.of("/repos/app-other"),
                 Option.of(new Head.OnBranch(new BranchName("other"), Option.of(new Sha("3")))),
                 false,
                 false,
@@ -598,7 +593,7 @@ class BranchesPanelTest {
 
     @Test
     void theWorktreesTabListsTheWorktreesAndItsKeysActOnTheHighlightedOne() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         Model worktrees = withWorktrees(before);
         try (ToolkitTestRunner testRunner =
@@ -631,7 +626,7 @@ class BranchesPanelTest {
 
     @Test
     void onTheLocalTabWChecksTheHighlightedBranchOutInANewWorktree() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -678,7 +673,7 @@ class BranchesPanelTest {
 
     @Test
     void onTheRemotesTheirKeysActOnTheHighlightedOne() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         Model remotes = withRemotes(before);
         try (ToolkitTestRunner testRunner =
@@ -707,7 +702,7 @@ class BranchesPanelTest {
 
     @Test
     void escapeOnAnOpenRemoteGoesBackToTheRemotes() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         Model remote = opened(withRemotes(before), ORIGIN);
         try (ToolkitTestRunner testRunner =
@@ -724,7 +719,7 @@ class BranchesPanelTest {
 
     @Test
     void onTheRemoteTabSpaceChecksOutTheHighlightedRemoteBranchAndTheBracketsSwitchBack() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         Model remote = opened(withRemotes(before), UPSTREAM);
         try (ToolkitTestRunner testRunner =
@@ -752,7 +747,7 @@ class BranchesPanelTest {
 
     @Test
     void onTheLocalTabTheBracketsSwitchToTheRemoteBranches() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(before, Scopes.BRANCHES.pane()))) {
@@ -768,7 +763,7 @@ class BranchesPanelTest {
 
     @Test
     void clickingTheNameOfATabInTheTitleShowsThatTab() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(dispatched::add);
         int local = Messages.get("panel.branches.title").length();
         try (ToolkitTestRunner testRunner = ToolkitTestRunner.runTest(() -> panel.render(before, null))) {
@@ -789,9 +784,9 @@ class BranchesPanelTest {
 
     @Test
     void aDivergenceListsTheCommitsOfEitherBranchUnderItsNameAndTheHighlightSkipsTheNames() throws Exception {
-        Commit behind = Fixtures.commit(new Sha("b1"), "Ada Lovelace", "a@x", java.time.Instant.EPOCH, "Theirs", "");
-        Commit newer = Fixtures.commit(new Sha("a2"), "Ada Lovelace", "a@x", java.time.Instant.EPOCH, "Ours two", "");
-        Commit older = Fixtures.commit(new Sha("a1"), "Ada Lovelace", "a@x", java.time.Instant.EPOCH, "Ours one", "");
+        Commit behind = Fixtures.commit(new Sha("b1"), "Ada Lovelace", "a@x", Instant.EPOCH, "Theirs", "");
+        Commit newer = Fixtures.commit(new Sha("a2"), "Ada Lovelace", "a@x", Instant.EPOCH, "Ours two", "");
+        Commit older = Fixtures.commit(new Sha("a1"), "Ada Lovelace", "a@x", Instant.EPOCH, "Ours one", "");
         RemoteBranch upstream = new RemoteBranch("origin", new BranchName("feature"));
         Model diverged = before.mapRepoView(repoView ->
                 repoView.mapBranches(branches -> branches.withDivergence(Option.of(new DivergenceView(
@@ -802,9 +797,9 @@ class BranchesPanelTest {
                                 new Divergence.Side(List.of(newer, older), 2),
                                 new Divergence.Side(List.of(behind), 1))),
                         Option.none())))));
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
-        BranchesPanel panel = new BranchesPanel(dispatched::add, java.time.Clock.systemUTC(), Theme.Highlights.DEFAULT);
-        java.util.List<Option<Msg>> highlighted = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
+        BranchesPanel panel = new BranchesPanel(dispatched::add, Clock.systemUTC(), Theme.Highlights.DEFAULT);
+        java.util.List<Option<Msg>> highlighted = new ArrayList<>();
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(diverged, Scopes.BRANCHES.pane()))) {
             SettledPilot.focus(testRunner, Scopes.BRANCHES.id());
@@ -847,7 +842,7 @@ class BranchesPanelTest {
 
     @Test
     void enterOnABranchOpensItsCommitsOnTheLocalAndTheRemoteTab() throws Exception {
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
         BranchesPanel sending = new BranchesPanel(dispatched::add);
         Model remotes = opened(withRemotes(before), ORIGIN);
         for (Model shown : List.of(before, remotes)) {
@@ -871,8 +866,8 @@ class BranchesPanelTest {
 
     @Test
     void theCommitsOfABranchAreListedInPlaceOfTheBranchesUnderItsNameAndHowManyAreAhead() throws Exception {
-        Commit newer = Fixtures.commit(new Sha("a2"), "Ada Lovelace", "a@x", java.time.Instant.EPOCH, "Ours", "");
-        Commit older = Fixtures.commit(new Sha("a1"), "Ada Lovelace", "a@x", java.time.Instant.EPOCH, "Shared", "");
+        Commit newer = Fixtures.commit(new Sha("a2"), "Ada Lovelace", "a@x", Instant.EPOCH, "Ours", "");
+        Commit older = Fixtures.commit(new Sha("a1"), "Ada Lovelace", "a@x", Instant.EPOCH, "Shared", "");
         BranchRef feature = new BranchRef.Local(new BranchName("feature"));
         BranchRef base = new BranchRef.Local(new BranchName("main"));
         Model open = before.mapRepoView(repoView -> repoView.mapBranches(
@@ -883,10 +878,9 @@ class BranchesPanelTest {
                         feature,
                         new Loadable.Loaded<>(Option.of(
                                 new Ahead(new Sha("a2"), base, List.of(newer), false, Option.of(older)))))))));
-        java.util.List<Msg> dispatched = new java.util.ArrayList<>();
-        BranchesPanel sending =
-                new BranchesPanel(dispatched::add, java.time.Clock.systemUTC(), Theme.Highlights.DEFAULT);
-        java.util.List<Option<Msg>> highlighted = new java.util.ArrayList<>();
+        java.util.List<Msg> dispatched = new ArrayList<>();
+        BranchesPanel sending = new BranchesPanel(dispatched::add, Clock.systemUTC(), Theme.Highlights.DEFAULT);
+        java.util.List<Option<Msg>> highlighted = new ArrayList<>();
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> sending.render(open, Scopes.BRANCHES.pane()))) {
             SettledPilot.focus(testRunner, Scopes.BRANCHES.id());
@@ -941,7 +935,7 @@ class BranchesPanelTest {
                 Scopes.BRANCHES.id(),
                 msg -> {},
                 Theme.Highlights.DEFAULT,
-                () -> new net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Hosted<>(Scopes.PANE_TABS, Option.none()));
+                () -> new Keymap.Hosted<>(Scopes.PANE_TABS, Option.none()));
 
         list.render(open, true, true);
         List<Option<String>> before =
@@ -958,7 +952,7 @@ class BranchesPanelTest {
     }
 
     private static Commit commit(String sha, String message) {
-        return Fixtures.commit(new Sha(sha), "Ada Lovelace", "a@x", java.time.Instant.EPOCH, message, "");
+        return Fixtures.commit(new Sha(sha), "Ada Lovelace", "a@x", Instant.EPOCH, message, "");
     }
 
     @Test
@@ -967,8 +961,8 @@ class BranchesPanelTest {
         Commit shared = commit("a1", "Shared");
         BranchRef feature = new BranchRef.Local(new BranchName("feature"));
         BranchRef old = new BranchRef.Local(new BranchName("old"));
-        java.util.concurrent.atomic.AtomicReference<Model> shown = new java.util.concurrent.atomic.AtomicReference<>(
-                listing(feature, feature, List.of(commit("a2", "Ours"), shared)));
+        AtomicReference<Model> shown =
+                new AtomicReference<>(listing(feature, feature, List.of(commit("a2", "Ours"), shared)));
         Option<Msg> highlighted;
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(shown.get(), Scopes.BRANCHES.pane()))) {
@@ -993,8 +987,7 @@ class BranchesPanelTest {
     void theCommitsOfABranchWhoseLogIsStillReadShowThatAndThenStartAtItsNewest() throws Exception {
         BranchRef feature = new BranchRef.Local(new BranchName("feature"));
         BranchRef main = new BranchRef.Local(new BranchName("main"));
-        java.util.concurrent.atomic.AtomicReference<Model> shown = new java.util.concurrent.atomic.AtomicReference<>(
-                listing(feature, main, List.of(commit("c1", "On main"))));
+        AtomicReference<Model> shown = new AtomicReference<>(listing(feature, main, List.of(commit("c1", "On main"))));
         String loading;
         Option<Msg> whileLoading;
         Option<Msg> highlighted;
@@ -1055,7 +1048,7 @@ class BranchesPanelTest {
      * What Escape in the branches of {@code model}, with the focus, sends.
      */
     private static List<Msg> escapedInBranches(Model model) throws Exception {
-        java.util.List<Msg> sent = new java.util.ArrayList<>();
+        java.util.List<Msg> sent = new ArrayList<>();
         BranchesPanel panel = new BranchesPanel(sent::add);
         try (ToolkitTestRunner testRunner =
                 ToolkitTestRunner.runTest(() -> panel.render(model, Scopes.BRANCHES.pane()))) {
