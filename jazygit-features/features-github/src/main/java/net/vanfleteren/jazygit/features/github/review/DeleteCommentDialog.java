@@ -2,10 +2,10 @@ package net.vanfleteren.jazygit.features.github.review;
 
 import io.vavr.collection.Iterator;
 import java.time.Duration;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownImages;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownScroll;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownImages;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownScroll;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ConfirmDialog;
 
 /**

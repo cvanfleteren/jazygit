@@ -18,11 +18,11 @@ import net.vanfleteren.jazygit.kernel.content.diff.RichDiff.Change;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.Expansion;
 import net.vanfleteren.jazygit.kernel.state.diff.Rendered;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn.Mark;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * A version of a file rendered in place of its diff (ADR 103): Markdown as prose, JSON, YAML and XML as a tree (ADR

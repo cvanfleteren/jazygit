@@ -7,8 +7,8 @@ import net.vanfleteren.jazygit.core.git.model.Blame;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.Version;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
 
 /**
  * The row under an area whose version is shown blamed (ADR 147): the commit of the line of the cursor, its sha, the

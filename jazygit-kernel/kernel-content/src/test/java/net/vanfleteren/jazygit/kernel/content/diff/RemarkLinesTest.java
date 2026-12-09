@@ -29,12 +29,12 @@ import net.vanfleteren.jazygit.kernel.state.diff.Expansion;
 import net.vanfleteren.jazygit.kernel.state.diff.Remark;
 import net.vanfleteren.jazygit.kernel.state.diff.RemarkThread;
 import net.vanfleteren.jazygit.kernel.state.diff.RemarkThread.Subject;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownImages;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownLines;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.ShownDiff;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownImages;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownLines;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import net.vanfleteren.jazygit.lib.image.Picture;
 import org.junit.jupiter.api.Test;
 

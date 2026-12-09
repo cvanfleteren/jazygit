@@ -22,13 +22,13 @@ import net.vanfleteren.jazygit.kernel.settings.DiffLook;
 import net.vanfleteren.jazygit.kernel.settings.DiffStyle;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
 import net.vanfleteren.jazygit.kernel.state.diff.RemarkThread;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.ShownDiff;
 import net.vanfleteren.jazygit.kernel.ui.content.UnifiedLine;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.text.Placeholders;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The text of the content panel, built from what it shows: the diffs, the commits, the stashes and the pull requests,

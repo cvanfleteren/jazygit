@@ -7,8 +7,8 @@ import dev.tamboui.tui.event.KeyEvent;
 import io.vavr.collection.Array;
 import io.vavr.control.Option;
 import java.util.Locale;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * The filter of a list in a popup. Typing {@code /} opens a {@link FilterLine} above the list to type it in, and only

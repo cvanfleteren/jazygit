@@ -19,11 +19,11 @@ import net.vanfleteren.jazygit.features.forge.checks.Reading;
 import net.vanfleteren.jazygit.features.forge.checks.RerunNote;
 import net.vanfleteren.jazygit.features.forge.checks.RerunPlan;
 import net.vanfleteren.jazygit.kernel.state.Model;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.checks.ChecksFrame;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.text.ErrorText;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * What the checks dialog of every forge says alike around the checks it lists (ADR 209): its title, why the check

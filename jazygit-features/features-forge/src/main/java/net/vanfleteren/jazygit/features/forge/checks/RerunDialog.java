@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.features.forge.checks;
 
 import io.vavr.collection.List;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ConfirmDialog;
 
 /**

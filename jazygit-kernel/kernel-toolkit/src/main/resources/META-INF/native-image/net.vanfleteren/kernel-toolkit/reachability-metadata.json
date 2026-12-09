@@ -1,0 +1,8 @@
+{
+  "resources": [
+    { "glob": "net/vanfleteren/jazygit/themes/*.tcss" }
+  ],
+  "bundles": [
+    { "name": "net.vanfleteren.jazygit.kernel.toolkit.messages" }
+  ]
+}

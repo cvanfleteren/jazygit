@@ -17,7 +17,7 @@ import dev.tamboui.widgets.input.TextAreaState;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.vanfleteren.jazygit.kernel.settings.ThemeName;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 /**

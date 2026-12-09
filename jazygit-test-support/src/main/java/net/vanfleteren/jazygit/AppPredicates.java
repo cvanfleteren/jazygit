@@ -26,7 +26,7 @@ final class AppPredicates {
 
     static final String ROOT = "net.vanfleteren.jazygit";
     static final String EXECUTED_COMMAND = ROOT + ".core.process.ExecutedCommand";
-    static final String MARKDOWN_IMAGE = ROOT + ".kernel.ui.markdown.MarkdownImage";
+    static final String MARKDOWN_IMAGE = ROOT + ".kernel.toolkit.markdown.MarkdownImage";
     static final String DECODER = ROOT + ".lib.json.Decoder";
     static final String OPTION = "io.vavr.control.Option";
 
@@ -69,6 +69,7 @@ final class AppPredicates {
         return gitOrGh()
                 .or(resideInAnyPackage(
                                 "..jazygit.core.process..",
+                                "..jazygit.kernel.toolkit..",
                                 "..jazygit.kernel.ui..",
                                 "..jazygit.kernel.content..",
                                 "dev.tamboui..",

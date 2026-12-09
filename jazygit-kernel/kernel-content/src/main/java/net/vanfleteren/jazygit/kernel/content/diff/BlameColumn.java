@@ -11,9 +11,9 @@ import java.time.format.DateTimeFormatter;
 import net.vanfleteren.jazygit.core.git.model.Blame;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.kernel.state.diff.Blamed;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.commits.CommitRows;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The column before the numbers of the lines of a version shown blamed (ADR 147): for each line a bar of the age of the

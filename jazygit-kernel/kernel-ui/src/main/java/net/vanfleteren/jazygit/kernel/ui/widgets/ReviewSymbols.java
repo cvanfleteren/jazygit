@@ -1,6 +1,6 @@
 package net.vanfleteren.jazygit.kernel.ui.widgets;
 
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * Where the review of a change stands, drawn the same by every forge (ADR 45, 175): one column wide, told apart by

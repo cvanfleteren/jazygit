@@ -172,6 +172,11 @@
             </dependency>
             <dependency>
                 <groupId>net.vanfleteren</groupId>
+                <artifactId>kernel-toolkit</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.vanfleteren</groupId>
                 <artifactId>kernel-ui</artifactId>
                 <version>${project.version}</version>
             </dependency>

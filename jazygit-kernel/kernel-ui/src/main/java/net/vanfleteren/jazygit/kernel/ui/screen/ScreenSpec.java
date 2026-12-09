@@ -6,7 +6,7 @@ import java.util.function.Function;
 import net.vanfleteren.jazygit.kernel.state.Freshness;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.preferences.Screen;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList;
 
 /**

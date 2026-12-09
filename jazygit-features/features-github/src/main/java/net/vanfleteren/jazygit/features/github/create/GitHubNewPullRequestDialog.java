@@ -13,8 +13,8 @@ import net.vanfleteren.jazygit.features.branches.branch.pullrequest.CreatePullRe
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.BasesField;
 import net.vanfleteren.jazygit.kernel.ui.widgets.BodyField;
 import net.vanfleteren.jazygit.kernel.ui.widgets.CheckBox;

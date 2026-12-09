@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.features.changes.commit;
 
 import io.vavr.control.Option;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 
 /**
  * The warning the dialogs of rewriting a commit show when that commit is pushed already (#722).

@@ -8,10 +8,10 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffSide;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn.Mark;
 import net.vanfleteren.jazygit.kernel.ui.content.Halves;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
 
 /**
  * What draws a line, the stops of the cursor that start on it, if any do, and how wide it is at most, when that is

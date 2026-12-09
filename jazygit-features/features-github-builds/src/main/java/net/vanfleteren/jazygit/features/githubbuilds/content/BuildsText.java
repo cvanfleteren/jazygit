@@ -22,11 +22,11 @@ import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.githubbuilds.RunsDrawn;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.text.Placeholders;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The builds of a branch as the content panel draws them (ADR 131): for each workflow, a summary, a chart of how long

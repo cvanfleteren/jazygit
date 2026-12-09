@@ -29,8 +29,8 @@ import net.vanfleteren.jazygit.kernel.state.load.SelectionMsg;
 import net.vanfleteren.jazygit.kernel.state.view.ContentSearchMsg;
 import net.vanfleteren.jazygit.kernel.state.view.LineNumberMsg;
 import net.vanfleteren.jazygit.kernel.state.view.ViewMsg;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Shown;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 /**

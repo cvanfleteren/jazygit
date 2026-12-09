@@ -19,11 +19,11 @@ import net.vanfleteren.jazygit.kernel.content.diff.RichDiff.Pending;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
 import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks.LineRemarks;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.text.WordWrap;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn.Mark;
 import net.vanfleteren.jazygit.kernel.ui.content.Halves;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
-import net.vanfleteren.jazygit.kernel.ui.text.WordWrap;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import net.vanfleteren.jazygit.lib.syntax.Token;
 
 /**

@@ -10,7 +10,7 @@ import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
 import org.junit.jupiter.api.Test;
 
 class SearchHitsTest {

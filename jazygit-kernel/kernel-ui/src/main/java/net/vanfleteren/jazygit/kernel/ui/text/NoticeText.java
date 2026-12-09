@@ -2,7 +2,7 @@ package net.vanfleteren.jazygit.kernel.ui.text;
 
 import net.vanfleteren.jazygit.core.repo.InProgress;
 import net.vanfleteren.jazygit.kernel.state.operation.Notice;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 
 /**
  * Describes notices to the user. The only place that turns them into text.

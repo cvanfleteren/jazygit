@@ -5,7 +5,7 @@ import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import io.vavr.Tuple;
 import io.vavr.collection.List;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 
 /**
  * Where the two halves of a row of the split view are in the line it is drawn as (ADR 139). The line holds the whole

@@ -4,7 +4,7 @@ import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * Lines a source puts above what another source shows next to the same pane, as the reflog says which of its entries

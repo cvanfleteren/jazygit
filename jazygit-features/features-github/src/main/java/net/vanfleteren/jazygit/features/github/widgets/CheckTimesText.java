@@ -7,9 +7,9 @@ import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.CheckRun;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.Check;
 import net.vanfleteren.jazygit.core.gh.timing.Eta;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 import net.vanfleteren.jazygit.kernel.ui.checks.CheckDurations;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
 
 /**
  * How long checks have run and are expected to take still. In the dialogs how long they ran, which is

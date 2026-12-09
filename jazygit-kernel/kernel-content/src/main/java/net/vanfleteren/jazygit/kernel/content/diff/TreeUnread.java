@@ -3,7 +3,7 @@ package net.vanfleteren.jazygit.kernel.content.diff;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.kernel.content.diff.RenderedTree.Place;
 import net.vanfleteren.jazygit.kernel.state.diff.Tree;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.lib.json.NotJson;
 import net.vanfleteren.jazygit.lib.xml.NotXml;
 import net.vanfleteren.jazygit.lib.yaml.NotYaml;

@@ -24,10 +24,10 @@ import net.vanfleteren.jazygit.features.github.widgets.CheckRows;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.build.FailedBuild;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.checks.ChecksFrame;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Scope;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 
 /**

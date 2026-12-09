@@ -126,7 +126,11 @@ public final class AppPureRules {
     @ArchTest
     static final ArchRule viewsOnlySendMessages = noClasses()
             .that()
-            .resideInAnyPackage("..jazygit.kernel.ui..", "..jazygit.kernel.content..", "..jazygit.app.keys..")
+            .resideInAnyPackage(
+                    "..jazygit.kernel.toolkit..",
+                    "..jazygit.kernel.ui..",
+                    "..jazygit.kernel.content..",
+                    "..jazygit.app.keys..")
             .or()
             .haveNameMatching(DIALOGS)
             .or()

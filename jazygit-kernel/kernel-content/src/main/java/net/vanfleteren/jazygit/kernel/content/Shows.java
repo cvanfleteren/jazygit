@@ -4,8 +4,8 @@ import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.model.DiffContext;
 import net.vanfleteren.jazygit.core.git.model.DiffOptions;
 import net.vanfleteren.jazygit.core.git.model.DiffText;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.content.ShownDiff;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 
 /**
  * What the sources of the content panel share in how they show a diff: its titles and notes. The messages in place of

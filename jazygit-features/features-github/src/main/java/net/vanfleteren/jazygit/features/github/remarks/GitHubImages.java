@@ -4,7 +4,7 @@ import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.net.URI;
 import java.util.Locale;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownImage;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownImage;
 
 /**
  * The images of a comment on GitHub that are read to be shown (ADR 84): only those GitHub keeps, over https, as an

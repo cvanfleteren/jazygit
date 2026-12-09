@@ -12,8 +12,8 @@ import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.element.RenderContext;
 import io.vavr.control.Option;
 import java.util.Optional;
-import net.vanfleteren.jazygit.kernel.ui.markdown.KittyGraphics;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme.SelectedText;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.KittyGraphics;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme.SelectedText;
 import org.junit.jupiter.api.Test;
 
 /**

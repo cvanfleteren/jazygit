@@ -18,13 +18,13 @@ import net.vanfleteren.jazygit.kernel.state.diff.Collapsed;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
 import net.vanfleteren.jazygit.kernel.state.diff.Remark;
 import net.vanfleteren.jazygit.kernel.state.diff.RemarkThread;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownImages;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownLines;
-import net.vanfleteren.jazygit.kernel.ui.markdown.MarkdownScroll;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownImages;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownLines;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.MarkdownScroll;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.lib.image.Picture;
 
 /**

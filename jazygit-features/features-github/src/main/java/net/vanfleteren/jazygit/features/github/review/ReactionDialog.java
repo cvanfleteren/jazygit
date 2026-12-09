@@ -2,7 +2,7 @@ package net.vanfleteren.jazygit.features.github.review;
 
 import io.vavr.collection.List;
 import net.vanfleteren.jazygit.core.gh.model.Reaction;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ChoiceDialog;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ChoiceDialog.Choice;
 

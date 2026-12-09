@@ -22,10 +22,10 @@ import net.vanfleteren.jazygit.kernel.state.load.SelectionMsg;
 import net.vanfleteren.jazygit.kernel.state.view.CommitFilesView;
 import net.vanfleteren.jazygit.kernel.state.view.Unlisted;
 import net.vanfleteren.jazygit.kernel.state.view.UnlistedFor;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
 import org.junit.jupiter.api.Test;
 
 /**

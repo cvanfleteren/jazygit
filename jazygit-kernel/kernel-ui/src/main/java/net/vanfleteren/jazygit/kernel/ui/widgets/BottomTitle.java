@@ -2,7 +2,7 @@ package net.vanfleteren.jazygit.kernel.ui.widgets;
 
 import dev.tamboui.layout.Rect;
 import dev.tamboui.terminal.Frame;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 
 /**
  * A title in the bottom border of a bordered element, on the right, as the title is shown in the top one.

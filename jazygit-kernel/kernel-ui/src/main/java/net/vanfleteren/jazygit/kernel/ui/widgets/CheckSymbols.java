@@ -5,9 +5,9 @@ import static dev.tamboui.toolkit.Toolkit.text;
 import dev.tamboui.toolkit.element.StyledElement;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * How the checks of a commit are doing, drawn the same by every forge (ADR 45, 175): the symbol of each state, how

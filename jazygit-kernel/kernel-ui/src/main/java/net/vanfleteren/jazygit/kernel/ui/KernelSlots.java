@@ -1,6 +1,6 @@
 package net.vanfleteren.jazygit.kernel.ui;
 
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import net.vanfleteren.jazygit.lib.image.Picture;
 
 /**

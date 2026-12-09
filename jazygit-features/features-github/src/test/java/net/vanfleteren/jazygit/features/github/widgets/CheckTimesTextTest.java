@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.core.gh.model.CheckRun;
 import net.vanfleteren.jazygit.core.gh.model.PullRequest.Checks;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.Check;
 import net.vanfleteren.jazygit.core.gh.timing.Eta;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 import org.junit.jupiter.api.Test;
 
 class CheckTimesTextTest {

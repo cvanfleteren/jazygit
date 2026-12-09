@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.core.gh.model.PullRequestComment;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.Check;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails.ReviewerState;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestStack;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.CheckSymbols;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ReviewSymbols;
 import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;

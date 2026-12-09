@@ -6,7 +6,9 @@ import io.vavr.collection.HashSet;
 import io.vavr.collection.List;
 import io.vavr.collection.Set;
 import java.nio.file.Path;
+import java.util.Locale;
 import net.vanfleteren.jazygit.Bundles;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -28,6 +30,7 @@ class AppBundleTest {
             // GitHub's and Forgejo's, unless they were deleted (ADR 171).
             List.of(
                             "ui",
+                            "toolkit",
                             "state",
                             "content",
                             "changes",
@@ -71,6 +74,16 @@ class AppBundleTest {
     @Test
     void everyBundleIsKeptByTheNativeImage() {
         assertEquals(List.empty(), Bundles.unregistered(Path.of("..")));
+    }
+
+    /**
+     * The app finds the bundle of the views: {@code Messages} is in the toolkit, below kernel-ui, and goes on without
+     * it for the toolkit's own tests, so without this a views bundle missing from the app would show {@code !key!}
+     * for each of its keys, unnoticed.
+     */
+    @Test
+    void theAppFindsTheBundleOfTheViews() {
+        assertEquals("space", Messages.forLocale(Locale.ENGLISH).format("key.space"));
     }
 
     /**

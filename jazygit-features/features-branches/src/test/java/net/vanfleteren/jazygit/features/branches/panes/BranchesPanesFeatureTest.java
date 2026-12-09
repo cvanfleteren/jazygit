@@ -6,10 +6,10 @@ import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.time.Instant;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.BranchBadges;
 import net.vanfleteren.jazygit.kernel.ui.Fills;
 import net.vanfleteren.jazygit.kernel.ui.KernelSlots;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
 import org.junit.jupiter.api.Test;
 
 /**

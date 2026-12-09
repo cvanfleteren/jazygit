@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.kernel.ui.checks;
 
 import java.time.Duration;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 
 /**
  * How long checks took or run, written the same by every forge: to the second, from an hour on to the minute.

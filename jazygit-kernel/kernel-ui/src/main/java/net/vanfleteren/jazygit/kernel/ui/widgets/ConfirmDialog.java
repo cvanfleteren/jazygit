@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.popup.ConfirmablePopup;
 import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 
 /**
  * The standard popup asking to confirm an action: a title, a message, and a hint, by default that Enter

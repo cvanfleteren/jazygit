@@ -10,8 +10,8 @@ import io.vavr.control.Option;
 import net.vanfleteren.jazygit.kernel.content.diff.RenderedTree.TreeRow;
 import net.vanfleteren.jazygit.kernel.state.diff.Tree;
 import net.vanfleteren.jazygit.kernel.state.diff.TreeFolds;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * Draws the rows of the nodes of XML, open as {@code chose} says, styled as {@code styles} says: an element with its

@@ -6,7 +6,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandles;
-import net.vanfleteren.jazygit.kernel.ui.markdown.CellPixels;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.CellPixels;
 
 /**
  * How many pixels a cell of the terminal is, which Sixel draws in (ADR 191): as {@code JAZYGIT_CELL_PIXELS} says, else

@@ -14,9 +14,9 @@ import net.vanfleteren.jazygit.kernel.state.diff.Found;
 import net.vanfleteren.jazygit.kernel.state.diff.Scrolled;
 import net.vanfleteren.jazygit.kernel.state.view.ContentSearchMsg;
 import net.vanfleteren.jazygit.kernel.state.view.ViewMsg;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.Halves;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 
 /**
  * The search of the content panel in an area (ADR 126): its line, the keys that go from match to match, and what the

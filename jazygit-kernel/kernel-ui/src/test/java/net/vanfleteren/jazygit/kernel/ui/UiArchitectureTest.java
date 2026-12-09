@@ -54,7 +54,7 @@ class UiArchitectureTest {
             .resideInAnyPackage(
                     "net.vanfleteren.jazygit.kernel.ui.commits..",
                     "net.vanfleteren.jazygit.kernel.ui.files..",
-                    "net.vanfleteren.jazygit.kernel.ui.markdown..",
+                    "net.vanfleteren.jazygit.kernel.toolkit.markdown..",
                     "net.vanfleteren.jazygit.kernel.ui.widgets..",
-                    "net.vanfleteren.jazygit.kernel.ui.edit..");
+                    "net.vanfleteren.jazygit.kernel.toolkit.edit..");
 }

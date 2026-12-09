@@ -7,7 +7,7 @@ import dev.tamboui.toolkit.element.StyledElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.bindings.KeyTrigger;
 import io.vavr.collection.List;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * A box of a form that is ticked or not, as whether a pull request is a draft (ADR 18, 59). The box itself takes the

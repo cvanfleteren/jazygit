@@ -7,10 +7,10 @@ import java.util.function.Consumer;
 import net.vanfleteren.jazygit.app.keys.Features;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.TimerMsg;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
 import net.vanfleteren.jazygit.kernel.ui.Feature;
 import net.vanfleteren.jazygit.kernel.ui.Feature.Timer;
 import net.vanfleteren.jazygit.kernel.ui.Refresh;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
 
 /**
  * What the app does every so often, without input: the messages it dispatches, and the spinners it turns.

@@ -10,10 +10,10 @@ import java.util.AbstractList;
 import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.Halves;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
 
 /**
  * The lines of an area as it shows them: those that show, scrolled sideways, and a blank line in place of each of the

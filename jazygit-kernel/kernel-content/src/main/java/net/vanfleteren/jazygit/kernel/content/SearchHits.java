@@ -8,7 +8,7 @@ import io.vavr.collection.Iterator;
 import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
 
 /**
  * The matches of the search of the content panel in what an area shows (ADR 126), found once in the text each of its

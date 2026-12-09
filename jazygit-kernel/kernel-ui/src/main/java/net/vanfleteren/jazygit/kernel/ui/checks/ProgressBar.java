@@ -5,7 +5,7 @@ import static dev.tamboui.toolkit.Toolkit.text;
 import dev.tamboui.toolkit.element.StyledElement;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * A bar of how far something is, on one line (ADR 89): a thick line for the part done, in a colour of its own, and a

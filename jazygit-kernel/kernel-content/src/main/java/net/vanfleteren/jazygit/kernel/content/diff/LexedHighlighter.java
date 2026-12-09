@@ -10,7 +10,7 @@ import io.vavr.collection.List;
 import io.vavr.collection.Vector;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.git.model.WordDiff.Segment;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.lib.syntax.Language;
 import net.vanfleteren.jazygit.lib.syntax.Lexer;
 import net.vanfleteren.jazygit.lib.syntax.Token;

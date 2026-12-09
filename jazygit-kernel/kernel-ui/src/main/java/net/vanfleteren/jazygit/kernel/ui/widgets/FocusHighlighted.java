@@ -11,8 +11,8 @@ import dev.tamboui.toolkit.element.Size;
 import dev.tamboui.toolkit.elements.ListElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyEvent;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme.Highlights;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme.Highlights;
 
 /**
  * {@code list} with its selected row highlighted as in the left panes: as the theme's selection while the list has

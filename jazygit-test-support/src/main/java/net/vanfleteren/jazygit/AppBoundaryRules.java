@@ -241,7 +241,11 @@ public final class AppBoundaryRules {
     @ArchTest
     static final ArchRule viewsDoNotRunGitOrGh = noClasses()
             .that()
-            .resideInAnyPackage("..jazygit.kernel.ui..", "..jazygit.kernel.content..", "..jazygit.app.keys..")
+            .resideInAnyPackage(
+                    "..jazygit.kernel.toolkit..",
+                    "..jazygit.kernel.ui..",
+                    "..jazygit.kernel.content..",
+                    "..jazygit.app.keys..")
             .or()
             .haveNameMatching(DIALOGS)
             .or()
@@ -257,7 +261,11 @@ public final class AppBoundaryRules {
     @ArchTest
     static final ArchRule onlyViewsUseI18nOrTamboUi = noClasses()
             .that()
-            .resideOutsideOfPackages("..jazygit.kernel.ui..", "..jazygit.kernel.content..", "..jazygit.app.keys..")
+            .resideOutsideOfPackages(
+                    "..jazygit.kernel.toolkit..",
+                    "..jazygit.kernel.ui..",
+                    "..jazygit.kernel.content..",
+                    "..jazygit.app.keys..")
             .and()
             .resideOutsideOfPackage(ROOT + ".app")
             .and()
@@ -266,7 +274,7 @@ public final class AppBoundaryRules {
             .resideOutsideOfPackages(FEATURE_CONTENT)
             .should()
             .dependOnClassesThat()
-            .resideInAnyPackage("..jazygit.kernel.ui.i18n..", "dev.tamboui..")
+            .resideInAnyPackage("..jazygit.kernel.toolkit.i18n..", "dev.tamboui..")
             .allowEmptyShould(true);
 
     private AppBoundaryRules() {}
