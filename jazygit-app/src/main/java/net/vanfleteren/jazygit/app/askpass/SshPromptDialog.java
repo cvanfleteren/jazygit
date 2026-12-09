@@ -16,8 +16,8 @@ import io.vavr.collection.List;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.popup.SshPromptPopup;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.PopupSlot;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.DialogFrame;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 

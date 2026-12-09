@@ -3,8 +3,8 @@ package net.vanfleteren.jazygit.features.github.panes;
 import io.vavr.control.Option;
 import net.vanfleteren.jazygit.features.github.prs.PrOverview;
 import net.vanfleteren.jazygit.kernel.state.Model;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.screen.ScreenSpec;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList;
 
 /**

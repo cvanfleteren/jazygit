@@ -9,7 +9,7 @@ import net.vanfleteren.jazygit.core.git.model.FileVersion;
 import net.vanfleteren.jazygit.core.git.model.ParsedDiff.ParsedLine;
 import net.vanfleteren.jazygit.core.git.model.UnifiedDiff.DiffLine;
 import net.vanfleteren.jazygit.kernel.state.diff.Expansion;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * The gutter of a line of a diff: the numbers of the line, how many digits they take, and the mark of a review thread

@@ -12,15 +12,15 @@ import net.vanfleteren.jazygit.features.githubbuilds.screen.BuildsScopes;
 import net.vanfleteren.jazygit.features.githubbuilds.screen.BuildsScreenMsg;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.build.FailedBuild;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Body;
 import net.vanfleteren.jazygit.kernel.ui.content.DrawContext;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.KeyContext;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The runs of a workflow on the builds screen (ADR 212): the line of the default branch, then the summary, the chart,

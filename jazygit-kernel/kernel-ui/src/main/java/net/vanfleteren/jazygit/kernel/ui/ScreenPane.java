@@ -7,8 +7,8 @@ import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.PaneId;
 import net.vanfleteren.jazygit.kernel.state.preferences.Screen;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.screen.LeftPane;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * A pane a feature brings to a screen (ADR 211), with {@link Feature#pane}: the {@link LeftColumn} makes it once, and

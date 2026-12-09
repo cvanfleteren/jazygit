@@ -18,7 +18,7 @@ import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.load.LoadStatus;
 import net.vanfleteren.jazygit.kernel.state.view.BranchesTab;
 import net.vanfleteren.jazygit.kernel.state.view.ViewMsg;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
 import org.junit.jupiter.api.Test;
 
 /**

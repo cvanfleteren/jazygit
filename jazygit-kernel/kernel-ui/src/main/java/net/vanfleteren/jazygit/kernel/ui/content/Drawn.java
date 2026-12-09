@@ -8,8 +8,8 @@ import java.util.function.IntSupplier;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffSide;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
 
 /**
  * The lines of a diff, each drawn when it shows ({@link Rows}), where each stop of the cursor in them starts, in order,

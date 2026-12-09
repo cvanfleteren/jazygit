@@ -21,8 +21,8 @@ import net.vanfleteren.jazygit.kernel.state.diff.Expansion;
 import net.vanfleteren.jazygit.kernel.state.diff.Rendered;
 import net.vanfleteren.jazygit.kernel.state.diff.Tree;
 import net.vanfleteren.jazygit.kernel.state.diff.TreeFolds;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 /**

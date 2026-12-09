@@ -7,7 +7,7 @@ import java.util.function.Consumer;
 import net.vanfleteren.jazygit.features.github.compose.ComposeDialog;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 
 /**

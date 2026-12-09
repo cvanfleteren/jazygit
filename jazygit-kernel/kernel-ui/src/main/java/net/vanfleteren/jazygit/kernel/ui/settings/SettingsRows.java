@@ -6,7 +6,7 @@ import net.vanfleteren.jazygit.kernel.state.settings.ListMsg;
 import net.vanfleteren.jazygit.kernel.state.settings.ListSetting;
 import net.vanfleteren.jazygit.kernel.state.settings.SettingMsg;
 import net.vanfleteren.jazygit.kernel.state.settings.SettingsPanelPopup;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.ChoiceDialog.Choice;
 
 /**

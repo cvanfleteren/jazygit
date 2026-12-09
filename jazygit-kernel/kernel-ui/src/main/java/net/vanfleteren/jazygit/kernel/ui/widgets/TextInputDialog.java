@@ -18,7 +18,7 @@ import net.vanfleteren.jazygit.kernel.state.popup.ConfirmablePopup;
 import net.vanfleteren.jazygit.kernel.state.popup.Popup;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
 import net.vanfleteren.jazygit.kernel.state.popup.TextPopup;
-import net.vanfleteren.jazygit.kernel.ui.edit.LineEditInput;
+import net.vanfleteren.jazygit.kernel.toolkit.edit.LineEditInput;
 
 /**
  * The standard popup asking for one line of text. Enter confirms it, Escape cancels. Whether it is open, and the

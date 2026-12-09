@@ -7,9 +7,9 @@ import net.vanfleteren.jazygit.kernel.settings.ThemeName;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
 import net.vanfleteren.jazygit.kernel.state.diff.Found;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
 import net.vanfleteren.jazygit.kernel.ui.content.Body;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
 
 /**
  * {@code body}, styled in {@code theme} as {@code lines}, each drawn when it shows ({@link Rows}), with where the stops

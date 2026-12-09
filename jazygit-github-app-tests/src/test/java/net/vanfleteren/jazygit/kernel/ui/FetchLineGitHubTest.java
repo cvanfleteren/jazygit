@@ -19,7 +19,7 @@ import net.vanfleteren.jazygit.kernel.state.Freshness;
 import net.vanfleteren.jazygit.kernel.state.Label;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
 import org.junit.jupiter.api.Test;
 
 /**

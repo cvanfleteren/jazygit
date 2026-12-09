@@ -26,9 +26,9 @@ import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks;
 import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks.FileRemarks;
 import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks.LineRemarks;
 import net.vanfleteren.jazygit.kernel.state.diff.Rendered;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * A unified diff drawn rich (ADR 44): what comes before its first file as it is, then each file under a bar that

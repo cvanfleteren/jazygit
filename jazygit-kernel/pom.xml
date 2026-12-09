@@ -20,6 +20,7 @@
     <modules>
         <module>kernel-settings</module>
         <module>kernel-state</module>
+        <module>kernel-toolkit</module>
         <module>kernel-ui</module>
         <module>kernel-content</module>
     </modules>

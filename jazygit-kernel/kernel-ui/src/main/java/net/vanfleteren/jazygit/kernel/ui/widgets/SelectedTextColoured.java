@@ -8,8 +8,8 @@ import dev.tamboui.terminal.Frame;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.element.RenderContext;
 import dev.tamboui.toolkit.element.Size;
-import net.vanfleteren.jazygit.kernel.ui.markdown.KittyGraphics;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme.SelectedText;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.KittyGraphics;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme.SelectedText;
 
 /**
  * {@code content} with the plain text on its highlighted rows coloured as {@code selectedText} says.

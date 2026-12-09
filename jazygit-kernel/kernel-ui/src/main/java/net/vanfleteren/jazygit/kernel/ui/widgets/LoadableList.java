@@ -26,9 +26,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.vanfleteren.jazygit.kernel.state.Failure;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.text.Placeholders;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * A focusable list showing a {@link Loadable} value. The list widget keeps its own selection, so

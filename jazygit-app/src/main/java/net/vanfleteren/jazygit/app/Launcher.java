@@ -22,11 +22,11 @@ import net.vanfleteren.jazygit.core.git.process.GitError;
 import net.vanfleteren.jazygit.features.branches.repos.RecentReposCmd;
 import net.vanfleteren.jazygit.kernel.settings.*;
 import net.vanfleteren.jazygit.kernel.state.*;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.ContentSources;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.text.ErrorText;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * Starts jazygit: reads the command line, opens the repository to show, and runs {@link JazygitApp} on it.

@@ -28,6 +28,7 @@ class AppBundleTest {
             // GitHub's and Forgejo's, unless they were deleted (ADR 171).
             List.of(
                             "ui",
+                            "toolkit",
                             "state",
                             "content",
                             "changes",

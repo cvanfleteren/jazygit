@@ -18,8 +18,8 @@ import net.vanfleteren.jazygit.features.changes.commit.reword.RewordPopup;
 import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
-import net.vanfleteren.jazygit.kernel.ui.edit.LineEditInput;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.edit.LineEditInput;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PopupView;
 import net.vanfleteren.jazygit.kernel.ui.widgets.SubmittableTextArea;
 

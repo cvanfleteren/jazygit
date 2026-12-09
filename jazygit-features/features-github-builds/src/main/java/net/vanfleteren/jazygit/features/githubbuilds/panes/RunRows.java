@@ -7,8 +7,8 @@ import java.time.Duration;
 import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.Build;
 import net.vanfleteren.jazygit.core.repo.Sha;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList.Seg;
 
 /**

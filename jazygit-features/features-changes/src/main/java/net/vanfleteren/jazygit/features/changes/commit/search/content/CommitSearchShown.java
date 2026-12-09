@@ -7,7 +7,7 @@ import net.vanfleteren.jazygit.features.changes.commit.search.CommitSearchMsg;
 import net.vanfleteren.jazygit.features.changes.commit.search.CommitSearchView;
 import net.vanfleteren.jazygit.features.changes.panes.commits.CommitsListing;
 import net.vanfleteren.jazygit.kernel.state.Model;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PaneLine;
 
 /**

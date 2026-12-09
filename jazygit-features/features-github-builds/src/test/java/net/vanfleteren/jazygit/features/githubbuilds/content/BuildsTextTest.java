@@ -20,7 +20,7 @@ import net.vanfleteren.jazygit.core.repo.PrNumber;
 import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.githubbuilds.RunsDrawn;
 import net.vanfleteren.jazygit.kernel.state.Loadable;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 /**

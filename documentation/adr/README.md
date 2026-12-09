@@ -81,6 +81,7 @@ These ADRs explain how jazygit is structured: modules, layers, dependency rules,
 | 211 | [A feature brings a pane to a screen](0211-a-feature-brings-a-pane-to-a-screen.md) | ⭐⭐⭐ |
 | 212 | [The builds get a screen of their own](0212-the-builds-get-a-screen-of-their-own.md) | ⭐⭐ |
 | 224 | [GitHub's builds screen is a module of its own](0224-githubs-builds-screen-is-a-module-of-its-own.md) | ⭐⭐ |
+| 225 | [What the views draw with is `kernel-toolkit`](0225-what-the-views-draw-with-is-kernel-toolkit.md) | ⭐⭐ |
 
 ### Safety and correctness
 

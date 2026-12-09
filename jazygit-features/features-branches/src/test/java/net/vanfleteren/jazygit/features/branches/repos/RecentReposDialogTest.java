@@ -7,7 +7,7 @@ import io.vavr.control.Option;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.Head;
 import net.vanfleteren.jazygit.core.repo.Sha;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog;
 import net.vanfleteren.jazygit.kernel.ui.widgets.PickDialog.Cell;
 import org.junit.jupiter.api.Test;

@@ -3,7 +3,7 @@ package net.vanfleteren.jazygit.kernel.ui.content;
 import io.vavr.control.Option;
 import java.time.ZoneId;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * How a {@link Body} is drawn.

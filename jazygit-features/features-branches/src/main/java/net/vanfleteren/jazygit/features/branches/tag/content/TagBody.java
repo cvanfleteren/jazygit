@@ -6,12 +6,12 @@ import io.vavr.collection.List;
 import java.time.Duration;
 import java.time.Instant;
 import net.vanfleteren.jazygit.core.repo.TagEntry;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TimeText;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Body;
 import net.vanfleteren.jazygit.kernel.ui.content.DrawContext;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.TimeText;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * What a tag is, as the content panel shows it for the highlighted one (ADR 216): its name, whether it is annotated,

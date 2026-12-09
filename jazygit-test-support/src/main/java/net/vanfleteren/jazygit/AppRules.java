@@ -33,7 +33,7 @@ public final class AppRules {
     static final String START_APP = ROOT + ".app.StartApp";
     static final String EXECUTED_COMMAND = ROOT + ".core.process.ExecutedCommand";
     static final String GH_BRANCH = ROOT + ".core.gh.model.ForgeBranch";
-    static final String MARKDOWN_IMAGE = ROOT + ".kernel.ui.markdown.MarkdownImage";
+    static final String MARKDOWN_IMAGE = ROOT + ".kernel.toolkit.markdown.MarkdownImage";
     static final String DECODER = ROOT + ".lib.json.Decoder";
     static final String OPTION = "io.vavr.control.Option";
 

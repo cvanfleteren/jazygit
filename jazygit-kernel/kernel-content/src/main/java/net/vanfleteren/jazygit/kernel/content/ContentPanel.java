@@ -16,6 +16,7 @@ import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.PaneId;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Body;
 import net.vanfleteren.jazygit.kernel.ui.content.ContentArea;
 import net.vanfleteren.jazygit.kernel.ui.content.ContentSources;
@@ -23,7 +24,6 @@ import net.vanfleteren.jazygit.kernel.ui.content.DrawContext;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.Shown;
 import net.vanfleteren.jazygit.kernel.ui.content.Tone;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The right-hand content panel: it draws what {@link ContentView} says it shows, each body drawing itself, and keeps

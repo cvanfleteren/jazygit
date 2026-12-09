@@ -16,8 +16,8 @@ import net.vanfleteren.jazygit.features.github.state.Waiting;
 import net.vanfleteren.jazygit.features.github.widgets.CheckTimesText;
 import net.vanfleteren.jazygit.features.github.widgets.PullRequestSymbols;
 import net.vanfleteren.jazygit.kernel.state.Model;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.BranchBadges;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList;
 import net.vanfleteren.jazygit.kernel.ui.widgets.Symbol;
 

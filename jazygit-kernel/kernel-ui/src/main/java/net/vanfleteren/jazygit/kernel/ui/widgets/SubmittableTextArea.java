@@ -18,8 +18,8 @@ import dev.tamboui.widgets.input.TextAreaState;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
 import java.util.function.Consumer;
-import net.vanfleteren.jazygit.kernel.ui.edit.LineEdit;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.edit.LineEdit;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * A text area where Ctrl+Enter submits instead of inserting a newline, where the terminal tells it from Enter; most

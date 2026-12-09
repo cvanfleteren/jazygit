@@ -1,7 +1,7 @@
 package net.vanfleteren.jazygit.kernel.ui.text;
 
 import net.vanfleteren.jazygit.kernel.state.Failure;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 
 /**
  * What a list shows for data that is still loading or failed to load.

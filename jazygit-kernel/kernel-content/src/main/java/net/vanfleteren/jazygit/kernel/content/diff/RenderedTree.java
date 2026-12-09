@@ -9,8 +9,8 @@ import io.vavr.control.Option;
 import net.vanfleteren.jazygit.kernel.state.diff.Rendered;
 import net.vanfleteren.jazygit.kernel.state.diff.Tree;
 import net.vanfleteren.jazygit.kernel.state.diff.TreeFolds;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * A version of a JSON, a YAML or an XML file rendered (ADR 122, 123, 151): a tree of rows, its guides as tamboui draws

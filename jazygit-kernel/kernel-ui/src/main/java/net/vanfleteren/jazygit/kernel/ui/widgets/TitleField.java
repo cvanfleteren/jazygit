@@ -5,8 +5,8 @@ import static dev.tamboui.toolkit.Toolkit.*;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.widgets.input.TextInputState;
 import java.util.function.Consumer;
-import net.vanfleteren.jazygit.kernel.ui.edit.LineEditInput;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.edit.LineEditInput;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 
 /**
  * The one-line title field of a form whose text lives in the model, as the title of a pull request (ADR 18, 59): it

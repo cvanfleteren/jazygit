@@ -11,9 +11,9 @@ import java.util.function.UnaryOperator;
 import net.vanfleteren.jazygit.kernel.state.diff.Anchor;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffSide;
 import net.vanfleteren.jazygit.kernel.state.diff.DiffStops;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.Halves;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
 
 /**
  * The cursor of a rich diff (ADR 60): which of its stops it is on, and where the view is scrolled to, as the keys and

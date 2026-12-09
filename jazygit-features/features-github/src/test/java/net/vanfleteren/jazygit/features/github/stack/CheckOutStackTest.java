@@ -48,9 +48,9 @@ import net.vanfleteren.jazygit.kernel.state.Model;
 import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
 import net.vanfleteren.jazygit.kernel.state.Update;
+import net.vanfleteren.jazygit.kernel.toolkit.text.TextWidth;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
-import net.vanfleteren.jazygit.kernel.ui.text.TextWidth;
 import org.junit.jupiter.api.Test;
 
 /**

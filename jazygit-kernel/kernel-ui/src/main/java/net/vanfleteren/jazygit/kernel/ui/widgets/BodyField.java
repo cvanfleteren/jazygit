@@ -5,7 +5,7 @@ import static dev.tamboui.toolkit.Toolkit.*;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.widgets.input.TextAreaState;
 import java.util.function.Consumer;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 
 /**
  * The body field of a form whose text lives in the model, as the body of a pull request (ADR 18, 59): ten lines high,

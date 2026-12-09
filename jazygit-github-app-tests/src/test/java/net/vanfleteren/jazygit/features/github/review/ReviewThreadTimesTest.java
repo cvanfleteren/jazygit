@@ -10,7 +10,7 @@ import java.time.Instant;
 import net.vanfleteren.jazygit.core.gh.model.PullRequestDetails;
 import net.vanfleteren.jazygit.kernel.content.ContentView;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import org.junit.jupiter.api.Test;
 
 /**

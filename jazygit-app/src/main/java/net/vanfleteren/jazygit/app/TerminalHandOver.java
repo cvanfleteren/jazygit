@@ -14,9 +14,9 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import net.vanfleteren.jazygit.kernel.state.Terminal;
-import net.vanfleteren.jazygit.kernel.ui.markdown.KittyGraphics;
-import net.vanfleteren.jazygit.kernel.ui.markdown.PictureMode;
-import net.vanfleteren.jazygit.kernel.ui.markdown.SixelImages;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.KittyGraphics;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.PictureMode;
+import net.vanfleteren.jazygit.kernel.toolkit.markdown.SixelImages;
 import net.vanfleteren.jazygit.lib.image.Sharp;
 
 /**

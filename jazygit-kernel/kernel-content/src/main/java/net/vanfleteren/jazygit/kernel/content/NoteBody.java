@@ -3,11 +3,11 @@ package net.vanfleteren.jazygit.kernel.content;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import io.vavr.collection.List;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Body;
 import net.vanfleteren.jazygit.kernel.ui.content.DrawContext;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn;
 import net.vanfleteren.jazygit.kernel.ui.content.Tone;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * What the files pane says in place of a diff or a file's content, drawn as {@code tone} says (ADR 117).

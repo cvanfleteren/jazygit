@@ -12,9 +12,9 @@ import net.vanfleteren.jazygit.kernel.state.diff.Filtering;
 import net.vanfleteren.jazygit.kernel.state.diff.ScrolledContent;
 import net.vanfleteren.jazygit.kernel.state.diff.Version;
 import net.vanfleteren.jazygit.kernel.state.diff.WholeFile;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.content.Body;
 import net.vanfleteren.jazygit.kernel.ui.content.Shown;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 
 /**
  * What a source shows, with what the user did to the area it is shown in: the lines expanded in a diff (ADR 77), the

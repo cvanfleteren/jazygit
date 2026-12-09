@@ -6,10 +6,10 @@ import java.time.Instant;
 import net.vanfleteren.jazygit.app.keys.Features;
 import net.vanfleteren.jazygit.kernel.content.ContentView;
 import net.vanfleteren.jazygit.kernel.state.Model;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
 import net.vanfleteren.jazygit.kernel.ui.FetchLine;
 import net.vanfleteren.jazygit.kernel.ui.KernelSlots;
 import net.vanfleteren.jazygit.kernel.ui.screen.Screens;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
 
 /**
  * What the app is woken for, as Elm's subscriptions are (ADR 124): the moment a time the screen shows changes next.

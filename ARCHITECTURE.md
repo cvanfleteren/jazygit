@@ -45,7 +45,8 @@ named from under their group's: `state.*` is `net.vanfleteren.jazygit.kernel.sta
 | `jazygit-kernel` | The kernel: what every feature builds on. | lib, core |
 | ↳ `kernel-settings` | `settings`: `config.toml` and `state.toml`, the only part that reads or writes TOML. | lens, night-config |
 | ↳ `kernel-state` | `state.*`: the `Model`, `Msg`, `Update`, `Cmd`, `Program`, a subpackage per part of the model, and `Part`, a part a feature keeps itself. | lens, image, settings, git, json, yaml, xml |
-| ↳ `kernel-ui` | `ui.*`: the panels and widgets that draw a `Model`; `ui.keys` (`Keymap`, `Scopes`), `ui.i18n` (`Messages`), `ui.content` (`Body`, what a kind of content is; `ContentSource`, what shows it), `ui.settings` (`SettingsSection`, a section of the settings panel), and `Feature`, `FeatureAction` in the shell, with the slots of the branches pane the forges fill (`BranchBadges`, `BranchGroups`, ADR 210). | base, state, TamboUI, commonmark |
+| ↳ `kernel-toolkit` | `toolkit.*`: what the views draw with that knows no model (ADR 225): `toolkit.i18n` (`Messages`), `toolkit.theme` (`Theme` and its stylesheets), `toolkit.edit` (editing a line of text), `toolkit.markdown` (Markdown and pictures in a terminal), `toolkit.text` (the width, wrapping and times of text). | settings, image, TamboUI, commonmark |
+| ↳ `kernel-ui` | `ui.*`: the panels and widgets that draw a `Model`; `ui.keys` (`Keymap`, `Scopes`), `ui.content` (`Body`, what a kind of content is; `ContentSource`, what shows it), `ui.settings` (`SettingsSection`, a section of the settings panel), and `Feature`, `FeatureAction` in the shell, with the slots of the branches pane the forges fill (`BranchBadges`, `BranchGroups`, ADR 210). | base, state, toolkit |
 | ↳ `kernel-content` | `content.*`: the content panel and, in `content.diff`, the rich diff; only the app uses them. | ui, syntax |
 | `jazygit-features` | The groups of features, a module each, with this pom as their parent (ADR 136): | kernel |
 | ↳ `features-changes` | `changes.*`: stage, files, discard, commit, ahead, cherrypick, stash, edit, copy, diff, fetch; `changes.panes.commits`, `changes.panes.stash` and `changes.panes.files`, the commits, stash and files panes (ADR 158). | ui |
@@ -85,7 +86,8 @@ graph TD
     Branches["branches.*<br/><i>branch, worktree, ...</i>"]
     Changes["changes.*<br/><i>stage, commit, stash, diff, ...</i>"]
     Content["content.*<br/><i>content panel, rich diff</i>"]
-    UI["ui.*<br/><i>panels and widgets: render a Model;<br/>ui.keys: Keymap; ui.i18n: Messages</i>"]
+    UI["ui.*<br/><i>panels and widgets: render a Model;<br/>ui.keys: Keymap</i>"]
+    Toolkit["toolkit.*<br/><i>Messages, Theme, Markdown, text</i>"]
     State["state.*<br/><i>Model, Msg, Update, Cmd, Program,<br/>and a subpackage per part of the Model</i>"]
     Settings["settings<br/><i>config.toml, state.toml</i>"]
     Git["git.*<br/><i>Git, CliGit; roles in commits, branches, files, history;<br/>GitProcess, GitError in process</i>"]
@@ -108,6 +110,8 @@ graph TD
     Askpass --> Process
     Content --> UI
     UI --> State
+    UI --> Toolkit
+    Toolkit --> Settings
     State --> Settings
     State --> Git
     State --> Gh
@@ -130,7 +134,7 @@ it reaches through them. `lens` and `image` are below `settings` and `state`, an
   use it, as the `Model` holds them), and those of `ui`.
 - **The subpackages of `ui` follow the panes**: the shell (`ui` itself: `LeftColumn`, the status and command log
   panels, `Feature`, `LeftPane`) → the panes (`branches`, `commits`: the rows of commits, `files`,
-  `github`) → `markdown`, `widgets`, `edit` → `content`, `keys`, `text`, `theme`, `i18n`. The content panel, which
+  `github`) → `widgets` → `content`, `keys`, `text`, and below them all `kernel-toolkit`. The content panel, which
   uses the panes, and the rich diff are `kernel-content`, beside the features: no feature draws them. Nothing in
   them uses the shell (`UiArchitectureTest`).
 - **Each kind of content draws itself**: what an area of the content panel shows is a `ui.content.Body`, an open
@@ -211,8 +215,8 @@ it reaches through them. `lens` and `image` are below `settings` and `state`, an
   service (`META-INF/services`); without the app, as in the tests of `ui`, it is empty.
 - **Views use `ui` only to draw.** Nothing in `ui`, `app.keys`, a dialog or a feature's content runs git or gh.
   `ui.text.ErrorText` is the only place that turns errors into text.
-- **Only views use `ui.i18n` and TamboUI**: `ui`, `app.keys`, the dialogs and the content of the features and the
-  app itself.
+- **Only views use `toolkit.i18n` and TamboUI**: `toolkit`, `ui`, `app.keys`, the dialogs and the content of the
+  features and the app itself.
 
 ## The runtime loop
 

@@ -57,10 +57,10 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.state.TestModels;
 import net.vanfleteren.jazygit.kernel.state.Update;
 import net.vanfleteren.jazygit.kernel.state.popup.PopupMsg;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 class PullRequestDialogTest {
@@ -226,7 +226,7 @@ class PullRequestDialogTest {
         assertTrue(screen.contains("Branch  support_rename"), screen);
         assertTrue(
                 screen.contains("Reading the pull request from GitHub… "
-                        + net.vanfleteren.jazygit.kernel.ui.text.TimeText.spinnerFrame(NOW)),
+                        + net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(NOW)),
                 screen);
         assertTrue(screen.contains("(enter) select   (esc) cancel"), screen);
     }
@@ -239,7 +239,7 @@ class PullRequestDialogTest {
 
         assertTrue(
                 screen.contains(
-                        "Pull request #42 " + net.vanfleteren.jazygit.kernel.ui.text.TimeText.spinnerFrame(NOW)),
+                        "Pull request #42 " + net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(NOW)),
                 screen);
         assertTrue(screen.contains("Add rename support to the files panel"), screen);
         assertTrue(screen.contains("(R) Refresh"), screen);
@@ -253,7 +253,7 @@ class PullRequestDialogTest {
 
         assertFalse(
                 screen.contains(
-                        "Pull request #42 " + net.vanfleteren.jazygit.kernel.ui.text.TimeText.spinnerFrame(NOW)),
+                        "Pull request #42 " + net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(NOW)),
                 screen);
         assertTrue(screen.contains("Pull request #42"), screen);
         assertTrue(screen.contains("Add rename support to the files panel"), screen);

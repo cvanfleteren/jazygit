@@ -7,8 +7,8 @@ import net.vanfleteren.jazygit.core.repo.Plan;
 import net.vanfleteren.jazygit.core.repo.Plan.Step;
 import net.vanfleteren.jazygit.features.changes.panes.commits.CommitsAbove;
 import net.vanfleteren.jazygit.kernel.state.Model;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList.Row;
 import net.vanfleteren.jazygit.kernel.ui.widgets.LoadableList.Seg;
 

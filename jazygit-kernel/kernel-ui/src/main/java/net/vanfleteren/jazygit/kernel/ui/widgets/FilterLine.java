@@ -14,8 +14,8 @@ import dev.tamboui.tui.event.PasteEvent;
 import dev.tamboui.tui.event.TextEditing;
 import dev.tamboui.widgets.input.TextInputState;
 import io.vavr.control.Option;
-import net.vanfleteren.jazygit.kernel.ui.edit.LineEdit;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
+import net.vanfleteren.jazygit.kernel.toolkit.edit.LineEdit;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 
 /**
  * The line above a list to type what it shows in, after a dimmed {@code /} or another prompt. The list keeps the focus

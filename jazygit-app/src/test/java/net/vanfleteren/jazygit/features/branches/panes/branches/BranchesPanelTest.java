@@ -32,13 +32,13 @@ import net.vanfleteren.jazygit.kernel.state.load.*;
 import net.vanfleteren.jazygit.kernel.state.popup.*;
 import net.vanfleteren.jazygit.kernel.state.view.*;
 import net.vanfleteren.jazygit.kernel.state.view.ViewMsg;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.ShownTime;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.RenderedText;
 import net.vanfleteren.jazygit.kernel.ui.SettledPilot;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import net.vanfleteren.jazygit.kernel.ui.text.Placeholders;
-import net.vanfleteren.jazygit.kernel.ui.text.ShownTime;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -318,7 +318,7 @@ class BranchesPanelTest {
     @Test
     void spinnerFramesBounceAsTimePasses() {
         java.util.Set<String> frames = java.util.stream.IntStream.range(0, 20)
-                .mapToObj(i -> net.vanfleteren.jazygit.kernel.ui.text.TimeText.spinnerFrame(
+                .mapToObj(i -> net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(
                         java.time.Instant.ofEpochMilli(i * 120L)))
                 .collect(java.util.stream.Collectors.toSet());
         assertEquals(
@@ -333,7 +333,7 @@ class BranchesPanelTest {
                 TestModels.busy(before, new BranchRef.Local(new BranchName("feature")), PushCmd.PUSH),
                 new BranchRef.Local(new BranchName("main")),
                 PullCmd.PULL);
-        String frame = net.vanfleteren.jazygit.kernel.ui.text.TimeText.spinnerFrame(java.time.Instant.EPOCH);
+        String frame = net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(java.time.Instant.EPOCH);
         BranchesPanel panel =
                 new BranchesPanel(msg -> {}, java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC));
         try (ToolkitTestRunner testRunner =
@@ -348,7 +348,7 @@ class BranchesPanelTest {
     void aBranchBeingDeletedShowsOnlyTheSpinner() throws Exception {
         Model deleting =
                 TestModels.busy(before, new BranchRef.Local(new BranchName("feature")), DeleteBranchCmd.DELETE_BRANCH);
-        String frame = net.vanfleteren.jazygit.kernel.ui.text.TimeText.spinnerFrame(java.time.Instant.EPOCH);
+        String frame = net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.spinnerFrame(java.time.Instant.EPOCH);
         BranchesPanel panel =
                 new BranchesPanel(msg -> {}, java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC));
         try (ToolkitTestRunner testRunner =
@@ -361,16 +361,16 @@ class BranchesPanelTest {
 
     @Test
     void ageIsShownInTheLargestFittingUnit() {
-        assertEquals("now", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofSeconds(45)));
-        assertEquals("1m", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofSeconds(60)));
-        assertEquals("2m", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofSeconds(150)));
-        assertEquals("5m", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofMinutes(5)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofHours(3)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofMinutes(181)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofMinutes(210)));
-        assertEquals("3h", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofMinutes(239)));
-        assertEquals("4h", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofMinutes(240)));
-        assertEquals("2d", net.vanfleteren.jazygit.kernel.ui.text.TimeText.age(java.time.Duration.ofDays(2)));
+        assertEquals("now", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofSeconds(45)));
+        assertEquals("1m", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofSeconds(60)));
+        assertEquals("2m", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofSeconds(150)));
+        assertEquals("5m", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(5)));
+        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofHours(3)));
+        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(181)));
+        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(210)));
+        assertEquals("3h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(239)));
+        assertEquals("4h", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofMinutes(240)));
+        assertEquals("2d", net.vanfleteren.jazygit.kernel.toolkit.text.TimeText.age(java.time.Duration.ofDays(2)));
     }
 
     @Test

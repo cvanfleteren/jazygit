@@ -241,7 +241,7 @@ class StackRowsTest {
         return new BranchesPanel(
                 dispatch,
                 java.time.Clock.systemUTC(),
-                net.vanfleteren.jazygit.kernel.ui.theme.Theme.Highlights.DEFAULT,
+                net.vanfleteren.jazygit.kernel.toolkit.theme.Theme.Highlights.DEFAULT,
                 net.vanfleteren.jazygit.app.keys.Features.FILLS);
     }
 }

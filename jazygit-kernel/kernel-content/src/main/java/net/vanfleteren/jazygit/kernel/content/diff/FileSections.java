@@ -27,10 +27,10 @@ import net.vanfleteren.jazygit.kernel.state.diff.Expansion;
 import net.vanfleteren.jazygit.kernel.state.diff.Filtering;
 import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks.FileRemarks;
 import net.vanfleteren.jazygit.kernel.state.diff.PlacedRemarks.LineRemarks;
+import net.vanfleteren.jazygit.kernel.toolkit.i18n.Messages;
+import net.vanfleteren.jazygit.kernel.toolkit.text.Rows;
+import net.vanfleteren.jazygit.kernel.toolkit.theme.Theme;
 import net.vanfleteren.jazygit.kernel.ui.content.Drawn.Mark;
-import net.vanfleteren.jazygit.kernel.ui.i18n.Messages;
-import net.vanfleteren.jazygit.kernel.ui.text.Rows;
-import net.vanfleteren.jazygit.kernel.ui.theme.Theme;
 
 /**
  * The sections a file of a diff is drawn in, in the unified view and the split view alike: its bar, why it has no
