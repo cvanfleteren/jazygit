@@ -128,7 +128,6 @@ public final class AppPureRules {
             .that()
             .resideInAnyPackage(
                     "..jazygit.kernel.toolkit..",
-                    "..jazygit.kernel.toolkit..",
                     "..jazygit.kernel.ui..",
                     "..jazygit.kernel.content..",
                     "..jazygit.app.keys..")

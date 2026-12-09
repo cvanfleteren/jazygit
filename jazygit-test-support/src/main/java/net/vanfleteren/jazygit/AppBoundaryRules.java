@@ -243,7 +243,6 @@ public final class AppBoundaryRules {
             .that()
             .resideInAnyPackage(
                     "..jazygit.kernel.toolkit..",
-                    "..jazygit.kernel.toolkit..",
                     "..jazygit.kernel.ui..",
                     "..jazygit.kernel.content..",
                     "..jazygit.app.keys..")
@@ -263,7 +262,6 @@ public final class AppBoundaryRules {
     static final ArchRule onlyViewsUseI18nOrTamboUi = noClasses()
             .that()
             .resideOutsideOfPackages(
-                    "..jazygit.kernel.toolkit..",
                     "..jazygit.kernel.toolkit..",
                     "..jazygit.kernel.ui..",
                     "..jazygit.kernel.content..",
