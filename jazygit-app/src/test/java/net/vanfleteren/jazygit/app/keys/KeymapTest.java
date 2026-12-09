@@ -17,7 +17,10 @@ import net.vanfleteren.jazygit.core.repo.Sha;
 import net.vanfleteren.jazygit.features.branches.branch.checkout.CheckoutMsg;
 import net.vanfleteren.jazygit.features.branches.branch.commits.BranchCommitsMsg;
 import net.vanfleteren.jazygit.features.branches.branch.delete.DeleteBranchMsg;
+import net.vanfleteren.jazygit.features.branches.branch.pull.PullMsg;
+import net.vanfleteren.jazygit.features.branches.branch.push.PushMsg;
 import net.vanfleteren.jazygit.features.branches.repos.RecentReposMsg;
+import net.vanfleteren.jazygit.features.branches.worktree.prune.PruneWorktreesMsg;
 import net.vanfleteren.jazygit.features.changes.cherrypick.CherryPickMsg;
 import net.vanfleteren.jazygit.features.changes.diff.DiffOptionsMsg;
 import net.vanfleteren.jazygit.features.chrome.help.HelpMsg;
@@ -25,6 +28,7 @@ import net.vanfleteren.jazygit.features.chrome.layout.LayoutMsg;
 import net.vanfleteren.jazygit.features.chrome.settings.SettingsPanelMsg;
 import net.vanfleteren.jazygit.features.midway.inprogress.InProgressMsg;
 import net.vanfleteren.jazygit.kernel.state.Msg;
+import net.vanfleteren.jazygit.kernel.state.diff.DiffCursorAt;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 import org.junit.jupiter.api.Test;
@@ -62,11 +66,47 @@ class KeymapTest {
     }
 
     @Test
-    void bracesShowMoreAndLessContextInTheDiffs() {
-        assertEquals(Option.of(new DiffOptionsMsg.ContextWidened()), keymap.handleGlobal(KeyEvent.ofChar('}')));
-        assertEquals(Option.of(new DiffOptionsMsg.ContextNarrowed()), keymap.handleGlobal(KeyEvent.ofChar('{')));
-        assertTrue(keymap.globals().exists(global -> global.label().equals("}")));
-        assertTrue(keymap.globals().exists(global -> global.label().equals("{")));
+    void bracesAndThePipeChangeTheContextAndTheSplitInTheContentPanelOnly() {
+        for (Keymap.Scope<DiffCursorAt> scope : List.of(Scopes.DIFF, Scopes.REMARKED_DIFF)) {
+            assertEquals(
+                    Option.of(new DiffOptionsMsg.ContextWidened()),
+                    keymap.handle(scope, KeyEvent.ofChar('}'), Option.none()));
+            assertEquals(
+                    Option.of(new DiffOptionsMsg.ContextNarrowed()),
+                    keymap.handle(scope, KeyEvent.ofChar('{'), Option.none()));
+            assertEquals(
+                    Option.of(new DiffOptionsMsg.SplitToggled()),
+                    keymap.handle(scope, KeyEvent.ofChar('|'), Option.none()));
+        }
+        for (char key : new char[] {'{', '}', '|'}) {
+            assertEquals(Option.none(), keymap.handleGlobal(KeyEvent.ofChar(key)));
+            assertEquals(Option.none(), keymap.handle(Scopes.COMMITS, KeyEvent.ofChar(key), Option.none()));
+        }
+    }
+
+    @Test
+    void shiftPPushesAndPPullsTheCheckedOutBranchFromAnywhere() {
+        assertEquals(Option.of(new PushMsg.CheckedOutRequested()), keymap.handleGlobal(KeyEvent.ofChar('P')));
+        assertEquals(Option.of(new PullMsg.CheckedOutRequested()), keymap.handleGlobal(KeyEvent.ofChar('p')));
+    }
+
+    @Test
+    void theBranchesPanePushesAndPullsTheSelectedBranchItself() {
+        BranchName selected = new BranchName("feature");
+        assertEquals(
+                Option.of(new PushMsg.Requested(selected)),
+                keymap.handle(Scopes.BRANCHES, KeyEvent.ofChar('P'), Option.of(selected)));
+        assertEquals(
+                Option.of(new PullMsg.Requested(selected)),
+                keymap.handle(Scopes.BRANCHES, KeyEvent.ofChar('p'), Option.of(selected)));
+    }
+
+    @Test
+    void shiftDPrunesTheMissingWorktreesSoThatPPullsThere() {
+        assertEquals(
+                Option.of(new PruneWorktreesMsg.Requested()),
+                keymap.handle(Scopes.WORKTREES, KeyEvent.ofChar('D'), Option.none()));
+        assertEquals(Option.none(), keymap.handle(Scopes.WORKTREES, KeyEvent.ofChar('p'), Option.none()));
     }
 
     @Test

@@ -76,7 +76,7 @@ public final class GitHubFeature {
     private static final FeatureAction REFRESH = FeatureAction.ofKeys(keys -> PrScopes.ALL.foldLeft(
             keys,
             (added, scope) ->
-                    added.add(scope, Binding.always("r", "github.help.prs.refresh", PrOverviewMsg.Refresh::new))));
+                    added.add(scope, Binding.always("R", "github.help.prs.refresh", PrOverviewMsg.Refresh::new))));
 
     /**
      * The shortcut that switches between the repository and the pull requests, wherever the focus is.

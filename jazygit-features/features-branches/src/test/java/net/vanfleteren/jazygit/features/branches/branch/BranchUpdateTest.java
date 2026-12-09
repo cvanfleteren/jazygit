@@ -654,6 +654,34 @@ class BranchUpdateTest {
     }
 
     @Test
+    void theCheckedOutBranchIsPulledAndPushedAsIfItWereSelected() {
+        Model model = pullable(2, 0);
+
+        Next pulled = Update.update(model, new PullMsg.CheckedOutRequested());
+        assertEquals(List.of(new PullCheck(new BranchName("main"))), pulled.cmds());
+        assertEquals(Update.update(model, new PullMsg.Requested(new BranchName("main"))), pulled);
+
+        assertEquals(
+                Update.update(model, new PushMsg.Requested(new BranchName("main"))),
+                Update.update(model, new PushMsg.CheckedOutRequested()));
+    }
+
+    @Test
+    void withHeadDetachedNoBranchIsPulledOrPushed() {
+        Model detached = localBranchesRead(
+                        loaded(), List.of(Fixtures.branch(new BranchName("main"), false, new Sha("aaaa"))))
+                .model();
+
+        for (var msg : List.of(new PullMsg.CheckedOutRequested(), new PushMsg.CheckedOutRequested())) {
+            Next next = Update.update(detached, msg);
+            assertEquals(List.of(), next.cmds());
+            assertEquals(
+                    Option.of(new BranchError.NoBranchCheckedOut()),
+                    next.model().outcome().error());
+        }
+    }
+
+    @Test
     void pullRequestOfADivergedCheckedOutBranchAsksWhetherGitKnowsHowToPull() {
         Next next = Update.update(pullable(2, 0), new PullMsg.Requested(new BranchName("main")));
 

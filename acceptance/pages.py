@@ -1283,4 +1283,4 @@ class WorktreesPane:
     def prune(self):
         """Forgets the worktrees whose directory is gone."""
         self.show()
-        self.ui.changing_repo("the missing worktrees pruned", lambda: self.app.press("p"))
+        self.ui.changing_repo("the missing worktrees pruned", lambda: self.app.press("D"))

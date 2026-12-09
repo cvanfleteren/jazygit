@@ -1,8 +1,11 @@
 package net.vanfleteren.jazygit.features.changes.diff;
 
+import io.vavr.collection.List;
 import net.vanfleteren.jazygit.kernel.ui.Feature;
 import net.vanfleteren.jazygit.kernel.ui.FeatureAction;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
+import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Binding;
+import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 
 /**
  * The diffs: the files of a commit or stash, expanding and folding the context, the versions of a file shown, and
@@ -12,18 +15,24 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 public final class DiffFeature {
 
     /**
-     * The shortcuts of the diff options, which work wherever the focus is: the options themselves, the split, and the
-     * context.
+     * The shortcut of the diff options, which works wherever the focus is.
      */
-    private static final FeatureAction GLOBAL_KEYS =
-            FeatureAction.ofKeys(keys -> keys.global(Keymap.Global.Dispatching.ofCtrl(
-                            'd', "changes.help.global.diffOptions", DiffOptionsMsg.Requested::new))
-                    .global(Keymap.Global.Dispatching.ofChar(
-                            '|', "changes.help.global.diffSplit", DiffOptionsMsg.SplitToggled::new))
-                    .global(Keymap.Global.Dispatching.ofChar(
-                            '}', "changes.help.global.moreContext", DiffOptionsMsg.ContextWidened::new))
-                    .global(Keymap.Global.Dispatching.ofChar(
-                            '{', "changes.help.global.lessContext", DiffOptionsMsg.ContextNarrowed::new)));
+    private static final FeatureAction GLOBAL_KEYS = FeatureAction.ofKeys(keys -> keys.global(
+            Keymap.Global.Dispatching.ofCtrl('d', "changes.help.global.diffOptions", DiffOptionsMsg.Requested::new)));
+
+    /**
+     * The shortcuts of the split and the context, which work in the content panel, where the diff they change is.
+     */
+    private static final FeatureAction CONTENT_KEYS = FeatureAction.ofKeys(keys -> List.of(
+                    Scopes.DIFF, Scopes.REMARKED_DIFF)
+            .foldLeft(
+                    keys,
+                    (keymap, scope) -> keymap.add(
+                            scope,
+                            Binding.always("|", "changes.help.diff.split", DiffOptionsMsg.SplitToggled::new),
+                            Binding.always("}", "changes.help.diff.moreContext", DiffOptionsMsg.ContextWidened::new),
+                            Binding.always(
+                                    "{", "changes.help.diff.lessContext", DiffOptionsMsg.ContextNarrowed::new))));
 
     /**
      * What the app knows of it: its keys, its popups, and the settings of the diff filters.
@@ -35,6 +44,7 @@ public final class DiffFeature {
                     VersionAction.ACTION,
                     ContentSearchAction.ACTION,
                     GoToLineAction.ACTION,
+                    CONTENT_KEYS,
                     GLOBAL_KEYS,
                     FeatureAction.ofPopups(DiffOptionsDialog::popups),
                     FeatureAction.ofPopups(DiffFiltersDialog::popups))

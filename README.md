@@ -25,9 +25,9 @@ file](documentation/images/jazygit-diff.png)
   your own, to read, comment on, merge or check out.
 - **Worktrees:** a branch, or a pull request, in a new worktree in one key. Switch between them, lock and prune them.
 - **A rich diff view** with line numbers and the changed words highlighted, for the working tree, commits and
-  stashes. `|` shows the old and the new file side by side, `{` and `}` fewer and more lines of context. Ctrl+D shows
-  all the diff options: git's plain diff, ignoring whitespace, and the filters that hide imports, lockfiles and the
-  like.
+  stashes. In the diff, `|` shows the old and the new file side by side, `{` and `}` fewer and more lines of context.
+  Ctrl+D shows all the diff options: git's plain diff, ignoring whitespace, and the filters that hide imports,
+  lockfiles and the like.
 - **One GitHub account per repository,** without switching gh's active account.
 - **Recent repositories** (Ctrl+R), and outside a repository it offers to `git init` it or open another one.
 
