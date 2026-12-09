@@ -23,6 +23,7 @@ public final class Messages {
     private static final List<String> GROUPS = List.of("kernel.", "features.", "");
     private static final String BUNDLE = "messages";
     // The bundle of the views is kernel-ui's, above this module: it is looked up by name, and is there in the app.
+    // Only the toolkit's own tests run without it; the app checks that it is found (AppBundleTest).
     private static final String OWN_GROUP = "kernel.";
     private static final String OWN = "ui";
     // The locale of the user does not change while the app runs.
