@@ -53,6 +53,32 @@ def test_push_commits_to_the_upstream(repo, origin, jazygit):
     assert repo.sync("main") == ""
 
 
+def test_shift_p_pushes_the_checked_out_branch_from_another_pane(repo, origin, jazygit):
+    published(repo, origin)
+    repo.commit("Add two", **{"two.txt": "two\n"})
+    ui = jazygit()
+    ui.files.focus()
+
+    ui.changing_repo("main to be pushed", lambda: ui.app.press("P"))
+
+    assert origin.subjects("main") == ["Add two", "Add one"]
+    assert repo.sync("main") == ""
+
+
+def test_p_pulls_the_checked_out_branch_from_another_pane(repo, origin, clone, jazygit):
+    published(repo, origin)
+    teammate = clone()
+    teammate.commit("Add theirs", **{"theirs.txt": "theirs\n"})
+    teammate("push")
+    ui = jazygit()
+    ui.files.focus()
+
+    ui.changing_repo("main to be pulled", lambda: ui.app.press("p"))
+
+    assert repo.subjects() == ["Add theirs", "Add one"]
+    assert repo.sync("main") == ""
+
+
 def test_push_a_branch_that_is_not_checked_out(repo, origin, jazygit):
     published(repo, origin)
     repo("switch", "feature")
