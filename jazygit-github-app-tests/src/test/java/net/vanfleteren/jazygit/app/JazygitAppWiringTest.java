@@ -250,9 +250,10 @@ class JazygitAppWiringTest {
                     () -> FilesPanel.ID.equals(onRenderThread(testRunner, () -> focusedId(testRunner))),
                     "the files focused");
 
-            // Escape is the first key of the files of a commit the help lists.
-            int escape = Keymap.standard()
-                    .bindings(Scopes.COMMIT_FILES.id())
+            // Escape moves: the help lists it after the keys that act, among the moves it can run.
+            List<Keymap.Binding<?>> keys = Keymap.standard().bindings(Scopes.COMMIT_FILES.id());
+            int escape = keys.filter(binding -> !binding.moves())
+                    .appendAll(keys.filter(binding -> binding.kind() == Keymap.Binding.Kind.NAVIGATION))
                     .indexWhere(binding -> binding.key().equals(Keymap.ESCAPE));
             Pilot pilot = SettledPilot.of(testRunner, app.drawnAt::size);
             pilot.press('?');

@@ -9,6 +9,7 @@ import net.vanfleteren.jazygit.kernel.state.Msg;
 import net.vanfleteren.jazygit.kernel.ui.FeatureAction;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Binding;
+import net.vanfleteren.jazygit.kernel.ui.keys.PaneMoves;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 
 /**
@@ -85,7 +86,8 @@ public final class StackAction {
                                 checkout -> checkout.asked().isDefined()),
                         landing("n", "github.help.stackCheckout.stay", Landing.STAY, checkout -> true));
         return PrScopes.ALL.foldLeft(
-                branches,
+                // A stack is a row of the branches list, which moves as that does.
+                PaneMoves.list(branches, STACKS),
                 (added, scope) -> added.add(
                         scope,
                         Binding.onSelected("s", "github.help.prs.stack", StackMsg.PullRequestMenuRequested::new)));

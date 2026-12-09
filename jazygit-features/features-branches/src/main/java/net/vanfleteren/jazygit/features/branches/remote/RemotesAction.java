@@ -10,10 +10,10 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
  */
 public final class RemotesAction {
 
-    public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.add(
+    public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.moving(
                     Scopes.REMOTES,
                     Binding.onSelected(Keymap.ENTER, "branches.help.remotes.open", RemotesMsg.Opened::new))
-            .add(
+            .moving(
                     Scopes.REMOTE_BRANCHES,
                     Binding.always(Keymap.ESCAPE, "branches.help.remoteBranches.close", RemotesMsg.Closed::new)));
 

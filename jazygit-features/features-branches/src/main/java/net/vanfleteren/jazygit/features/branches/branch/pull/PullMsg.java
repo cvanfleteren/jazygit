@@ -22,6 +22,11 @@ public sealed interface PullMsg extends Msg {
     record Requested(BranchName branch) implements PullMsg {}
 
     /**
+     * The user asked to pull the checked out branch, from wherever the focus is.
+     */
+    record CheckedOutRequested() implements PullMsg {}
+
+    /**
      * Git said whether {@code pull.rebase} or {@code pull.ff} is set: {@code configured}, for {@code branch}, which has
      * diverged from its upstream.
      */

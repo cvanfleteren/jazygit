@@ -11,7 +11,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 public final class CommitsTabsAction {
 
     public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.host(Scopes.COMMITS, Scopes.PANE_TABS)
-            .add(
+            .moving(
                     Scopes.PANE_TABS,
                     Binding.onSelected("[", "changes.help.tabs.previous", tabs -> tabs.shifted(-1)),
                     Binding.onSelected("]", "changes.help.tabs.next", tabs -> tabs.shifted(1))));

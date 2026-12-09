@@ -10,7 +10,7 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 public final class PruneWorktreesAction {
 
     public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.add(
-            Scopes.WORKTREES, Binding.always("p", "branches.help.worktrees.prune", PruneWorktreesMsg.Requested::new)));
+            Scopes.WORKTREES, Binding.always("D", "branches.help.worktrees.prune", PruneWorktreesMsg.Requested::new)));
 
     private PruneWorktreesAction() {}
 }

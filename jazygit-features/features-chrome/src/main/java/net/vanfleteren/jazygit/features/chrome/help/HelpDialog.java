@@ -171,21 +171,24 @@ public final class HelpDialog implements PopupView {
     }
 
     /**
-     * The keys of the panel of {@code popup} and what they mean, then the global keys; those of a feature that is off
-     * in {@code model} are left out (ADR 171), and a key bound by several features that are on is listed once
-     * (ADR 175).
+     * The keys of the panel of {@code popup} that do something and what they mean, its legend, the keys that move in
+     * it, then the global keys; those of a feature that is off in {@code model} are left out (ADR 171), and a key bound
+     * by several features that are on is listed once (ADR 175).
      */
     private List<Row> rows(Model model, HelpPopup popup) {
         List<Keymap.Binding<?>> bindings = keymap.bindings(popup.scopeId());
         // A help opened without the actions of the keys runs none of them.
         List<Option<Msg>> actions = popup.actions().padTo(bindings.size(), Option.none());
-        return bindings.zip(actions)
-                .filter(key -> key._1().feature().forAll(model::on))
+        List<Bound> keys = bindings.zip(actions)
+                .map(pair -> new Bound(pair._1(), pair._2()))
+                .filter(key -> key.binding().feature().forAll(model::on))
                 // A key that several features bind, as two forges do, is listed once: as the first of them that is on
                 // has it (ADR 175).
-                .distinctBy(key -> key._1().key())
-                .map(key -> (Row) new Key(key._1().label(), key._1().descriptionKey(), key._1()::matches, key._2()))
+                .distinctBy(key -> key.binding().key());
+        return keys.reject(key -> key.binding().moves())
+                .<Row>map(Bound::key)
                 .appendAll(legend(model, popup.scopeId()))
+                .appendAll(moves(keys.filter(key -> key.binding().moves())))
                 .append(new Text(""))
                 .append(Text.heading("chrome.dialog.help.global"))
                 .appendAll(keymap.globals()
@@ -196,6 +199,22 @@ public final class HelpDialog implements PopupView {
                                 global.descriptionKey(),
                                 event -> global.handle(event).isDefined(),
                                 Option.of(global.action()))));
+    }
+
+    /**
+     * The keys that move, under a heading; nothing for a panel without any. Those the pane's widget takes itself come
+     * first, as plain lines, as the help cannot run them; the keymap's follow, which it can.
+     */
+    private static List<Row> moves(List<Bound> keys) {
+        List<Row> widget = keys.filter(key -> key.binding().kind() == Keymap.Binding.Kind.LISTED)
+                .map(key -> new Text(line(key.binding().label(), key.binding().descriptionKey())));
+        List<Row> keymapped = keys.filter(key -> key.binding().kind() != Keymap.Binding.Kind.LISTED)
+                .map(Bound::key);
+        return keys.isEmpty()
+                ? List.empty()
+                : List.<Row>of(new Text(""), Text.heading("chrome.dialog.help.navigation"))
+                        .appendAll(widget)
+                        .appendAll(keymapped);
     }
 
     private EventResult handleKey(FilteredCursor<Row> view, KeyEvent event) {
@@ -272,4 +291,14 @@ public final class HelpDialog implements PopupView {
      * Symbols a panel shows, and the key of the message that says what they mean.
      */
     private record Symbol(String symbols, String descriptionKey) {}
+
+    /**
+     * A key of the panel, with what it sends for what was selected when the help opened, if anything.
+     */
+    private record Bound(Keymap.Binding<?> binding, Option<Msg> action) {
+
+        Key key() {
+            return new Key(binding.label(), binding.descriptionKey(), binding::matches, action);
+        }
+    }
 }

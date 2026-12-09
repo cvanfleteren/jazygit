@@ -18,7 +18,7 @@ public final class UpstreamAction {
                                     "u",
                                     "branches.help.branches.upstream",
                                     branch -> Option.of(new UpstreamMsg.Requested(branch))))
-                    .add(
+                    .moving(
                             Scopes.DIVERGENCE,
                             Binding.always(
                                     Keymap.ESCAPE,

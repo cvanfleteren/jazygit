@@ -22,7 +22,7 @@ public final class FileStepAction {
                     List.of(Scopes.DIFF, Scopes.REMARKED_DIFF)
                             .foldLeft(
                                     keys,
-                                    (keymap, scope) -> keymap.add(
+                                    (keymap, scope) -> keymap.moving(
                                             scope,
                                             step("J", "changes.help.diff.nextFile", Step.NEXT),
                                             step("K", "changes.help.diff.previousFile", Step.PREVIOUS))),
@@ -35,7 +35,7 @@ public final class FileStepAction {
      * {@code keys} with J and K in the tree of the files pane that {@code scope} is.
      */
     private static <S> Keymap inTree(Keymap keys, Scope<S> scope) {
-        return keys.add(
+        return keys.moving(
                 scope,
                 step("J", "changes.help.files.nextFile", Step.NEXT),
                 step("K", "changes.help.files.previousFile", Step.PREVIOUS));

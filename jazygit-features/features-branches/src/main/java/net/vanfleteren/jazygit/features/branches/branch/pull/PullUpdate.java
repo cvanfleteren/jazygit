@@ -30,6 +30,7 @@ public final class PullUpdate {
     public static Next update(Model model, PullMsg msg) {
         return switch (msg) {
             case PullMsg.Requested(BranchName branch) -> requested(model, branch);
+            case PullMsg.CheckedOutRequested() -> checkedOut(model);
             case PullMsg.Checked(BranchName branch, boolean configured) -> checked(model, branch, configured);
             case PullMsg.CheckFailed(BranchName branch, Failure failure) ->
                 Next.of(model.fail(new AppError.OperationFailed(PullCmd.PULL, Option.of(branch.value()), failure)));
@@ -40,6 +41,16 @@ public final class PullUpdate {
             case PullMsg.Chosen(PullMode mode, boolean saving) ->
                 PopupUpdate.confirm(model, PullPopup.class, popup -> Option.of(new Pull(popup.branch(), mode, saving)));
         };
+    }
+
+    /**
+     * The checked out branch is pulled as if it were selected; a detached HEAD has none to pull.
+     */
+    private static Next checkedOut(Model model) {
+        return model.repo()
+                .currentBranch()
+                .map(branch -> requested(model, branch.name()))
+                .getOrElse(() -> Next.of(model.fail(new BranchError.NoBranchCheckedOut())));
     }
 
     private static Next requested(Model model, BranchName branch) {

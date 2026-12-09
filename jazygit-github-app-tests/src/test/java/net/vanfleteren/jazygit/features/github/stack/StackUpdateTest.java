@@ -44,7 +44,12 @@ class StackUpdateTest {
                 List.of(
                         Option.of(github(new StackMsg.Toggled(new StackId(12)))),
                         Option.of(github(new StackMsg.MenuRequested(Option.none(), Option.of(new StackId(12))))),
-                        Option.of(github(new StackMsg.ViewToggled()))),
+                        Option.of(github(new StackMsg.ViewToggled())),
+                        // The moves of the branches list, which the list takes itself.
+                        Option.none(),
+                        Option.none(),
+                        Option.none(),
+                        Option.none()),
                 Keymap.standard().actions(StackAction.STACKS, Option.of(new StackId(12))));
     }
 

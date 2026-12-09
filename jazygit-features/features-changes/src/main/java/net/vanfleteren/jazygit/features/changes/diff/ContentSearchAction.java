@@ -20,7 +20,7 @@ public final class ContentSearchAction {
                     keys,
                     (keymap, scope) -> keymap.add(
                             scope, Binding.always("/", "changes.help.diff.search", ContentSearchMsg.Opened::new)))
-            .add(
+            .moving(
                     Scopes.DIFF,
                     new Binding<DiffCursorAt>("n", "changes.help.diff.nextMatch", at -> at.flatMap(DiffCursorAt::next)),
                     new Binding<DiffCursorAt>(

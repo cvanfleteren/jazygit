@@ -25,6 +25,7 @@ public final class PushUpdate {
     public static Next update(Model model, PushMsg msg) {
         return switch (msg) {
             case PushMsg.Requested(BranchName branch) -> requested(model, branch);
+            case PushMsg.CheckedOutRequested() -> checkedOut(model);
             case PushMsg.UpstreamConfirmed() ->
                 model.popup(SetUpstreamPopup.class)
                         .map(popup -> upstreamConfirmed(model, popup.upstream()))
@@ -77,6 +78,16 @@ public final class PushUpdate {
                 : had
                         ? PopupUpdate.ask(model, popup)
                         : Next.of(model.fail(new BranchError.BehindUpstream(popup.branch(), !popup.onlyBehind())));
+    }
+
+    /**
+     * The checked out branch is pushed as if it were selected; a detached HEAD has none to push.
+     */
+    private static Next checkedOut(Model model) {
+        return model.repo()
+                .currentBranch()
+                .map(branch -> requested(model, branch.name()))
+                .getOrElse(() -> Next.of(model.fail(new BranchError.NoBranchCheckedOut())));
     }
 
     private static Next requested(Model model, BranchName branch) {

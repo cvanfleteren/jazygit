@@ -246,8 +246,10 @@ class JazygitAppReportsTest {
             awaitModel(testRunner, app, model -> model.popup().isDefined());
 
             // Escape closes the help itself: its row is chosen with Enter.
-            int close = Keymap.standard()
-                    .bindings(Scopes.COMMIT_FILES.id())
+            // It moves: it comes after the keys that act, among the moves the help can run.
+            List<Keymap.Binding<?>> keys = Keymap.standard().bindings(Scopes.COMMIT_FILES.id());
+            int close = keys.filter(binding -> !binding.moves())
+                    .appendAll(keys.filter(binding -> binding.kind() == Keymap.Binding.Kind.NAVIGATION))
                     .indexWhere(binding -> binding.descriptionKey().equals("changes.help.commitFiles.close"));
             for (int i = 0; i < close; i++) {
                 pilot.press(KeyCode.DOWN);

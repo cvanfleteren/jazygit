@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.tamboui.tui.event.KeyEvent;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
+import net.vanfleteren.jazygit.core.gh.model.PullRequestSummary;
 import net.vanfleteren.jazygit.core.repo.BranchName;
 import net.vanfleteren.jazygit.core.repo.RemoteBranch;
 import net.vanfleteren.jazygit.core.repo.RepoSlug;
@@ -13,6 +14,8 @@ import net.vanfleteren.jazygit.features.agent.investigate.InvestigateMsg;
 import net.vanfleteren.jazygit.features.github.browse.BrowseMsg;
 import net.vanfleteren.jazygit.features.github.checks.ChecksDialog;
 import net.vanfleteren.jazygit.features.github.prs.PrOverview;
+import net.vanfleteren.jazygit.features.github.prs.PrOverviewMsg;
+import net.vanfleteren.jazygit.features.github.prs.PrScopes;
 import net.vanfleteren.jazygit.features.githubbuilds.screen.BuildsScopes;
 import net.vanfleteren.jazygit.kernel.state.build.FailedBuild;
 import net.vanfleteren.jazygit.kernel.state.preferences.ScreenMsg;
@@ -32,9 +35,20 @@ class KeymapGitHubTest {
         assertEquals(
                 Option.of(github(new ScreenMsg.Toggled(PrOverview.SCREEN))),
                 keymap.handleGlobal(KeyEvent.ofChar('p', dev.tamboui.tui.event.KeyModifiers.CTRL)));
-        // Plain p is left to the panels.
-        assertEquals(Option.none(), keymap.handleGlobal(KeyEvent.ofChar('p')));
+        // Plain p pulls the checked out branch.
+        assertNotEquals(
+                Option.of(github(new ScreenMsg.Toggled(PrOverview.SCREEN))), keymap.handleGlobal(KeyEvent.ofChar('p')));
         assertTrue(keymap.globals().exists(global -> global.label().equals("ctrl+p")));
+    }
+
+    @Test
+    void shiftRReadsThePullRequestsAgainInEachList() {
+        for (Keymap.Scope<PullRequestSummary> scope : PrScopes.ALL) {
+            assertEquals(
+                    Option.of(github(new PrOverviewMsg.Refresh())),
+                    keymap.handle(scope, KeyEvent.ofChar('R'), Option.none()));
+            assertEquals(Option.none(), keymap.handle(scope, KeyEvent.ofChar('r'), Option.none()));
+        }
     }
 
     @Test
@@ -84,6 +98,9 @@ class KeymapGitHubTest {
                         "changes.help.diff.nextMatch",
                         "changes.help.diff.previousMatch",
                         "changes.help.diff.goToLine",
+                        "changes.help.diff.split",
+                        "changes.help.diff.moreContext",
+                        "changes.help.diff.lessContext",
                         "changes.help.diff.copy",
                         "changes.help.diff.range"),
                 descriptions(Scopes.DIFF));
@@ -100,6 +117,9 @@ class KeymapGitHubTest {
                         "changes.help.diff.blame",
                         "changes.help.diff.search",
                         "changes.help.diff.goToLine",
+                        "changes.help.diff.split",
+                        "changes.help.diff.moreContext",
+                        "changes.help.diff.lessContext",
                         "changes.help.diff.copy"),
                 descriptions(Scopes.REMARKED_DIFF).filter(key -> key.startsWith("changes.help.diff.")));
         assertEquals(
@@ -113,7 +133,10 @@ class KeymapGitHubTest {
     }
 
     private List<String> descriptions(Keymap.Scope<?> scope) {
-        return keymap.bindings(scope.id()).map(Keymap.Binding::descriptionKey);
+        // The moves the panes' widgets take themselves are the kernel's, of no feature.
+        return keymap.bindings(scope.id())
+                .filter(binding -> binding.kind() != Keymap.Binding.Kind.LISTED)
+                .map(Keymap.Binding::descriptionKey);
     }
 
     @Test

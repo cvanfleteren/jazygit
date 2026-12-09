@@ -14,7 +14,7 @@ public final class CommitFilesAction {
     // Enter opens the files, and locks the files pane to the list it was pressed in, until Escape (ADR 149).
     private static final String KEY = Keymap.ENTER;
 
-    public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.add(
+    public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.moving(
                     Scopes.COMMITS,
                     Binding.onSelected(
                             KEY,
@@ -22,21 +22,21 @@ public final class CommitFilesAction {
                             commit -> new CommitFilesMsg.Opened(
                                     new Changes.OfCommit(commit.sha()), Scopes.COMMITS.pane())))
             // The reflog is a tab of the commits pane (ADR 186).
-            .add(
+            .moving(
                     Scopes.REFLOG,
                     Binding.onSelected(
                             KEY,
                             "changes.help.commits.files",
                             entry -> new CommitFilesMsg.Opened(
                                     new Changes.OfCommit(entry.sha()), Scopes.COMMITS.pane())))
-            .add(
+            .moving(
                     Scopes.DIVERGENCE,
                     Binding.onSelected(
                             KEY,
                             "changes.help.commits.files",
                             commit -> new CommitFilesMsg.Opened(
                                     new Changes.OfCommit(commit.sha()), Scopes.BRANCHES.pane())))
-            .add(
+            .moving(
                     Scopes.BRANCH_COMMITS,
                     Binding.onSelected(
                             KEY,
@@ -47,13 +47,13 @@ public final class CommitFilesAction {
             .add(
                     Scopes.BRANCHES,
                     Binding.onSelected("F", "changes.help.branches.files", CommitFilesMsg.BranchFilesRequested::new))
-            .add(
+            .moving(
                     Scopes.STASH,
                     Binding.onSelected(
                             KEY,
                             "changes.help.stash.files",
                             stash -> new CommitFilesMsg.Opened(new Changes.OfStash(stash.sha()), Scopes.STASH.pane())))
-            .add(
+            .moving(
                     Scopes.COMMIT_FILES,
                     Binding.always(Keymap.ESCAPE, "changes.help.commitFiles.close", CommitFilesMsg.Closed::new))
             // All files of the commit the files end at (ADR 128), as `a` lists those of the working tree (ADR 108).
