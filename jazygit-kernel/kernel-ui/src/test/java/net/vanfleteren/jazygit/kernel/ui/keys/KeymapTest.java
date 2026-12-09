@@ -1,6 +1,7 @@
 package net.vanfleteren.jazygit.kernel.ui.keys;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +30,37 @@ class KeymapTest {
 
     private static final Keymap.Binding<String> ON_SELECTED =
             Binding.onSelected("x", "probe.x", selected -> new Probe("selected " + selected));
+
+    @Test
+    void aKeyThatMovesWorksAsTheOthersAndIsMarkedSo() {
+        Keymap keymap = Keymap.empty()
+                .add(SCOPE, Binding.always("a", "probe.a", () -> ALWAYS))
+                .moving(SCOPE, Binding.always("n", "probe.n", () -> ALWAYS));
+
+        assertEquals(Option.of(ALWAYS), keymap.handle(SCOPE, KeyEvent.ofChar('n'), Option.none()));
+        assertEquals(
+                List.of(Binding.Kind.ACTION, Binding.Kind.NAVIGATION),
+                keymap.bindings(SCOPE.id()).map(Binding::kind));
+        assertEquals(List.of(false, true), keymap.bindings(SCOPE.id()).map(Binding::moves));
+    }
+
+    @Test
+    void aMoveTheWidgetTakesIsListedButMatchesNoKeyAndSendsNothing() {
+        Keymap keymap = Keymap.withHelp((id, actions) -> new Help(id, actions))
+                .moving(SCOPE, Binding.listedOnly("j/k", "probe.jk"), Binding.listedOnly("↑/↓", "probe.arrows"));
+
+        assertEquals(
+                List.of(Binding.Kind.LISTED, Binding.Kind.LISTED),
+                keymap.bindings(SCOPE.id()).map(Binding::kind));
+        assertEquals(List.of(true, true), keymap.bindings(SCOPE.id()).map(Binding::moves));
+        for (char key : new char[] {'j', 'k'}) {
+            assertEquals(Option.none(), keymap.handle(SCOPE, KeyEvent.ofChar(key), Option.of("one")));
+        }
+        assertFalse(keymap.bindings(SCOPE.id()).exists(binding -> binding.matches(KeyEvent.ofChar('j'))));
+        assertEquals(
+                Option.of(new Help("probe", List.of(Option.none(), Option.none()))),
+                keymap.handle(SCOPE, KeyEvent.ofChar('?'), Option.of("one")));
+    }
 
     @Test
     void theHelpKeyDoesNothingInAKeymapWithoutHelp() {

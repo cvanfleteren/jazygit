@@ -30,9 +30,11 @@ public final class ChecksAction {
                         scope,
                         Binding.always("r", "forge.help.checks.rerun", ChecksMsg.RerunRequested::new),
                         Binding.always("R", "forge.help.checks.refresh", ChecksMsg.RefreshChosen::new),
-                        Binding.always("n", "forge.help.checks.next", () -> new ChecksMsg.Stepped(1)),
-                        Binding.always("N", "forge.help.checks.previous", () -> new ChecksMsg.Stepped(-1)),
                         Binding.always("e", "forge.help.checks.log", ChecksMsg.LogRequested::new))
+                .moving(
+                        scope,
+                        Binding.always("n", "forge.help.checks.next", () -> new ChecksMsg.Stepped(1)),
+                        Binding.always("N", "forge.help.checks.previous", () -> new ChecksMsg.Stepped(-1)))
                 .host(scope, Scopes.FAILED_BUILD);
     }
 }

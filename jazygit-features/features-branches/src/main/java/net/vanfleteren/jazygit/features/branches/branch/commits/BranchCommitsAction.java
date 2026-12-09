@@ -11,19 +11,19 @@ import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
  */
 public final class BranchCommitsAction {
 
-    public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.add(
+    public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> keys.moving(
                     Scopes.BRANCHES,
                     Binding.onSelected(
                             Keymap.ENTER,
                             "branches.help.branches.viewCommits",
                             name -> new BranchCommitsMsg.Opened(new BranchRef.Local(name))))
-            .add(
+            .moving(
                     Scopes.REMOTE_BRANCHES,
                     Binding.onSelected(
                             Keymap.ENTER,
                             "branches.help.branches.viewCommits",
                             remote -> new BranchCommitsMsg.Opened(new BranchRef.Remote(remote))))
-            .add(
+            .moving(
                     Scopes.BRANCH_COMMITS,
                     Binding.always(Keymap.ESCAPE, "branches.help.branchCommits.close", BranchCommitsMsg.Closed::new)));
 

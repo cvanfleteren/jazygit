@@ -261,11 +261,14 @@ class KeymapTest {
     void questionMarkAsksForTheHelpOfThePanel() {
         Option<Msg> msg = keymap.handle(Scopes.STASH, KeyEvent.ofChar('?'), Option.none());
 
-        // Apply, pop, drop and the changed files, none of which works without a selected stash.
+        // Apply, pop, drop and the changed files, none of which works without a selected stash, and the moves of
+        // the list, which the list takes itself.
         assertEquals(
                 Option.of(new HelpMsg.Requested(
-                        Scopes.STASH.id(), List.of(Option.none(), Option.none(), Option.none(), Option.none()))),
+                        Scopes.STASH.id(),
+                        List.fill(keymap.bindings(Scopes.STASH.id()).size(), Option.none()))),
                 msg);
+        assertEquals(8, keymap.bindings(Scopes.STASH.id()).size());
     }
 
     private List<String> descriptions(Keymap.Scope<?> scope) {

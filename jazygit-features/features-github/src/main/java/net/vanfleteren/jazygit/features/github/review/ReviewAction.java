@@ -35,13 +35,15 @@ public final class ReviewAction {
                                     "github.help.pullRequestDiff.range",
                                     at -> at.map(cursor ->
                                             cursor.marked().getOrElse(() -> new ReviewMsg.Refused(Why.NOT_ON_LINE)))),
+                            Binding.always("R", "github.help.commitFiles.refresh", RemarksMsg.Refreshed::new))
+                    .moving(
+                            Scopes.REMARKED_DIFF,
                             new Binding<DiffCursorAt>(
                                     "n", "github.help.pullRequestDiff.next", at -> at.flatMap(DiffCursorAt::next)),
                             new Binding<DiffCursorAt>(
                                     "N",
                                     "github.help.pullRequestDiff.previous",
-                                    at -> at.flatMap(DiffCursorAt::previous)),
-                            Binding.always("R", "github.help.commitFiles.refresh", RemarksMsg.Refreshed::new))
+                                    at -> at.flatMap(DiffCursorAt::previous)))
                     // Reading the review threads again from the files of a pull request too (ADR 55).
                     .add(
                             Scopes.COMMIT_FILES,

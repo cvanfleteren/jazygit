@@ -6,6 +6,7 @@ import net.vanfleteren.jazygit.kernel.ui.FeatureAction;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Binding;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Scope;
+import net.vanfleteren.jazygit.kernel.ui.keys.PaneMoves;
 import net.vanfleteren.jazygit.kernel.ui.keys.Scopes;
 
 /**
@@ -27,7 +28,10 @@ public final class BuildsScreenAction {
                 'b', "githubbuilds.help.global.buildsScreen", () -> new ScreenMsg.Toggled(BuildsScreen.SCREEN)));
         Keymap chosen =
                 choosing(choosing(choosing(global, BuildsScopes.WORKFLOWS), BuildsScopes.RUNS), BuildsScopes.CONTENT);
-        return acting(acting(chosen, BuildsScopes.RUNS), BuildsScopes.CONTENT);
+        Keymap acted = acting(acting(chosen, BuildsScopes.RUNS), BuildsScopes.CONTENT);
+        // What the widgets of its panes take themselves, for the help.
+        return PaneMoves.scrolled(
+                PaneMoves.list(PaneMoves.list(acted, BuildsScopes.WORKFLOWS), BuildsScopes.RUNS), BuildsScopes.CONTENT);
     }
 
     /**

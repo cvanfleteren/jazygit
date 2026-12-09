@@ -41,6 +41,7 @@ import net.vanfleteren.jazygit.kernel.ui.KernelSlots;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap;
 import net.vanfleteren.jazygit.kernel.ui.keys.Keymap.Binding;
 import net.vanfleteren.jazygit.kernel.ui.keys.Legend;
+import net.vanfleteren.jazygit.kernel.ui.keys.PaneMoves;
 
 /**
  * The GitHub operations: showing a pull request and what is done from there, showing the checks of a branch,
@@ -75,8 +76,8 @@ public final class GitHubFeature {
      */
     private static final FeatureAction REFRESH = FeatureAction.ofKeys(keys -> PrScopes.ALL.foldLeft(
             keys,
-            (added, scope) ->
-                    added.add(scope, Binding.always("R", "github.help.prs.refresh", PrOverviewMsg.Refresh::new))));
+            (added, scope) -> PaneMoves.list(added, scope)
+                    .add(scope, Binding.always("R", "github.help.prs.refresh", PrOverviewMsg.Refresh::new))));
 
     /**
      * The shortcut that switches between the repository and the pull requests, wherever the focus is.

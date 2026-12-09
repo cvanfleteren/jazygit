@@ -133,7 +133,10 @@ class KeymapGitHubTest {
     }
 
     private List<String> descriptions(Keymap.Scope<?> scope) {
-        return keymap.bindings(scope.id()).map(Keymap.Binding::descriptionKey);
+        // The moves the panes' widgets take themselves are the kernel's, of no feature.
+        return keymap.bindings(scope.id())
+                .filter(binding -> binding.kind() != Keymap.Binding.Kind.LISTED)
+                .map(Keymap.Binding::descriptionKey);
     }
 
     @Test

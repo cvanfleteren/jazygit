@@ -16,7 +16,7 @@ public final class GoToLineAction {
     public static final FeatureAction ACTION = FeatureAction.ofKeys(keys -> List.of(Scopes.DIFF, Scopes.REMARKED_DIFF)
             .foldLeft(
                     keys,
-                    (keymap, scope) -> keymap.add(
+                    (keymap, scope) -> keymap.moving(
                             scope,
                             new Binding<DiffCursorAt>(
                                     ":", "changes.help.diff.goToLine", at -> at.flatMap(DiffCursorAt::goToLine)))));

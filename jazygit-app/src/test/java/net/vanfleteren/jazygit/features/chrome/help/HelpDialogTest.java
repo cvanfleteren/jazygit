@@ -99,6 +99,33 @@ class HelpDialogTest {
     }
 
     @Test
+    void theKeysThatMoveAreListedApartBetweenThoseThatActAndTheGlobalOnes() throws Exception {
+        List<String> lines = List.of(screen(Scopes.FILES.id()).split("\n"));
+        int stage = lines.indexWhere(line -> line.contains("space Stage/unstage"));
+        int navigation = lines.indexWhere(line -> line.contains("Navigation"));
+        int arrows = lines.indexWhere(line -> line.contains("↑/↓ Move to the row above or below"));
+        int directory = lines.indexWhere(line -> line.contains("←/→ Close or open the directory"));
+        int nextFile = lines.indexWhere(line -> line.contains("J Go to the next file"));
+        int global = lines.indexWhere(line -> line.contains("Global"));
+
+        assertTrue(0 <= stage && stage < navigation, lines.mkString("\n"));
+        // The moves the tree takes itself first, then those of the keymap.
+        assertTrue(navigation < arrows && arrows < directory && directory < nextFile, lines.mkString("\n"));
+        assertTrue(nextFile < global, lines.mkString("\n"));
+        assertEquals(1, lines.count(line -> line.contains("J Go to the next file")), lines.mkString("\n"));
+    }
+
+    @Test
+    void theContentPanelListsItsVimKeysAmongTheMoves() throws Exception {
+        List<String> lines = List.of(screen(Scopes.DIFF.id()).split("\n"));
+        int navigation = lines.indexWhere(line -> line.contains("Navigation"));
+
+        assertTrue(lines.indexWhere(line -> line.contains("j/k Move the cursor of a rich diff")) > navigation);
+        assertTrue(lines.indexWhere(line -> line.contains("←/→ h/l Scroll sideways")) > navigation);
+        assertTrue(lines.indexWhere(line -> line.contains(": Go to a line")) > navigation);
+    }
+
+    @Test
     void everyPanelListsTheGlobalKeysAfterItsOwn() throws Exception {
         for (String scope : List.of(Scopes.FILES.id(), Scopes.BRANCHES.id(), Scopes.COMMITS.id(), Scopes.STASH.id())) {
             String screen = screen(scope);
@@ -133,8 +160,11 @@ class HelpDialogTest {
 
     @Test
     void theArrowsSkipTheHeadingsAndStopAtTheEnds() throws Exception {
-        int panelKeys = Keymap.standard().bindings(Scopes.BRANCHES.id()).size();
-        // Past the panel keys, the legend and the heading, to the global key ctrl+r.
+        // The keys the help can run: all but the moves the list takes itself, which it lists as text.
+        int panelKeys = Keymap.standard()
+                .bindings(Scopes.BRANCHES.id())
+                .count(binding -> binding.kind() != Keymap.Binding.Kind.LISTED);
+        // Past the panel keys, the legend, the moves and the headings, to the global key ctrl+r.
         int ctrlR =
                 Keymap.standard().globals().indexWhere(global -> global.label().equals("ctrl+r"));
         assertEquals(List.of(new HelpMsg.Chosen(new RecentReposMsg.Requested())), press(onFeature(), r -> {
@@ -169,7 +199,10 @@ class HelpDialogTest {
 
     @Test
     void theGlobalKeysRunToo() throws Exception {
-        int panelKeys = Keymap.standard().bindings(Scopes.BRANCHES.id()).size();
+        // The keys the help can run: all but the moves the list takes itself, which it lists as text.
+        int panelKeys = Keymap.standard()
+                .bindings(Scopes.BRANCHES.id())
+                .count(binding -> binding.kind() != Keymap.Binding.Kind.LISTED);
         int questionMark =
                 Keymap.standard().globals().indexWhere(global -> global.label().equals("?"));
         assertEquals(List.of(new HelpMsg.Chosen(new PopupMsg.Dismissed(HelpPopup.class))), press(onFeature(), r -> {
@@ -237,8 +270,8 @@ class HelpDialogTest {
     private String screen(String topic) throws Exception {
         Model open = open(topic);
         try (ToolkitTestRunner runner = ToolkitTestRunner.runTest(() -> view(open))) {
-            // The keys of the branches, their legend and the global keys take more than the 44 lines of ofTall.
-            return RenderedText.ofSize(runner, () -> view(open), 100, 54);
+            // The keys of the diff, their moves and the global keys take more than the 44 lines of ofTall.
+            return RenderedText.ofSize(runner, () -> view(open), 100, 80);
         }
     }
 

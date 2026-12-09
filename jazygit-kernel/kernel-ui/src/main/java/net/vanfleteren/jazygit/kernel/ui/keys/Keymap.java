@@ -104,9 +104,21 @@ public final class Keymap {
      */
     @SafeVarargs
     public final <S> Keymap add(Scope<S> scope, Binding<S>... bindings) {
+        return adding(scope, List.of(bindings));
+    }
+
+    /**
+     * This keymap with {@code bindings} added to the keys of {@code scope} as keys that move: to another row, tab,
+     * file, match or panel, rather than doing something there. The help lists them apart.
+     */
+    @SafeVarargs
+    public final <S> Keymap moving(Scope<S> scope, Binding<S>... bindings) {
+        return adding(scope, List.of(bindings).map(Binding::navigating));
+    }
+
+    private <S> Keymap adding(Scope<S> scope, List<Binding<S>> bindings) {
         List<Binding<?>> all = own(scope.id())
-                .appendAll(
-                        List.of(bindings).map(binding -> owning.map(binding::of).getOrElse(binding)));
+                .appendAll(bindings.map(binding -> owning.map(binding::of).getOrElse(binding)));
         Keymap added = new Keymap(sections.put(scope.id(), new Section(scope, all)), globals, help, guests, owning);
         // The scope's own keys, and those of every scope that hosts it, as its keys are theirs as well (ADR 161).
         added.requireOnce(scope.id());
@@ -418,16 +430,21 @@ public final class Keymap {
      * @param action         the message to send for the key, given the selection if there is one
      * @param feature        the id of the feature that added it, when it is on or off for a repository: what it sends
      *                       does nothing while it is off, and the help leaves it out (ADR 171)
+     * @param kind           whether it does something or moves, which the help lists apart
      * @param <S>            what is selected in the panel
      */
     public record Binding<S>(
-            String key, String descriptionKey, Function<Option<S>, Option<Msg>> action, Option<FeatureId> feature) {
+            String key,
+            String descriptionKey,
+            Function<Option<S>, Option<Msg>> action,
+            Option<FeatureId> feature,
+            Kind kind) {
 
         /**
-         * A key of the kernel, or of a feature that is always on.
+         * A key of the kernel, or of a feature that is always on, that does something.
          */
         public Binding(String key, String descriptionKey, Function<Option<S>, Option<Msg>> action) {
-            this(key, descriptionKey, action, Option.none());
+            this(key, descriptionKey, action, Option.none(), Kind.ACTION);
         }
 
         /**
@@ -438,7 +455,24 @@ public final class Keymap {
                     key,
                     descriptionKey,
                     selection -> action.apply(selection).map(msg -> (Msg) new FeatureMsg.Owned(feature, msg)),
-                    Option.of(feature));
+                    Option.of(feature),
+                    kind);
+        }
+
+        /**
+         * This key as one that moves: to another row, tab, file, match or panel, rather than doing something there
+         * ({@link Keymap#moving}).
+         */
+        Binding<S> navigating() {
+            return kind == Kind.LISTED ? this : new Binding<>(key, descriptionKey, action, feature, Kind.NAVIGATION);
+        }
+
+        /**
+         * A key that moves, which the pane's widget takes itself: listed in the help, among the keys that move, but
+         * matching no key press and sending nothing. {@code label} says the key or keys, as {@code ↑/↓}.
+         */
+        public static <S> Binding<S> listedOnly(String label, String descriptionKey) {
+            return new Binding<>(label, descriptionKey, selection -> Option.none(), Option.none(), Kind.LISTED);
         }
 
         /**
@@ -460,7 +494,14 @@ public final class Keymap {
          * own bindings.
          */
         public boolean matches(KeyEvent event) {
-            return !event.isRelease() && key.equals(name(event));
+            return kind != Kind.LISTED && !event.isRelease() && key.equals(name(event));
+        }
+
+        /**
+         * Whether the key moves rather than does something: one of the keymap's, or one the pane's widget takes.
+         */
+        public boolean moves() {
+            return kind != Kind.ACTION;
         }
 
         /**
@@ -468,6 +509,24 @@ public final class Keymap {
          */
         public String label() {
             return " ".equals(key) ? Messages.get("key.space") : key;
+        }
+
+        /**
+         * What a key is for, which the help lists apart.
+         */
+        public enum Kind {
+            /**
+             * It does something: checks out, commits, opens a dialog.
+             */
+            ACTION,
+            /**
+             * It moves: to another row, tab, file, match or panel.
+             */
+            NAVIGATION,
+            /**
+             * It moves, and the pane's widget takes it itself: the help lists it, and nothing else does.
+             */
+            LISTED
         }
     }
 
